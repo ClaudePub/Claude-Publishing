@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#heritage", label: "Heritage" },
-  { href: "#syndicate", label: "Syndicate" },
+  { href: "#top", label: "Heritage" },
   { href: "#leadership", label: "Leadership" },
-  { href: "#distribution", label: "Distribution" },
-  { href: "#technology", label: "Technology" },
+  { href: "#process", label: "Process" },
   { href: "#catalogue", label: "Catalogue" },
+  { href: "#pricing", label: "Tiers" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 /**

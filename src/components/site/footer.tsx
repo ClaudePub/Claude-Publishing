@@ -8,11 +8,21 @@ const COLUMNS = [
   {
     title: "Imprint",
     links: [
-      { label: "Heritage", href: "#heritage" },
+      { label: "Heritage", href: "#top" },
       { label: "Leadership", href: "#leadership" },
+      { label: "How We Work", href: "#process" },
       { label: "The Catalogue", href: "#catalogue" },
-      { label: "Technology", href: "#technology" },
       { label: "Distribution", href: "#distribution" },
+    ],
+  },
+  {
+    title: "Programme",
+    links: [
+      { label: "Editorial Insights", href: "#journal" },
+      { label: "Partnership Tiers", href: "#pricing" },
+      { label: "Technology", href: "#technology" },
+      { label: "Frequently Asked", href: "#faq" },
+      { label: "Newsletter", href: "#newsletter" },
     ],
   },
   {
@@ -23,16 +33,6 @@ const COLUMNS = [
       { label: "Author Agreement", href: "#author-agreement" },
       { label: "Agency MSA", href: "#agency-msa" },
       { label: "Imprint Disclaimer", href: "#disclaimer" },
-    ],
-  },
-  {
-    title: "Corporate",
-    links: [
-      { label: "Corporate Structure", href: "#corporate" },
-      { label: "Governance", href: "#governance" },
-      { label: "Compliance", href: "#compliance" },
-      { label: "Press & Media", href: "#press" },
-      { label: "Careers", href: "#careers" },
     ],
   },
   {

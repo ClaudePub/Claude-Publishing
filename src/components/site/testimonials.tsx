@@ -166,7 +166,7 @@ export function Testimonials() {
             <button
               onClick={prev}
               aria-label="Previous testimonial"
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-g3-gold/50 transition-colors"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 hover:bg-gold/5 transition-all duration-300"
             >
               <ChevronLeft className="size-4" />
             </button>
