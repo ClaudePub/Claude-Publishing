@@ -1,0 +1,173 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, Moon, Sun } from "lucide-react";
+import { ClaudeLogo } from "@/components/site/claude-logo";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const NAV_LINKS = [
+  { href: "#heritage", label: "Heritage" },
+  { href: "#syndicate", label: "Syndicate" },
+  { href: "#leadership", label: "Leadership" },
+  { href: "#distribution", label: "Distribution" },
+  { href: "#technology", label: "Technology" },
+  { href: "#catalogue", label: "Catalogue" },
+];
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
+  return (
+    <header
+      className={cn(
+        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
+        scrolled
+          ? "bg-background/85 backdrop-blur-xl border-b border-border/60 shadow-[0_8px_30px_-12px_rgba(27,27,27,0.12)]"
+          : "bg-transparent border-b border-transparent"
+      )}
+    >
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 h-16 sm:h-20">
+        <a
+          href="#top"
+          className="flex items-center transition-transform duration-300 hover:scale-[1.02]"
+          aria-label="Claude Publishing — home"
+        >
+          <ClaudeLogo variant={dark ? "light" : "dark"} size={34} />
+        </a>
+
+        {/* Desktop nav */}
+        <div className="hidden lg:flex items-center gap-1">
+          {NAV_LINKS.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="relative px-3.5 py-2 text-sm font-medium text-foreground/75 hover:text-foreground transition-colors group"
+            >
+              {l.label}
+              <span className="absolute left-3.5 right-3.5 -bottom-0.5 h-px bg-gold scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+            </a>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => setDark((d) => !d)}
+            className="hidden sm:inline-flex text-foreground/70 hover:text-foreground hover:bg-secondary/60"
+          >
+            {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </Button>
+
+          <Button
+            asChild
+            className="hidden sm:inline-flex bg-ink text-parchment hover:bg-ink/90 rounded-full px-5 font-medium tracking-wide"
+          >
+            <a href="#dashboard">
+              Access the Dashboard
+              <span className="ml-1 text-gold">→</span>
+            </a>
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden text-foreground"
+            aria-label="Open menu"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="size-5" />
+          </Button>
+        </div>
+      </nav>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 lg:hidden"
+          >
+            <div
+              className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="absolute right-0 top-0 h-full w-[82%] max-w-sm bg-background border-l border-border shadow-2xl flex flex-col"
+            >
+              <div className="flex items-center justify-between px-5 h-16 border-b border-border">
+                <ClaudeLogo variant="dark" size={30} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close menu"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <X className="size-5" />
+                </Button>
+              </div>
+              <div className="flex flex-col p-3">
+                {NAV_LINKS.map((l, i) => (
+                  <motion.a
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setMobileOpen(false)}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.05 + i * 0.04 }}
+                    className="px-4 py-3.5 rounded-lg text-base font-medium text-foreground/80 hover:text-foreground hover:bg-secondary/60 transition-colors"
+                  >
+                    {l.label}
+                  </motion.a>
+                ))}
+              </div>
+              <div className="mt-auto p-5 border-t border-border space-y-3">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-foreground/70"
+                  onClick={() => setDark((d) => !d)}
+                >
+                  {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                  {dark ? "Light mode" : "Dark mode"}
+                </Button>
+                <Button
+                  asChild
+                  className="w-full bg-ink text-parchment hover:bg-ink/90 rounded-full"
+                >
+                  <a href="#dashboard" onClick={() => setMobileOpen(false)}>
+                    Access the Dashboard →
+                  </a>
+                </Button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+export default Header;

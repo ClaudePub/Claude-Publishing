@@ -1,0 +1,250 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+/**
+ * Heritage Hero — a commanding, full-screen dark section.
+ * Minimalist serif typography against a deep ink background with a
+ * slow-moving particle field representing data / manuscripts.
+ */
+export function Hero() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let raf = 0;
+    let w = 0;
+    let h = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    type P = { x: number; y: number; vx: number; vy: number; r: number; a: number };
+    let particles: P[] = [];
+
+    const resize = () => {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(110, Math.floor((w * h) / 14000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.18,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.6 + 0.15,
+      }));
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      // Links between nearby particles — the "manuscript / data" web
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(197, 160, 89, ${p.a})`;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 130 * 130) {
+            const o = (1 - Math.sqrt(d2) / 130) * 0.12;
+            ctx.strokeStyle = `rgba(168, 154, 205, ${o})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  const container = {
+    hidden: {},
+    show: {
+      transition: { staggerChildren: 0.12, delayChildren: 0.1 },
+    },
+  };
+  const item = {
+    hidden: { opacity: 0, y: 24 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
+    },
+  };
+
+  return (
+    <section
+      id="top"
+      className="dark relative min-h-[100svh] w-full overflow-hidden bg-ink text-parchment"
+    >
+      {/* Particle canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full opacity-70"
+        aria-hidden="true"
+      />
+
+      {/* Atmospheric gradients */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(1200px 600px at 50% -10%, rgba(197,160,89,0.18), transparent 60%), radial-gradient(900px 500px at 85% 110%, rgba(168,154,205,0.14), transparent 60%), radial-gradient(700px 500px at 10% 90%, rgba(147,168,151,0.10), transparent 60%)",
+        }}
+      />
+      {/* Vignette */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.55) 100%)",
+        }}
+      />
+
+      {/* Top hairline */}
+      <div className="absolute top-16 sm:top-20 inset-x-0 h-px hairline-gold opacity-30" />
+
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-center min-h-[100svh] px-5 sm:px-8 pt-28 pb-20 text-center">
+        <motion.div variants={container} initial="hidden" animate="show" className="flex flex-col items-center">
+          {/* Eyebrow */}
+          <motion.div
+            variants={item}
+            className="inline-flex items-center gap-2.5 rounded-full border border-gold/30 bg-gold/5 px-4 py-1.5 text-gold eyebrow backdrop-blur-sm"
+          >
+            <Sparkles className="size-3.5" />
+            Est. Heritage · Powered by Intelligence
+          </motion.div>
+
+          {/* Headline */}
+          <motion.h1
+            variants={item}
+            className="mt-7 font-display font-medium leading-[1.04] tracking-tight text-balance"
+            style={{ fontSize: "clamp(2.4rem, 6.5vw, 5.5rem)" }}
+          >
+            A Century of Literary
+            <br className="hidden sm:block" />{" "}
+            <span className="text-gradient-gold italic">Excellence.</span>
+            <br />
+            Powered by Tomorrow&apos;s{" "}
+            <span className="relative inline-block">
+              Intelligence.
+              <motion.span
+                className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-gradient-to-r from-gold via-mauve to-sage"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 1.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </span>
+          </motion.h1>
+
+          {/* Subhead */}
+          <motion.p
+            variants={item}
+            className="mt-8 max-w-2xl text-base sm:text-lg leading-relaxed text-parchment/70 text-pretty"
+          >
+            Claude Publishing is an elite digital publishing house — a
+            century-old editorial ethos, executed with proprietary AI. We
+            publish exclusively through Amazon KDP and partner with 200+
+            international institutions to place every title where it belongs.
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            variants={item}
+            className="mt-10 flex flex-col sm:flex-row items-center gap-3.5"
+          >
+            <Button
+              asChild
+              size="lg"
+              className="group rounded-full bg-gold px-7 text-ink hover:bg-gold/90 font-medium shadow-[0_10px_40px_-12px_rgba(197,160,89,0.6)]"
+            >
+              <a href="#dashboard">
+                Access the Dashboard
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              </a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="rounded-full border-parchment/25 bg-parchment/5 text-parchment hover:bg-parchment/10 hover:text-parchment backdrop-blur-sm font-medium"
+            >
+              <a href="#catalogue">
+                <BookOpen className="size-4" />
+                View the Catalogue
+              </a>
+            </Button>
+          </motion.div>
+
+          {/* Authority strip */}
+          <motion.div
+            variants={item}
+            className="mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs eyebrow text-parchment/45"
+          >
+            <span>Exclusive Amazon KDP</span>
+            <span className="h-3 w-px bg-parchment/15" />
+            <span>200+ Institutional Partners</span>
+            <span className="h-3 w-px bg-parchment/15" />
+            <span>OpenRouter · DeepSeek · Claude</span>
+            <span className="h-3 w-px bg-parchment/15" />
+            <span>12,400 Titles Published</span>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Scroll cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 1 }}
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-parchment/50"
+      >
+        <span className="eyebrow text-[0.6rem]">Scroll</span>
+        <div className="relative h-10 w-px overflow-hidden bg-parchment/15">
+          <motion.div
+            className="absolute inset-0 bg-gold"
+            initial={{ y: "-100%" }}
+            animate={{ y: "100%" }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+export default Hero;
