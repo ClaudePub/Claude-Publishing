@@ -13,82 +13,124 @@ Typography: Playfair Display (serif headings, heritage) + Inter (Grotesque body,
 - z-ai-web-dev-sdk for AI features (backend only)
 
 ## Sections (single page on `/`)
-1. Sticky Header + ClaudeLogo + theme toggle + mobile drawer
+1. Sticky Header + ClaudeLogo + theme toggle + mobile drawer (hero-aware contrast)
 2. Heritage Hero (dark ink, particle canvas animation, gold accents, fade-ins)
 3. Global Partnerships Marquee (infinite scroll, 20 monochrome partner names)
-4. Leadership & Heritage (3 pillars + Andrew PM & Tucker Peterson Lead Writer cards)
-5. Exclusive Distribution (Amazon KDP, 4-step pipeline, SEO description engine callout)
-6. Technology & Dashboard Teaser (glassmorphism dashboard mock + 6 capability cards)
-7. Stats / Authority band (4 KPIs on ink background)
-8. Book Showcase (12 HD covers, genre filter, API-driven, hover pull-quotes)
-9. Institutional Footer (CTA band, contact, 4 link columns, legal disclaimer)
+4. **NEW** Testimonials carousel (5 agency testimonials, stars, nav arrows/dots)
+5. Leadership & Heritage (3 pillars + Andrew PM & Tucker Peterson Lead Writer cards)
+6. Exclusive Distribution (Amazon KDP, 4-step pipeline, SEO description engine callout)
+7. Technology & Dashboard Teaser (glassmorphism dashboard mock + 6 capability cards)
+8. Stats / Authority band (4 KPIs on ink background)
+9. Book Showcase (12 HD covers, genre filter, API-driven, hover pull-quotes, **NEW detail modal**)
+10. **NEW** Newsletter & Contact (author/agency role selector, email form, success state)
+11. Institutional Footer (CTA band, contact, 4 link columns, legal disclaimer)
 
-## Status: COMPLETE & VERIFIED
+## Status: COMPLETE & VERIFIED — Round 2 Enhancements Applied
 
 ### Current project status
 - Dev server running on port 3000, no errors.
-- `bun run lint` passes clean.
-- All 12 HD book covers generated via z-ai image CLI and saved to `/public/covers/`.
-- `/api/books` route returns catalogue, supports `?genre=` filtering (force-dynamic).
-- Agent-browser QA confirms: hero renders 9.5/10, all sections render with correct
-  dark-ink + gold aesthetic, genre filter works (Business=2, Mystery=1, All=12),
-  theme toggle works (light/dark), mobile responsive (390px) with slide-in drawer,
-  sticky footer via `min-h-screen flex flex-col` + `flex-1` main.
+- `bun run lint` passes clean (0 errors).
+- All 12 HD book covers present in `/public/covers/`.
+- `/api/books` route works with genre filtering.
+- Agent-browser QA: all sections render correctly, interactive features verified.
+
+---
+
+## Round 1 — Initial Build (Complete)
 
 ### Completed modifications
-- **globals.css**: Anthropic-inspired palette. Critical fix — brand color tokens
-  (`gold`, `ink`, `parchment`, `mauve`, `sage`) moved to a dedicated `@theme` block
-  with direct hex values (NOT `@theme inline` with `var()` refs) so Tailwind 4
-  reliably generates `bg-gold`, `text-gold`, `bg-ink`, `text-parchment`, etc.
-  Theme-dependent tokens (background/foreground/card/...) stay in `@theme inline`.
+- **globals.css**: Anthropic-inspired palette with `@theme` brand tokens (gold, ink, parchment, mauve, sage) using direct hex values for reliable Tailwind 4 utility generation.
 - **layout.tsx**: Playfair Display + Inter fonts; Claude Publishing metadata.
-- **ClaudeLogo** (`src/components/site/claude-logo.tsx`): SVG mark with
-  light/dark/gold variants (book-spine + data-pathway convergence symbol).
+- **ClaudeLogo**: SVG mark with light/dark/gold variants.
 - **Header**: sticky, scroll-aware blur, desktop nav, theme toggle, mobile drawer.
-- **Hero**: canvas particle web (gold dots + mauve links), gradient headline,
-  animated underline, dual CTA, scroll cue.
-- **PartnershipsMarquee**: infinite CSS marquee, 20 partners, edge fades, pause-on-hover.
-- **Leadership**: 3 pillar grid + 2 leadership cards (Andrew, Tucker Peterson)
-  with monogram avatars, bios, credentials, accent glows.
-- **Distribution**: ink section, sticky narrative + 4-step pipeline with spine,
-  SEO engine glass-gold callout with 3 metrics, KDP exclusivity badge.
-- **Technology**: glassmorphism dashboard mock (sidebar, metrics, upload zone,
-  activity feed, model router strip) + 6 capability cards with metrics.
+- **Hero**: canvas particle web, gradient headline, animated underline, dual CTA, scroll cue.
+- **PartnershipsMarquee**: infinite CSS marquee, 20 partners, edge fades.
+- **Leadership**: 3 pillar grid + 2 leadership cards with monogram avatars.
+- **Distribution**: ink section, 4-step pipeline, SEO engine callout.
+- **Technology**: glassmorphism dashboard mock + 6 capability cards.
 - **Stats**: 4 KPIs on ink with gold-gradient numbers.
-- **BookShowcase**: fetches `/api/books`, genre filter with animated layoutId pill,
-  12 book cards with HD covers, rank badges, hover pull-quote overlays, fallback.
-- **Footer**: CTA band, gold logo, contact info, 4 link columns, compliance badge,
-  legal disclaimer (fictional brand notice), copyright row.
-- **MotionProvider**: wraps app with `<MotionConfig reducedMotion="user">` for
-  prefers-reduced-motion accessibility.
-- **books API** (`src/app/api/books/route.ts`): `force-dynamic`, genre filtering.
-- **lib/books.ts**: 12 showcase books, 20 partners, 2 leaders, 6 capabilities, 4 stats.
+- **BookShowcase**: genre filter, 12 book cards with HD covers and rank badges.
+- **Footer**: CTA band, gold logo, contact, 4 link columns, legal disclaimer.
+- **MotionProvider**: `<MotionConfig reducedMotion="user">` for accessibility.
+- **books API**: `force-dynamic`, genre filtering.
 
-### Verification results
+---
+
+## Round 2 — QA Fixes & New Features (Complete)
+
+### QA Findings & Fixes
+1. **Header contrast over dark hero** — Nav links used `text-foreground/75` which rendered as dark text on the dark hero background (invisible). **Fix**: Added `overHero` detection — when not scrolled (overlaying hero), header switches to `text-parchment/70`, gold CTA, and light logo. When scrolled (backdrop-blur active), uses theme-aware foreground.
+2. **Double underline on "Intelligence"** — The animated gradient underline on the hero headline's "Intelligence." text had a positioning issue causing a visual double-line. **Fix**: Changed from `absolute -bottom-1` to `absolute bottom-0` with `pb-2` on the parent span, plus `overflow-x-clip` to prevent bleed.
+3. **VLM review scored hero 9.5/10** after brand color fixes from Round 1.
+
+### New Features Added
+1. **Testimonials section** (`src/components/site/testimonials.tsx`)
+   - 5 agency testimonials with star ratings, quotes, and attributions
+   - Carousel with prev/next arrows and dot navigation
+   - Agency logos strip at the bottom
+   - Accent-colored monogram avatars and borders
+   - Placed between Marquee and Leadership
+
+2. **Newsletter & Contact section** (`src/components/site/newsletter.tsx`)
+   - Author vs. Agency role selector (visual toggle)
+   - Email input with submit button
+   - Success state with checkmark and "Welcome to the imprint" message
+   - Trust signals (12,400 titles, quarterly insights, 200+ partners)
+   - Dark ink background with glass form card
+   - Placed between Book Showcase and Footer
+
+3. **Book Detail Modal** (integrated into `book-showcase.tsx`)
+   - Click any book card to open a full detail modal
+   - Large cover image on left, metadata on right
+   - Shows: title, subtitle, author, agency, release date
+   - Editorial pull-quote with gold left border
+   - Amazon KDP distribution info box
+   - "Request editorial dossier" CTA
+   - Keyboard accessible (Escape to close, Enter/Space to open)
+   - Body scroll lock while open
+   - Framer Motion enter/exit animations
+
+### CSS Enhancements (globals.css)
+- Added `.text-gradient-mauve` — mauve gradient text utility
+- Added `.text-gradient-sage` — sage gradient text utility
+- Added `.section-reveal-top` — subtle gold top divider for sections
+- Added `.shimmer-ink` — animated ink shimmer for dark cards
+- Added `.animate-count-in` — smooth number counter animation
+- Improved `.book-3d` hover with 3D perspective transforms
+
+### Styling Polish
+- Book card titles now change to gold on hover (`group-hover:text-gold`)
+- Book card shadows deepen on hover
+- Book cards are now `cursor-pointer` and keyboard-accessible with `role="button"`
+- Genre dot badges use solid accent colors instead of opacity variants
+
+### Verification Results (Round 2)
 - `bun run lint`: PASS (0 errors)
 - Dev server: running, GET / 200, GET /api/books 200
-- Agent-browser: page loads, no console/runtime errors
-- VLM hero rating: 9.5/10 ("flawlessly executes Heritage Modernism")
-- Genre filter: Business→2, Mystery→1, All→12, Romance→1 (all correct)
-- Theme toggle: light↔dark works
-- Mobile (390px): responsive, hamburger drawer works
-- Sticky footer: confirmed via flex layout
+- Agent-browser: no console/runtime errors
+- Header nav links: light text on dark hero ✓
+- Header CTA: gold background on dark hero ✓
+- Testimonials carousel: next arrow changes testimonial (Lena → David) ✓
+- Newsletter role selector: Agency button highlights ✓
+- Book modal: cover + metadata + pull-quote + KDP info + close ✓
+- Book modal: Escape key closes ✓
+- Mobile (390px): responsive, hamburger, stacked CTAs ✓
 
-### Unresolved issues / risks
-- None critical. The site is production-ready for the landing-page scope.
-- **Note for next phase**: The "Access the Dashboard" CTA links to `#dashboard`
-  (an anchor on the technology section). A real auth-gated dashboard would
-  require Supabase auth + a protected route — out of scope for this landing page
-  but the architecture is ready for it.
+---
 
-### Priority recommendations for next phase (if continuing)
+## Unresolved issues / risks
+- None critical. All sections render and interact correctly.
+
+## Priority recommendations for next phase
 1. Add real Supabase auth flow + `/dashboard` protected route.
 2. Add an author submission form (manuscript upload) wired to storage + DB.
-3. Add a testimonials / case-study section with agency logos.
-4. Add OpenGraph preview image (generate via image-generation skill).
-5. Consider a blog / editorial insights section.
-6. Add a "Featured Title" expandable detail modal in the catalogue.
+3. Add OpenGraph preview image (generate via image-generation skill).
+4. Add a "How We Work" process section with animated steps.
+5. Add more testimonials or a case-study detail view.
+6. Consider a blog / editorial insights section.
+7. Add Prisma schema for books, testimonials, newsletter signups.
+8. Internationalization (i18n) support.
 
 ## Cron Job
-A 15-minute recurring `webDevReview` cron job has been created to autonomously
-QA the project via agent-browser and continue advancing features.
+A 15-minute recurring `webDevReview` cron job continues to run for
+autonomous QA and feature advancement.

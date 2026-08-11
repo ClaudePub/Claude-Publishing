@@ -274,4 +274,63 @@
   .book-3d:hover {
     transform: translateY(-8px) rotateY(-8deg) rotateX(2deg);
   }
+
+  /* Mauve gradient text */
+  .text-gradient-mauve {
+    background: linear-gradient(135deg, #C5B8E0 0%, #A89ACD 45%, #7E6FAF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Sage gradient text */
+  .text-gradient-sage {
+    background: linear-gradient(135deg, #B5CCB9 0%, #93A897 45%, #6E8870 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Section reveal — a subtle top gold divider */
+  .section-reveal-top {
+    position: relative;
+  }
+  .section-reveal-top::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 60%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #C5A059, transparent);
+    opacity: 0.25;
+  }
+
+  /* Ink shimmer — a subtle moving highlight for dark cards */
+  @keyframes ink-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 2px 0; }
+  }
+  .shimmer-ink {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(197, 160, 89, 0.04) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: ink-shimmer 8s linear infinite;
+  }
+
+  /* Smooth number counter appearance */
+  @keyframes count-in {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-count-in {
+    animation: count-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
 }

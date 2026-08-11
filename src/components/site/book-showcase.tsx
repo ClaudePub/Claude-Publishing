@@ -1,8 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Award, ArrowUpRight, Loader2 } from "lucide-react";
+import {
+  Award,
+  ArrowUpRight,
+  Loader2,
+  X,
+  BookOpen,
+  Building2,
+  Calendar,
+  Quote,
+} from "lucide-react";
 import type { ShowcaseBook, Genre } from "@/lib/books";
 import { GENRES } from "@/lib/books";
 import { cn } from "@/lib/utils";
@@ -30,14 +39,17 @@ const accentBorder: Record<ShowcaseBook["accent"], string> = {
   mauve: "border-mauve/30",
   sage: "border-sage/30",
 };
+const accentDot: Record<ShowcaseBook["accent"], string> = {
+  gold: "bg-gold",
+  mauve: "bg-mauve",
+  sage: "bg-sage",
+};
 
 export function BookShowcase() {
   const [active, setActive] = useState<Gen>("All");
   const [loaded, setLoaded] = useState<Gen>("All");
   const [books, setBooks] = useState<ShowcaseBook[]>([]);
-  // Loading is derived from the difference between the requested genre
-  // and the genre whose data has actually arrived. This avoids calling
-  // setState synchronously inside the effect body.
+  const [selectedBook, setSelectedBook] = useState<ShowcaseBook | null>(null);
   const loading = active !== loaded;
 
   useEffect(() => {
@@ -63,6 +75,14 @@ export function BookShowcase() {
   }, [active]);
 
   const visible = useMemo(() => books.slice(0, 12), [books]);
+
+  const openModal = useCallback((book: ShowcaseBook) => {
+    setSelectedBook(book);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedBook(null);
+  }, []);
 
   return (
     <section
@@ -109,7 +129,7 @@ export function BookShowcase() {
           >
             A curated cross-section of our 12,400-volume catalogue — every
             cover commissioned, every description engineered for the
-            algorithm.
+            algorithm. Click any title for its editorial dossier.
           </motion.p>
         </div>
 
@@ -164,7 +184,12 @@ export function BookShowcase() {
                 className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7"
               >
                 {visible.map((book, i) => (
-                  <BookCard key={book.id} book={book} index={i} />
+                  <BookCard
+                    key={book.id}
+                    book={book}
+                    index={i}
+                    onClick={() => openModal(book)}
+                  />
                 ))}
               </motion.div>
             )}
@@ -186,11 +211,29 @@ export function BookShowcase() {
           <span className="h-px w-10 bg-border" />
         </div>
       </div>
+
+      {/* Book Detail Modal */}
+      <AnimatePresence>
+        {selectedBook && (
+          <BookModal book={selectedBook} onClose={closeModal} />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
 
-function BookCard({ book, index }: { book: ShowcaseBook; index: number }) {
+/* ──────────────────────────────────────────
+   Book Card
+   ────────────────────────────────────────── */
+function BookCard({
+  book,
+  index,
+  onClick,
+}: {
+  book: ShowcaseBook;
+  index: number;
+  onClick: () => void;
+}) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
 
@@ -203,10 +246,17 @@ function BookCard({ book, index }: { book: ShowcaseBook; index: number }) {
         delay: Math.min(index * 0.05, 0.4),
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col"
+      className="group flex flex-col cursor-pointer"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") onClick();
+      }}
+      aria-label={`View details for ${book.title}`}
     >
       {/* Cover */}
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary shadow-[0_18px_40px_-22px_rgba(27,27,27,0.45)]">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary shadow-[0_18px_40px_-22px_rgba(27,27,27,0.45)] transition-shadow duration-500 group-hover:shadow-[0_24px_50px_-20px_rgba(27,27,27,0.55)]">
         {/* Spine sheen */}
         <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none" />
         {/* Gold edge */}
@@ -249,10 +299,10 @@ function BookCard({ book, index }: { book: ShowcaseBook; index: number }) {
         {/* Hover overlay */}
         <div className="absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-ink/95 via-ink/30 to-transparent p-3.5 opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0">
           <p className="text-[0.7rem] leading-relaxed text-parchment/90 line-clamp-3">
-            “{book.pull}”
+            &ldquo;{book.pull}&rdquo;
           </p>
           <div className="mt-2 flex items-center gap-1 text-[0.65rem] font-medium text-gold">
-            Read dossier
+            View editorial dossier
             <ArrowUpRight className="size-3" />
           </div>
         </div>
@@ -261,17 +311,12 @@ function BookCard({ book, index }: { book: ShowcaseBook; index: number }) {
       {/* Meta */}
       <div className="mt-3.5 px-0.5">
         <div className="flex items-center gap-1.5">
-          <span
-            className={cn(
-              "size-1 rounded-full",
-              accentBg[book.accent].replace("/12", "")
-            )}
-          />
+          <span className={cn("size-1 rounded-full", accentDot[book.accent])} />
           <span className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
             {book.genre}
           </span>
         </div>
-        <h3 className="mt-1.5 font-display text-base font-medium leading-snug text-foreground line-clamp-2">
+        <h3 className="mt-1.5 font-display text-base font-medium leading-snug text-foreground line-clamp-2 group-hover:text-gold transition-colors duration-300">
           {book.title}
         </h3>
         <p className="mt-0.5 text-xs italic text-muted-foreground line-clamp-1">
@@ -286,6 +331,175 @@ function BookCard({ book, index }: { book: ShowcaseBook; index: number }) {
   );
 }
 
+/* ──────────────────────────────────────────
+   Book Detail Modal
+   ────────────────────────────────────────── */
+function BookModal({ book, onClose }: { book: ShowcaseBook; onClose: () => void }) {
+  const a = accentText[book.accent];
+  const abg = accentBg[book.accent];
+  const abd = accentBorder[book.accent];
+  const dot = accentDot[book.accent];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-8"
+      onClick={onClose}
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
+
+      {/* Panel */}
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 20, scale: 0.97 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-[0_40px_120px_-40px_rgba(27,27,27,0.6)]"
+      >
+        {/* Close */}
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 z-10 flex size-9 items-center justify-center rounded-full bg-secondary/80 text-foreground/70 hover:text-foreground transition-colors backdrop-blur-sm"
+        >
+          <X className="size-4" />
+        </button>
+
+        <div className="grid sm:grid-cols-5 gap-0">
+          {/* Cover */}
+          <div className="sm:col-span-2 relative aspect-[3/4] sm:aspect-auto overflow-hidden rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
+            <img
+              src={book.cover}
+              alt={`Cover of ${book.title}`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-10" />
+          </div>
+
+          {/* Details */}
+          <div className="sm:col-span-3 p-6 sm:p-8 flex flex-col gap-5">
+            {/* Genre + rank */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] uppercase tracking-wider font-medium",
+                  abg,
+                  abd
+                )}
+              >
+                <span className={cn("size-1 rounded-full", dot)} />
+                {book.genre}
+              </span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.65rem] font-medium",
+                  abg,
+                  abd
+                )}
+              >
+                <Award className="size-3" />
+                {book.rank}
+              </span>
+            </div>
+
+            {/* Title */}
+            <div>
+              <h3 className="font-display text-2xl sm:text-3xl font-medium leading-tight text-foreground">
+                {book.title}
+              </h3>
+              <p className="mt-1 text-base italic text-muted-foreground">
+                {book.subtitle}
+              </p>
+            </div>
+
+            {/* Meta row */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <BookOpen className="size-3.5" />
+                {book.author}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Building2 className="size-3.5" />
+                {book.agency}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="size-3.5" />
+                {book.released}
+              </span>
+            </div>
+
+            {/* Divider */}
+            <div className="h-px bg-border" />
+
+            {/* Editorial pull-quote */}
+            <div className="relative pl-4 border-l-2 border-gold/40">
+              <Quote
+                className="absolute -left-1 -top-1 size-4 text-gold/40"
+                aria-hidden
+              />
+              <p className="text-base leading-relaxed text-foreground/90 italic font-display text-pretty">
+                {book.pull}
+              </p>
+            </div>
+
+            {/* Distribution info */}
+            <div className="rounded-xl border border-border bg-secondary/50 p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                  Distribution
+                </span>
+                <span className="text-xs font-medium text-gold">
+                  Amazon KDP Exclusive
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground text-pretty">
+                This title is published and distributed exclusively through
+                Amazon Kindle Direct Publishing. Its SEO-optimized
+                description and metadata are engineered against live query
+                data for maximum algorithmic placement.
+              </p>
+            </div>
+
+            {/* CTA */}
+            <div className="mt-auto pt-2">
+              <a
+                href="#dashboard"
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors",
+                  "bg-ink text-parchment hover:bg-ink/90"
+                )}
+              >
+                Request editorial dossier
+                <ArrowUpRight className="size-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ──────────────────────────────────────────
+   Cover Fallback
+   ────────────────────────────────────────── */
 function CoverFallback({ book }: { book: ShowcaseBook }) {
   return (
     <div

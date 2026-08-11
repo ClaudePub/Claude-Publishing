@@ -160,10 +160,10 @@ export function Hero() {
             <span className="text-gradient-gold italic">Excellence.</span>
             <br />
             Powered by Tomorrow&apos;s{" "}
-            <span className="relative inline-block">
+            <span className="relative inline-block overflow-x-clip pb-2">
               Intelligence.
               <motion.span
-                className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-gradient-to-r from-gold via-mauve to-sage"
+                className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-gradient-to-r from-gold via-mauve to-sage"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 1.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}

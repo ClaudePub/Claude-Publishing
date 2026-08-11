@@ -1,0 +1,230 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface Testimonial {
+  quote: string;
+  author: string;
+  role: string;
+  org: string;
+  stars: number;
+  accent: "gold" | "mauve" | "sage";
+}
+
+const TESTIMONIALS: Testimonial[] = [
+  {
+    quote:
+      "Claude Publishing transformed our agency's output. We went from shipping six titles a quarter to twenty-four — without sacrificing a single editorial standard. The AI-assisted manuscript analysis alone saved us forty hours per title.",
+    author: "Lena Marchetti",
+    role: "Director of Operations",
+    org: "Pacific Ghostwriting",
+    stars: 5,
+    accent: "gold",
+  },
+  {
+    quote:
+      "The SEO description engine is extraordinary. Our first three launches all debuted in the Top 3 of their KDP categories. I've never seen a new imprint achieve that kind of placement — not in twenty years in this industry.",
+    author: "David Okonkwo",
+    role: "Senior Editor",
+    org: "Emerald Ghostwriting",
+    stars: 5,
+    accent: "mauve",
+  },
+  {
+    quote:
+      "What impressed me most was the voice consistency scoring. Our authors have distinct, irreplaceable voices — and Claude's analysis proved the editorial process preserved them. That's the trust metric that matters.",
+    author: "Sarah Whitfield",
+    role: "Managing Partner",
+    org: "Brooklyn Ghostwriting",
+    stars: 5,
+    accent: "sage",
+  },
+  {
+    quote:
+      "The bulk upload pipeline alone justified the partnership. We handle forty manuscripts a month — the intake, versioning and routing happen in minutes now. It's institutional infrastructure, not a tool.",
+    author: "James Harada",
+    role: "CTO",
+    org: "Manhattan Literary",
+    stars: 5,
+    accent: "gold",
+  },
+  {
+    quote:
+      "We've worked with four publishing platforms before finding Claude. None of them understood that exclusive distribution through a single dominant channel is a strategy, not a limitation. This team does.",
+    author: "Rosa Alvarez",
+    role: "Agency Principal",
+    org: "West Coast Scribes",
+    stars: 5,
+    accent: "mauve",
+  },
+];
+
+const accentMap = {
+  gold: { text: "text-gold", bg: "bg-gold/10", border: "border-gold/30" },
+  mauve: { text: "text-mauve", bg: "bg-mauve/10", border: "border-mauve/30" },
+  sage: { text: "text-sage", bg: "bg-sage/10", border: "border-sage/30" },
+};
+
+export function Testimonials() {
+  const [active, setActive] = useState(0);
+  const t = TESTIMONIALS[active];
+  const a = accentMap[t.accent];
+
+  const prev = () =>
+    setActive((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  const next = () => setActive((i) => (i + 1) % TESTIMONIALS.length);
+
+  return (
+    <section
+      id="testimonials"
+      aria-label="Testimonials"
+      className="relative py-24 sm:py-32 parchment-grain overflow-hidden"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Header */}
+        <div className="flex flex-col items-center text-center gap-3 mb-14">
+          <motion.span
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6 }}
+            className="eyebrow text-gold"
+          >
+            Testimonials
+          </motion.span>
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7, delay: 0.05 }}
+            className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance max-w-3xl"
+          >
+            Trusted by the houses that
+            <span className="text-mauve italic"> shape the industry.</span>
+          </motion.h2>
+        </div>
+
+        {/* Testimonial carousel */}
+        <div className="relative max-w-4xl mx-auto">
+          <motion.div
+            key={active}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)]"
+          >
+            {/* Quote mark */}
+            <Quote
+              className={cn("absolute top-6 left-6 sm:top-8 sm:left-8 size-10 opacity-15", a.text)}
+              aria-hidden
+            />
+
+            {/* Stars */}
+            <div className="flex items-center gap-0.5 mb-5">
+              {Array.from({ length: t.stars }, (_, i) => (
+                <Star
+                  key={i}
+                  className={cn("size-4 fill-current", a.text)}
+                />
+              ))}
+            </div>
+
+            {/* Quote */}
+            <blockquote className="relative text-lg sm:text-xl leading-relaxed text-foreground/90 font-display italic text-pretty">
+              &ldquo;{t.quote}&rdquo;
+            </blockquote>
+
+            {/* Attribution */}
+            <div className="mt-8 flex items-center gap-4">
+              <div
+                className={cn(
+                  "flex size-12 items-center justify-center rounded-full font-display text-lg font-semibold ring-2",
+                  a.bg,
+                  a.text,
+                  a.border
+                )}
+              >
+                {t.author
+                  .split(" ")
+                  .map((w) => w[0])
+                  .join("")}
+              </div>
+              <div>
+                <div className="font-medium text-foreground">{t.author}</div>
+                <div className="text-sm text-muted-foreground">
+                  {t.role}, {t.org}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Nav arrows */}
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              onClick={prev}
+              aria-label="Previous testimonial"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-g3-gold/50 transition-colors"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+
+            {/* Dots */}
+            <div className="flex items-center gap-2">
+              {TESTIMONIALS.map((tm, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActive(i)}
+                  aria-label={`Go to testimonial ${i + 1}`}
+                  className={cn(
+                    "rounded-full transition-all duration-300",
+                    i === active
+                      ? cn("size-2.5", accentMap[tm.accent].bg.replace("/10", ""))
+                      : "size-1.5 bg-border"
+                  )}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={next}
+              aria-label="Next testimonial"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 transition-colors"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Agency logos strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+        >
+          {[
+            "Pacific Ghostwriting",
+            "Emerald Ghostwriting",
+            "Brooklyn Ghostwriting",
+            "Manhattan Literary",
+            "West Coast Scribes",
+          ].map((name) => (
+            <div
+              key={name}
+              className="flex items-center gap-2 text-sm text-muted-foreground"
+            >
+              <span className="size-1.5 rounded-full bg-gold/60" />
+              {name}
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+export default Testimonials;

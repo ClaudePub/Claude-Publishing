@@ -16,6 +16,11 @@ const NAV_LINKS = [
   { href: "#catalogue", label: "Catalogue" },
 ];
 
+/**
+ * Header — sticky nav that detects when it overlays the dark hero
+ * and switches to light-on-dark text automatically. Scroll-aware
+ * blur + border transition. Includes theme toggle and mobile drawer.
+ */
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -32,6 +37,11 @@ export function Header() {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
+  // When header is transparent and NOT scrolled (over hero),
+  // use light text; when scrolled with backdrop-blur, use
+  // theme-aware foreground.
+  const overHero = !scrolled;
+
   return (
     <header
       className={cn(
@@ -47,7 +57,10 @@ export function Header() {
           className="flex items-center transition-transform duration-300 hover:scale-[1.02]"
           aria-label="Claude Publishing — home"
         >
-          <ClaudeLogo variant={dark ? "light" : "dark"} size={34} />
+          <ClaudeLogo
+            variant={overHero ? "light" : dark ? "light" : "dark"}
+            size={34}
+          />
         </a>
 
         {/* Desktop nav */}
@@ -56,10 +69,20 @@ export function Header() {
             <a
               key={l.href}
               href={l.href}
-              className="relative px-3.5 py-2 text-sm font-medium text-foreground/75 hover:text-foreground transition-colors group"
+              className={cn(
+                "relative px-3.5 py-2 text-sm font-medium transition-colors group",
+                overHero
+                  ? "text-parchment/70 hover:text-parchment"
+                  : "text-foreground/75 hover:text-foreground"
+              )}
             >
               {l.label}
-              <span className="absolute left-3.5 right-3.5 -bottom-0.5 h-px bg-gold scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+              <span
+                className={cn(
+                  "absolute left-3.5 right-3.5 -bottom-0.5 h-px scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300",
+                  overHero ? "bg-gold" : "bg-gold"
+                )}
+              />
             </a>
           ))}
         </div>
@@ -70,14 +93,24 @@ export function Header() {
             size="icon"
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             onClick={() => setDark((d) => !d)}
-            className="hidden sm:inline-flex text-foreground/70 hover:text-foreground hover:bg-secondary/60"
+            className={cn(
+              "hidden sm:inline-flex hover:bg-secondary/60",
+              overHero
+                ? "text-parchment/70 hover:text-parchment"
+                : "text-foreground/70 hover:text-foreground"
+            )}
           >
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
 
           <Button
             asChild
-            className="hidden sm:inline-flex bg-ink text-parchment hover:bg-ink/90 rounded-full px-5 font-medium tracking-wide"
+            className={cn(
+              "hidden sm:inline-flex rounded-full px-5 font-medium tracking-wide",
+              overHero
+                ? "bg-gold text-ink hover:bg-gold/90"
+                : "bg-ink text-parchment hover:bg-ink/90"
+            )}
           >
             <a href="#dashboard">
               Access the Dashboard
@@ -88,7 +121,10 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden text-foreground"
+            className={cn(
+              "lg:hidden",
+              overHero ? "text-parchment" : "text-foreground"
+            )}
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
           >
