@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, MapPin, Phone, ArrowUpRight, Shield } from "lucide-react";
+import { Mail, MapPin, Phone, ArrowUpRight, Shield, Linkedin, Twitter, Github } from "lucide-react";
 import { ClaudeLogo } from "@/components/site/claude-logo";
 
 const COLUMNS = [
@@ -104,6 +104,18 @@ export function Footer() {
           </div>
         </motion.div>
 
+        {/* Ornamental fleuron divider */}
+        <div className="relative flex items-center justify-center py-10 sm:py-12" aria-hidden>
+          <div className="absolute inset-x-0 h-px fleuron-rule" />
+          <svg
+            className="relative z-10 size-8 text-gold/50"
+            viewBox="0 0 32 32"
+            fill="currentColor"
+          >
+            <path d="M16 4c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 20c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-10-10c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm20 0c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zM7.76 7.76c.78-.78 2.05-.78 2.83 0s.78 2.05 0 2.83-2.05.78-2.83 0-.78-2.05 0-2.83zm13.65 13.65c.78-.78 2.05-.78 2.83 0s.78 2.05 0 2.83-2.05.78-2.83 0-.78-2.05 0-2.83zm0-13.65c.78.78.78 2.05 0 2.83s-2.05.78-2.83 0-.78-2.05 0-2.83 2.05-.78 2.83 0zM7.76 21.41c.78.78.78 2.05 0 2.83s-2.05.78-2.83 0-.78-2.05 0-2.83 2.05-.78 2.83 0z" />
+          </svg>
+        </div>
+
         {/* Main footer grid */}
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 py-14 sm:py-16">
           {/* Brand + contact */}
@@ -130,8 +142,26 @@ export function Footer() {
               </li>
             </ul>
 
-            {/* Compliance badge */}
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-parchment/15 px-3.5 py-1.5 text-[0.7rem] text-parchment/60">
+            {/* Social links row */}
+            <div className="mt-6 flex items-center gap-3">
+              {[
+                { icon: Linkedin, label: "LinkedIn", href: "#" },
+                { icon: Twitter, label: "X / Twitter", href: "#" },
+                { icon: Github, label: "GitHub", href: "#" },
+              ].map(({ icon: Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  className="flex size-8 items-center justify-center rounded-full border border-parchment/15 text-parchment/50 hover:text-gold hover:border-gold/40 transition-all duration-300"
+                >
+                  <Icon className="size-3.5" />
+                </a>
+              ))}
+            </div>
+
+            {/* Compliance badge with gold pulse */}
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-parchment/15 px-3.5 py-1.5 text-[0.7rem] text-parchment/60 animate-border-glow-pulse">
               <Shield className="size-3.5 text-sage" />
               SOC 2 Type II · GDPR Compliant
             </div>
@@ -175,8 +205,13 @@ export function Footer() {
             are rendered through this site.
           </p>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-            <div className="text-xs text-parchment/45">
+            <div className="flex items-center gap-2 text-xs text-parchment/45">
               © {new Date().getFullYear()} Claude Publishing. All rights reserved.
+              {/* Animated Est. badge */}
+              <span className="relative inline-flex items-center gap-1 rounded border border-gold/20 px-2 py-0.5 font-display text-[0.6rem] uppercase tracking-widest text-gold/70">
+                <span className="absolute inset-0 rounded bg-gold/10 animate-pulse opacity-40" aria-hidden />
+                <span className="relative">Est. Heritage</span>
+              </span>
             </div>
             <div className="flex items-center gap-4 text-[0.7rem] text-parchment/45">
               <a href="#privacy" className="hover:text-parchment/70 transition-colors">

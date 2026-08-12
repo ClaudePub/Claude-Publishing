@@ -666,3 +666,505 @@ Six new utility classes added to `src/app/globals.css`:
 8. **Refine the Manuscript Submission form's active-step number legibility** — VLM flagged potential gold-on-gold contrast on the active step circle; verify and adjust if needed.
 9. **Add a "Saved Titles" persistence indicator** in the bookmark button tooltip — "Saved 2 days ago" etc.
 10. **Add keyboard shortcut `Cmd/Ctrl+K`** to open the reading list drawer (power-user feature).
+
+---
+
+## Task 3 — Enhanced Back-to-Top Button & Scroll Progress Indicator
+
+**Date:** 2025-07-25
+**Agent:** code-agent
+
+### Changes Made
+
+1. **Created `/src/components/site/back-to-top.tsx`**
+   - Floating circular button appears after scrolling past 600px
+   - SVG progress ring around the button shows scroll percentage (gold stroke on subtle track)
+   - Smooth `window.scrollTo` on click, respects `prefers-reduced-motion`
+   - Framer Motion `AnimatePresence` for smooth scale/fade in/out
+   - `whileHover` lift and `whileTap` scale feedback
+   - `focus-visible` gold outline for keyboard accessibility
+   - Responsive: `bottom-8 right-8` on mobile, `sm:bottom-10 sm:right-10` on desktop (avoids footer overlap)
+   - Uses brand design tokens: `bg-ink/90`, `text-parchment`, `text-gold`, `shadow-[...]`
+
+2. **Enhanced `/src/components/site/scroll-progress.tsx`**
+   - **Removed** the old inline back-to-top button (now a separate dedicated component)
+   - **Removed** unused imports (`useState`, `useEffect`, `AnimatePresence`, `ArrowUp`, `lucide-react`)
+   - **Added glow layer:** a second `motion.div` underneath the bar at `z-[59]` with a 6px blurred (`blur-[3px]`) gradient of gold/mauve/sage at reduced opacity — creates a subtle ambient light effect under the progress bar
+   - **Kept gradient:** `from-gold via-mauve to-sage` on the main 2px bar at `z-[60]`
+   - Both layers share the same `scaleX` spring animation for perfectly synced reveal
+
+3. **Updated `/src/app/page.tsx`**
+   - Added `import { BackToTop } from "@/components/site/back-to-top"`
+   - Rendered `<BackToTop />` inside the layout wrapper, after `<Footer />`
+
+### Verification
+- `bun run lint` — passed with zero errors
+- Dev server compiled successfully (no runtime errors in dev.log)
+
+---
+
+## Task 4 — Command Palette (Cmd+K) Search Modal
+
+**Agent**: code-agent  
+**Date**: 2025-03-04
+
+### What was done
+
+1. **Created `/src/components/site/command-palette.tsx`** — a full-featured command palette search modal:
+   - Triggered by **Cmd+K** (Mac) / **Ctrl+K** (Windows) keyboard shortcut
+   - Also triggered by a **SearchButton** in the header (with `⌘K` hint badge)
+   - Beautiful modal overlay with **backdrop blur** and ink/50 overlay
+   - Auto-focused search input on open
+   - **Grouped results**: "Books" group (from SHOWCASE_BOOKS) and "Navigate" group (sections)
+   - Book results show title, author · genre, and accent-colored BookOpen icon
+   - Section results show section name with gold Hash icon
+   - **Keyboard navigation**: ↑↓ arrows, Enter to select, Escape to close
+   - **Framer Motion** animations for open/close (scale + opacity + y) and AnimatePresence
+   - Gold accent for selected/active items (bg-secondary highlight)
+   - Uses site design language: `font-display`, `eyebrow`, `cp-scroll-soft`, gold/mauve/sage accent colors
+   - Empty state: "Start typing to search the imprint…"
+   - No results state: "No results for {query}"
+   - Footer hint bar: ↑↓ navigate, ↵ select, ⌘K toggle
+   - Locks body scroll when open
+   - **Self-contained architecture**: uses module-level `openPalette()` function so SearchButton doesn't need prop drilling; CommandPalette manages its own open/close/reset state internally
+   - `selectResult` scrolls to section or catalogue on selection
+
+2. **Updated `/src/components/site/header.tsx`**:
+   - Imported `CommandPalette` and `SearchButton` from `./command-palette`
+   - Added `<SearchButton overHero={overHero} />` in the header button group (before ReadingListHeaderButton)
+   - Rendered `<CommandPalette />` at the end of the Header component
+   - Removed unused `searchOpen` state (CommandPalette is self-contained)
+
+3. **Lint**: Clean — no errors or warnings.
+
+### Design decisions
+- **Self-contained state management**: The CommandPalette manages its own open/close state via a module-level `_openPalette` function reference, avoiding prop drilling and the React lint error about calling setState in an effect. The `doOpen()` callback resets query/activeIndex and sets open=true atomically.
+- **Global `openPalette()` export**: Allows the SearchButton (and any future trigger) to open the palette without shared state or context.
+- **`useCallback` for `selectResult`**: Avoids the "accessed before declaration" lint error and keeps the dependency chain clean.
+
+---
+
+## Task 5 — Hero Section Enhancements (Typewriter, Particles, Gold Line, Authority Strip, Micro-Badge)
+
+**Date**: 2025-07-23
+
+### Changes made to `src/components/site/hero.tsx`
+
+1. **Rotating typewriter/phrase effect**
+   - Added `PHRASES` constant: "Precision Editing.", "Algorithmic Dominance.", "Institutional Trust.", "Voice Integrity."
+   - Added `phraseIndex` state with `useState(0)`
+   - Added `useEffect` interval rotating phrases every 2.5 seconds
+   - Rendered with `AnimatePresence mode="wait"` for smooth transitions
+   - Each phrase fades in upward (`opacity: 0, y: 18` → `opacity: 1, y: 0`) and fades out downward (`opacity: 0, y: -18`)
+   - Styled with `font-display text-2xl sm:text-4xl font-medium text-gradient-gold italic`
+   - Positioned below h1, above the gold line divider
+
+2. **Floating gold particles**
+   - Added `GOLD_PARTICLES` array: 7 decorative dots at various positions
+   - Sizes range from 2px to 6px, opacities from `bg-gold/25` to `bg-gold/60`
+   - Each uses `animate-float-slow` with staggered `animationDelay` for organic movement
+   - Hidden on mobile (`hidden sm:block`), positioned absolute within the hero section
+
+3. **Animated horizontal gold line divider**
+   - `motion.div` animating `width: 0 → 80` and `opacity: 0 → 1`
+   - Delay of 1.8s, duration 1.2s, custom ease curve
+   - `bg-gradient-to-r from-gold via-gold to-transparent` — elegant fade-out
+   - Positioned between rotating phrases and the subhead
+
+4. **Enhanced authority strip with hover glow**
+   - Each authority item now has `transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default`
+   - Subtle gold glow effect on hover
+
+5. **"Trusted by 200+ institutions" micro-badge**
+   - Placed between CTAs and authority strip
+   - Uses `ShieldCheck` icon from lucide-react
+   - Styled with `text-xs text-gold/80 font-medium`
+
+### Imports added
+- `useState` from React
+- `AnimatePresence` from framer-motion
+- `ShieldCheck` from lucide-react
+
+### Lint: Clean — no errors or warnings.
+
+---
+
+## Task 6 — Author Spotlight Carousel Section
+
+### Created `/src/components/site/author-spotlight.tsx`
+
+A new section showcasing the 6 featured Claude Publishing authors in a rotating carousel, placed between Book Showcase and Editor's Letter.
+
+**Section structure:**
+- Section ID: `author-spotlight`
+- Background: `parchment-grain` utility + warm ambient radial glows (gold + mauve)
+- Eyebrow: "Author Spotlight" in gold
+- Headline: "The voices behind the imprint." with mauve italic period
+- Subhead: descriptive paragraph about the six authors
+
+**Carousel data — 6 authors:**
+| Author | Genre | Title(s) | Quote | Accent |
+|--------|-------|-----------|-------|--------|
+| Daniel R. Marsh | Business | The Infinite Return | "Capital is patient. So is great editorial." | gold |
+| Marguerite Lowell | Memoir | Echoes of a Life | "A memoir should leave fingerprints, not footprints." | sage |
+| Soren Vale | Sci-Fi & Fantasy | The Aether Protocol | "Hard SF demands hard editing. Claude delivers both." | mauve |
+| Eleanor Voss | Mystery & Thriller | The Midnight Verdict | "A verdict at midnight, forty years in the making." | mauve |
+| Lucia Ferrari | Romance | A Summer in Siena | "Sunlight and vineyards — and a publisher who understood both." | gold |
+| Tucker Peterson | Literary Fiction | 3 NYT Notable Titles | "Voice is everything. The algorithm is secondary." | sage |
+
+**Carousel behavior:**
+- Auto-rotates every 5 seconds
+- Pauses on hover (`onMouseEnter`/`onMouseLeave` with `useRef` interval management)
+- Mobile: shows 1 author card at a time with `AnimatePresence` slide transitions
+- Desktop: shows 3 cards (previous / active / next) in a 3-column grid
+  - Center (active) card: `scale(1.05)`, gold border glow, fully opaque, `z-index: 2`
+  - Side cards: `scale(0.95)`, `opacity: 0.6`, `blur(1px)` filter
+- Navigation: dots at bottom (accent-colored when active), left/right arrow buttons (desktop: floating beside carousel; mobile: flanking dots)
+- Smooth transitions via Framer Motion `AnimatePresence` with spring-based slide variants
+- Author name indicator line below dots with `AnimatePresence` fade
+
+**Each author card includes:**
+- Large monogram avatar with accent color (`ring-2`, soft bg, accent text)
+- Author name in `font-display text-2xl sm:text-3xl`
+- Genre badge with accent color (rounded-full pill with ring)
+- Titles list with italic `font-display` and accent bullet dots
+- Editorial quote in italic `font-display` with gold/colored open/close quote marks
+- Accent glow in top-right corner (blur-2xl, accent soft color)
+- `editorial-card` hover lift effect + `focus-ring-gold` keyboard accessibility
+- Active card gets `border-gold/40` + inset gold box-shadow glow
+
+**Animation details:**
+- `slideVariants`: enter/center/exit with directional x offset, spring stiffness 300/damping 30
+- Side cards use simple `initial/animate/exit` with x offset and `[0.22, 1, 0.36, 1]` ease
+- Name indicator uses `AnimatePresence mode="wait"` with short fade-y
+
+### Updated `/src/app/page.tsx`
+
+- Added `import { AuthorSpotlight } from "@/components/site/author-spotlight"`
+- Rendered `<AuthorSpotlight />` between `<BookShowcase />` and `<EditorsLetter />`
+
+### Lint: Clean — no errors or warnings.
+
+
+---
+
+## Task 8 — Interactive Global Reach / World Map Section (Complete)
+
+### Created `/src/components/site/global-reach.tsx`
+
+A dark-ink section (ID: `global-reach`) placed between Stats and BookShowcase, visualizing Claude Publishing's global distribution across 41 countries and 6 continents.
+
+**Header:**
+- Gold eyebrow with Globe icon: "Global Reach"
+- Large display headline: "Forty-one countries." with `text-gradient-gold italic` accent: "Six continents."
+- Descriptive subhead about Amazon KDP global distribution — Manhattan to Mumbai, São Paulo to Seoul
+
+**SVG World Map:**
+- viewBox-based SVG (0 0 100 80) for responsive scaling
+- 7 simplified continent outline paths with subtle parchment stroke and fill
+- 38 country dots positioned geographically, clustered around 6 region centers
+- 6 large interactive region center dots (North America, Europe, Asia Pacific, South America, Africa, Middle East) with accent-coded colors (gold, mauve, sage)
+- `animate-pulse-glow` on select dots (key hubs)
+- 6 dashed connecting lines between major hubs (NA↔Europe, Europe↔ME, ME↔APAC, etc.)
+- SVG hover tooltips on region dots showing region name + country count
+- SVG filter definitions for glow effects + radial gradients for pulsing halos
+- Mobile: touch-friendly region buttons below map with animated tooltip fallback
+
+**Region Stat Cards (6 in 3×2 grid):**
+- Each card: region name in `font-display`, large gradient-accented country count, "countries" label, country list joined by middle dots
+- Accent dot with `animate-pulse-glow` and "Active distribution" label
+- Hover: subtle lift (`editorial-card`), accent border color, gold top-line
+- Framer Motion staggered entrance
+
+**Total Callout:**
+- Inline flex badge with large "41" in `text-gradient-gold`, "Countries Served" label, "Via Amazon KDP global distribution" sublabel
+- Glass-like border with `bg-gold/[0.04]`
+
+**Design tokens used:** `bg-ink`, `text-parchment`, `hairline-gold`, `text-gradient-gold`, `animate-pulse-glow`, `editorial-card`, `eyebrow`, `font-display`, `glass` patterns
+
+### Updated `/src/app/page.tsx`
+
+- Added `import { GlobalReach } from "@/components/site/global-reach"`
+- Rendered `<GlobalReach />` between `<Stats />` and `<BookShowcase />`
+
+### Lint: Clean — 0 errors, 0 warnings. Compiled successfully.
+
+---
+
+## Task 7 — Enhanced Book Showcase (Visual Effects + Comparison + View Toggle)
+
+### Updated `/src/components/site/book-showcase.tsx`
+
+All five enhancement areas implemented in a single comprehensive rewrite:
+
+**1. 3D Bookshelf Shadow Effect:**
+- Added `book-3d` class to cover container div (already defined in globals.css — provides `preserve-3d`, hover `translateY(-8px) rotateY(-8deg) rotateX(2deg)`)
+- Added page edges effect: `absolute right-0 top-2 bottom-2 w-[3px]` gradient from parchment/20 to transparent — simulates visible page edges on right side of cover
+- Added shelf shadow: `absolute -bottom-2 left-[10%] right-[10%] h-4` gradient from ink/15 to transparent with `blur-[2px]` — simulates book sitting on a shelf surface
+
+**2. Book Comparison Mode:**
+- New state: `compareMode` (boolean), `selectedBooks` (ShowcaseBook[])
+- `GitCompare` toggle button next to genre filters — toggles compare mode on/off with gold accent styling when active
+- When compare mode is active, clicking a book card toggles its selection instead of opening the modal
+- Each card shows a circular checkbox indicator (Check icon) in the top-left when compare mode is on — replaces rank badge position to avoid overlap
+- Users can select exactly 2 books; if a third is selected, the oldest is replaced
+- `ComparisonPanel` component slides up from bottom with spring animation + glassmorphism styling (`bg-parchment/85 backdrop-blur-xl`, gold border accents)
+- Comparison panel shows: cover thumbnails, then 6 data rows (Title, Author, Genre, Rank, Release, Agency) in a side-by-side layout with centered labels
+- Close button exits compare mode and clears selection
+- Selected cards get `ring-2 ring-gold` highlight
+
+**3. Enhanced Genre Filter Animation:**
+- Genre counts computed via `useMemo`: `genreCounts` object counting books per genre + All
+- Each genre pill shows count in `text-[0.6rem] tabular-nums` with opacity varying by active state
+- Active genre gets `scale-105` via `transition-all duration-300` for subtle size emphasis
+- Spring animation transition updated with `mass: 0.8` for smoother motion
+
+**4. View Toggle (Grid/List):**
+- New state: `viewMode` (`"grid" | "list"`)
+- Two icon buttons (`LayoutGrid`, `List`) in a pill-shaped toggle group below genre filters
+- Grid view: existing BookCard layout (2/3/4 column grid)
+- List view: new `BookListCard` component — horizontal card with:
+  - Small cover thumbnail (w-20 sm:w-24, aspect-3/4) on left with spine sheen
+  - Genre badge + rank badge, title, subtitle, author, release, pull-quote on right
+  - BookmarkButton + arrow indicator on far right
+  - Hover: gold border accent + shadow lift
+- Smooth AnimatePresence transition between views
+- Compare mode checkbox shown at far left in list view
+
+**5. Enhanced Hover States:**
+- BookCard cover: added `group-hover:ring-2 group-hover:ring-gold/30` for subtle gold border glow on hover
+- Spine sheen: added `group-hover:animate-[spine-shimmer_1.5s_ease-in-out_infinite]` for shimmer movement on hover
+- `transition-shadow duration-500` already present — confirmed smooth shadow changes
+- List cards: `hover:border-gold/30 hover:shadow-[0_8px_30px_-12px_rgba(27,27,27,0.3)]`
+
+### Updated `/src/app/globals.css`
+
+Added `spine-shimmer` keyframes animation:
+```css
+@keyframes spine-shimmer {
+  0% { opacity: 0.6; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.05); }
+  100% { opacity: 0.6; transform: scaleY(1); }
+}
+```
+Used by the spine sheen div on hover for a subtle pulsing shimmer effect.
+
+### New imports added:
+- `GitCompare`, `LayoutGrid`, `List`, `Check` from lucide-react
+
+### Preserved:
+- All existing BookmarkButton integration (overlay variant in grid, default variant in list)
+- BookModal functionality unchanged
+- CoverFallback unchanged
+- API-driven book loading unchanged
+- All existing animation and styling patterns maintained
+
+### Lint: Clean — 0 errors, 0 warnings.
+
+---
+
+## Task 9 — Enhance Technology section with animated model visualization and polish multiple sections
+
+**Agent**: main
+**Date**: 2025-03-05
+
+### Changes Made
+
+#### 1. Technology Section (`src/components/site/technology.tsx`)
+- **Animated Model Router Visualization**: Replaced static "Model router strip" with an SVG network graph showing 4 model nodes (DeepSeek, Claude, GPT-4o, OpenRouter) as circular nodes with:
+  - Animated SVG connecting lines with flowing dash animations (horizontal, cross, and diagonal connections)
+  - Rotating highlight that cycles through models every 3 seconds (using `useRotatingHighlight` hook)
+  - Each node pulses with its accent color via `animate-model-pulse` CSS animation
+  - Active node gets enhanced border/bg opacity, inactive nodes dim to 50%
+- **Dashboard Mock Enhancement**:
+  - Activity feed items now have `animate-slide-in-left` with staggered delays (120ms per item)
+  - "42 manuscripts received" counter now uses `useLiveCounter` hook that ticks up every 7 seconds
+  - Added typing indicator animation (3 dots with staggered `typing-dot` keyframes) below the editorial feed
+- **Capability Card Enhancement**:
+  - Gradient border overlay on hover (gold→mauve gradient, using CSS mask for border-only effect)
+  - Animated progress bars at bottom showing decorative "utilisation" percentages (87%, 72%, 94%, 68%, 81%, 95%) with `motion.div` width animation
+  - Progress bars use alternating gold/mauve/sage colors
+
+#### 2. Marquee Section (`src/components/site/marquee.tsx`)
+- Added second marquee row scrolling in **opposite direction** (right-to-left) using `animate-marquee-reverse` at 55s speed
+- Second row shows 10 partner categories: "AI & LLM", "Cloud Infrastructure", "Legacy Publishing", "Distribution", "Financial", "Design & Media", "Legal & Rights", "Data & Analytics", "Editorial Services", "Translation"
+- Category badges styled differently: smaller text (`text-sm`), uppercase, `tracking-widest`, mauve dots, more muted colors
+- Subtle separator between rows (centered gold dot with horizontal lines)
+
+#### 3. Distribution Section (`src/components/site/distribution.tsx`)
+- Added **animated pipeline node strip** in the left narrative column showing 4 connected step nodes
+  - Horizontal connecting line behind nodes with animated flowing connector overlay (`animate-connector-flow`)
+  - Each node has `animate-pipeline-pulse` with staggered delays
+  - Nodes animate in with `motion.div` scale+opacity entrance
+- Pipeline step cards on the right also now have `animate-pipeline-pulse` on their circular icon nodes
+
+#### 4. Newsletter Section (`src/components/site/newsletter.tsx`)
+- **Social proof counter**: "Join 2,400+ authors and agencies" with animated count-up using `useSocialProofCounter` hook (triggers on intersection, eases to 2400 over 2.2s)
+  - Styled as a pill/badge with gold border and pulse dot
+- **Floating particles**: 6 subtle gold particles in background with `float-particle` animation at varying positions and delays
+- **Border glow animation**: Form card now has `animate-border-glow-pulse` — subtle gold box-shadow that pulses on a 4s cycle
+
+#### 5. CSS Keyframes Added (`src/app/globals.css`)
+- `marquee-x-reverse` / `.animate-marquee-reverse` — reverse scrolling marquee
+- `model-pulse` / `.animate-model-pulse` — node pulse for model router
+- `rotate-highlight` — rotating highlight cycle keyframes
+- `typing-dot` / `.typing-dot-1/2/3` — typing indicator dots
+- `slide-in-left` / `.animate-slide-in-left` — slide-in from left animation
+- `gradient-border` — gradient border shimmer
+- `progress-fill` — progress bar fill animation
+- `pipeline-pulse` / `.animate-pipeline-pulse` — pipeline node glow pulse
+- `connector-flow` / `.animate-connector-flow` — flowing connector line
+- `float-particle` — floating particle animation
+- `border-glow-pulse` / `.animate-border-glow-pulse` — form card border glow
+
+### Lint: Clean — 0 errors, 0 warnings.
+### Dev Server: 200 OK, no runtime errors after fix.
+
+---
+
+## Task 10 — Final Polish: Micro-interactions, Refined Styling, Consistency Pass
+
+### Changes Made
+
+#### 1. Testimonials (`testimonials.tsx`)
+- Added `AnimatePresence` with directional slide (left/right) for smoother carousel transitions
+- Added `useCallback` + `useEffect` for auto-advance every 6s
+- Added large faded quote mark decoration (top-right, ~6% opacity) behind each testimonial
+- Enhanced star rating: always renders 5 stars with gold fill + drop-shadow for active, transparent for inactive
+- Track direction state for natural slide-in/slide-out feel
+
+#### 2. Footer (`footer.tsx`)
+- Added ornamental fleuron divider (SVG ornament + `fleuron-rule` gradient) between CTA band and link grid
+- Added social media icon links row (LinkedIn, X/Twitter, GitHub) with gold hover effects
+- Added "Est. Heritage" animated badge with subtle gold pulse in copyright band
+- Enhanced compliance badge with `animate-border-glow-pulse`
+
+#### 3. Leadership (`leadership.tsx`)
+- Added parallax scroll effect on monogram avatars via `useScroll` + `useTransform` (30px → -30px offset)
+- Added `sectionRef` for scroll tracking
+- Replaced generic `Check` icons on credentials with contextual icons: `GraduationCap` (education), `BookOpen` (titles/shipped), `Briefcase` (default)
+- Styled credential icons with accent-colored pill backgrounds
+
+#### 4. FAQ (`faq.tsx`)
+- Added search/filter input with `Search` icon, filters Q, A, and category text
+- Used `useMemo` for efficient filtered computation
+- Changed category labels from plain text to pill badges with accent-colored borders/backgrounds
+- Smooth Framer Motion `AnimatePresence` accordion was already in place — preserved
+
+#### 5. Awards & Press (`awards-press.tsx`)
+- Added gold-foil shimmer overlay on award cards (appears on hover via `gold-foil-shimmer` + opacity transition)
+- Added subtle gold pulse ring on award medal circles (`animate-pulse-glow`)
+- Added logo cloud row above press grid with grayscale-to-color hover effect (`grayscale` / `hover:grayscale-0`)
+- Added `overflow-hidden` to award cards for shimmer containment
+
+#### 6. Pricing (`pricing.tsx`)
+- Changed Agency tier badge from "Most chosen" to "Most Popular"
+- Added `animate-border-glow` on the featured tier card for animated border glow
+- Enhanced feature checkmarks: replaced plain `Check` icons with styled pill containers
+  - Featured tier: gold background pill + gold check icon
+  - Other tiers: secondary background pill + sage check icon
+
+#### 7. Global CSS (`globals.css`)
+- Added `text-shimmer-gold` utility — moving golden highlight across text
+- Added `gradient-border-wrap` / `gradient-border-inner` — animated conic-gradient border wrapper
+- Added `award-badge-shimmer` keyframe + `.animate-award-badge-shimmer`
+- Added `testimonial-enter` / `testimonial-exit` keyframes for carousel
+- All existing keyframes preserved (`spine-shimmer`, `border-glow`, `gold-foil`, etc.)
+
+### Lint: Clean — 0 errors, 0 warnings.
+### Dev Server: 200 OK, no runtime errors.
+
+---
+
+## Session: 2025-08-12 — Major Feature & Styling Enhancement Round
+
+### Project Status Assessment
+- **Overall**: STABLE — all pages return 200, API endpoints functional, lint clean
+- **Cover images**: All 12 HD book covers exist in `/public/covers/` (100-208KB each)
+- **Previous 404 errors**: Resolved (covers were missing in earlier sessions, now present)
+- **ReadingList Provider error**: Resolved (page renders correctly now)
+- **Dev server**: Running on port 3000, no runtime errors
+
+### Completed Modifications
+
+#### New Features Added
+1. **Back-to-Top Button** (`back-to-top.tsx`) — Floating circular button with SVG progress ring showing scroll percentage, Framer Motion animations, gold accent on ink background
+2. **Command Palette / Search Modal** (`command-palette.tsx`) — Cmd+K triggered search with book/section results, keyboard navigation (↑↓ Enter Esc), grouped results, SearchButton in header with ⌘K hint
+3. **Author Spotlight Carousel** (`author-spotlight.tsx`) — 6 authors with auto-rotating cards, desktop 3-card view with emphasized center, navigation dots + arrows, editorial quotes, genre badges
+4. **Global Reach / World Map** (`global-reach.tsx`) — SVG world map with 41 country dots, 6 region clusters with pulsing animations, connecting lines between hubs, region stat cards grid, hover tooltips
+5. **Book Comparison Mode** — Toggle compare mode, select 2 books, glassmorphism comparison panel slides up from bottom
+6. **View Toggle (Grid/List)** — Switch between grid and list views in Book Showcase with AnimatePresence transitions
+7. **Genre Count Badges** — Each genre filter pill shows count of books in parentheses
+
+#### Styling Enhancements
+1. **Hero Section** — Rotating typewriter effect (4 phrases cycling every 2.5s), 7 floating gold particles, animated gold horizontal line divider, enhanced authority strip hover glow, "Trusted by 200+" micro-badge
+2. **Scroll Progress** — Gold→Mauve→Sage gradient progress bar with glow layer underneath
+3. **Book Showcase** — 3D bookshelf shadows, page-edge effects, spine sheen shimmer on hover, gold border glow on hover, genre pill spring animation with scale
+4. **Technology Section** — Animated model router network visualization with SVG connecting lines and flowing dashes, rotating highlight cycling through 4 models, live counter tick-up in dashboard, typing indicator animation, capability card progress bars and gradient borders
+5. **Marquee** — Second row scrolling opposite direction showing partner categories, subtle separator
+6. **Distribution** — Animated pipeline node strip with flowing connector animations and pulsing glow
+7. **Newsletter** — Social proof counter animation "Join 2,400+", 6 floating gold particles, form card border glow pulse
+8. **Testimonials** — Directional slide transitions, large faded quote mark decoration, 5-star gold rating, auto-advance every 6s
+9. **Footer** — Ornamental fleuron SVG divider, social media icon links (LinkedIn, X, GitHub), animated "Est. Heritage" badge with gold pulse
+10. **Leadership** — Parallax scroll on monogram avatars, contextual credential icons (GraduationCap, BookOpen, Briefcase)
+11. **FAQ** — Search/filter input, category pill badges on each item
+12. **Awards & Press** — Gold-foil shimmer on award cards, grayscale-to-color logo cloud hover
+13. **Pricing** — "Most Popular" badge, animated border glow on featured tier, styled gold/sage checkmarks
+
+#### Global CSS Additions
+- `text-shimmer-gold` keyframe
+- `gradient-border-wrap/inner` utilities
+- `award-badge-shimmer` keyframe
+- `testimonial-enter/exit` keyframes
+- `spine-shimmer` keyframe (book showcase hover)
+
+### Verification Results
+- **Lint**: ✅ Clean — 0 errors, 0 warnings
+- **Dev Server**: ✅ All 200 responses, no runtime errors
+- **API**: ✅ /api/books returns correct data, genre filtering works
+- **Cover Images**: ✅ All 12 covers loading correctly (no 404s)
+
+### Current Page Sections (Final Count: 18+)
+1. Header (sticky, hero-aware, mobile drawer, search button, theme toggle)
+2. Hero (particles, typewriter, floating dots, gold line, CTAs, authority strip)
+3. Partnerships Marquee (dual-row, opposite directions)
+4. Fleuron divider
+5. Testimonials (auto-advance, star ratings, directional slides)
+6. Leadership (parallax avatars, credential icons)
+7. Process (scroll-linked timeline, zig-zag)
+8. Founder Quote
+9. Distribution (animated pipeline nodes)
+10. Technology (glassmorphism dashboard, animated model router, capability cards)
+11. Stats (count-up animation)
+12. Global Reach (SVG world map, region cards) ← NEW
+13. Book Showcase (genre filter + counts, grid/list toggle, comparison mode, 3D effects)
+14. Author Spotlight (rotating carousel) ← NEW
+15. Editor's Letter
+16. Journal
+17. Awards & Press (shimmer badges, logo cloud)
+18. Case Studies
+19. Fleuron divider
+20. Manuscript Submit
+21. Pricing (Most Popular badge, glow border)
+22. FAQ (search filter, category badges)
+23. Newsletter (social proof counter, floating particles)
+24. Footer (fleuron, social links, animated badge)
+
+### Global UI Features
+- Scroll Progress Bar (gradient + glow)
+- Back-to-Top Button (progress ring)
+- Command Palette (Cmd+K search)
+- Reading List (bookmark system)
+- Dark/Light Theme Toggle
+
+### Unresolved Issues / Risks
+- None critical — all features functional and lint clean
+- The command palette `doOpen()` approach avoids React state-from-effect lint issues
+- Some CSS animations may need `prefers-reduced-motion` testing
+
+### Priority Recommendations for Next Phase
+1. **Performance audit** — Check bundle size with all Framer Motion animations
+2. **Accessibility audit** — Test keyboard navigation across all new interactive features
+3. **Mobile UX testing** — Verify touch interactions on carousel, comparison mode, command palette
+4. **SEO optimization** — Add structured data (JSON-LD) for Organization, Book, FAQ schemas
+5. **Image optimization** — Consider WebP conversion for book covers

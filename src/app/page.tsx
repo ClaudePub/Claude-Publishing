@@ -10,7 +10,9 @@ import { Process } from "@/components/site/process";
 import { Distribution } from "@/components/site/distribution";
 import { Technology } from "@/components/site/technology";
 import { Stats } from "@/components/site/stats";
+import { GlobalReach } from "@/components/site/global-reach";
 import { BookShowcase } from "@/components/site/book-showcase";
+import { AuthorSpotlight } from "@/components/site/author-spotlight";
 import { EditorsLetter } from "@/components/site/editors-letter";
 import { Journal } from "@/components/site/journal";
 import { AwardsPress } from "@/components/site/awards-press";
@@ -22,6 +24,7 @@ import { FAQ } from "@/components/site/faq";
 import { Newsletter } from "@/components/site/newsletter";
 import { Footer } from "@/components/site/footer";
 import { Fleuron } from "@/components/site/fleuron";
+import { BackToTop } from "@/components/site/back-to-top";
 
 export default function Home() {
   return (
@@ -41,7 +44,9 @@ export default function Home() {
             <Distribution />
             <Technology />
             <Stats />
+            <GlobalReach />
             <BookShowcase />
+            <AuthorSpotlight />
             <EditorsLetter />
             <Journal />
             <AwardsPress />
@@ -53,6 +58,7 @@ export default function Home() {
             <Newsletter />
           </main>
           <Footer />
+          <BackToTop />
         </div>
       </ReadingListProvider>
     </MotionProvider>

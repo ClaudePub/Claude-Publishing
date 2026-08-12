@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Minus, HelpCircle, Mail } from "lucide-react";
+import { Plus, Minus, HelpCircle, Mail, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface QA {
@@ -71,9 +71,21 @@ const accentByCategory: Record<QA["category"], string> = {
 export function FAQ() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [activeCat, setActiveCat] = useState<QA["category"] | "All">("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filtered =
-    activeCat === "All" ? FAQS : FAQS.filter((f) => f.category === activeCat);
+  const filtered = useMemo(() => {
+    let items = activeCat === "All" ? FAQS : FAQS.filter((f) => f.category === activeCat);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      items = items.filter(
+        (f) =>
+          f.q.toLowerCase().includes(q) ||
+          f.a.toLowerCase().includes(q) ||
+          f.category.toLowerCase().includes(q)
+      );
+    }
+    return items;
+  }, [activeCat, searchQuery]);
 
   return (
     <section
@@ -115,13 +127,35 @@ export function FAQ() {
               </p>
             </motion.div>
 
+            {/* Search input */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.6, delay: 0.05 }}
+              className="mt-6 relative"
+            >
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground/60 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setOpenIdx(0);
+                }}
+                placeholder="Search questions…"
+                aria-label="Search frequently asked questions"
+                className="w-full rounded-xl border border-border bg-card pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold/40 transition-all duration-200"
+              />
+            </motion.div>
+
             {/* Category filter */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-8 flex flex-wrap gap-2"
+              className="mt-5 flex flex-wrap gap-2"
             >
               <CatChip
                 label="All"
@@ -205,14 +239,17 @@ export function FAQ() {
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div
+                        <span
                           className={cn(
-                            "text-[0.65rem] uppercase tracking-[0.18em] mb-1.5",
-                            accentByCategory[f.category]
+                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider mb-1.5",
+                            f.category === "Editorial" && "border-mauve/30 bg-mauve/10 text-mauve",
+                            f.category === "Distribution" && "border-gold/30 bg-gold/10 text-gold",
+                            f.category === "Partnership" && "border-sage/30 bg-sage/10 text-sage",
+                            f.category === "Technology" && "border-mauve/30 bg-mauve/10 text-mauve"
                           )}
                         >
                           {f.category}
-                        </div>
+                        </span>
                         <h3
                           className={cn(
                             "font-display text-base sm:text-lg font-medium leading-snug transition-colors",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Upload,
@@ -24,7 +25,39 @@ const ICONS = {
   dashboard: LayoutDashboard,
 } as const;
 
+/* Usage percentages for the decorative progress bars on capability cards */
+const CAPABILITY_USAGE = [87, 72, 94, 68, 81, 95];
+
+/** Live counter hook — ticks up slowly from a start value */
+function useLiveCounter(start: number, intervalMs = 8000) {
+  const [count, setCount] = useState(start);
+  const ref = useRef(start);
+  useEffect(() => {
+    const id = setInterval(() => {
+      ref.current += 1;
+      setCount(ref.current);
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return count;
+}
+
+/** Rotating highlight index — cycles through 0-3 every 3s */
+function useRotatingHighlight(count: number, intervalMs = 3000) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setActive((prev) => (prev + 1) % count);
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [count, intervalMs]);
+  return active;
+}
+
 export function Technology() {
+  const liveCount = useLiveCounter(42, 7000);
+  const activeModel = useRotatingHighlight(4, 3000);
+
   return (
     <section id="technology" className="relative py-24 sm:py-32 overflow-hidden">
       {/* Soft parchment glow */}
@@ -217,7 +250,9 @@ export function Technology() {
                     <div className="mt-3 flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 text-sage">
                         <CheckCircle2 className="size-3.5" />
-                        42 manuscripts received this hour
+                        <span>
+                          <span className="font-semibold tabular-nums">{liveCount}</span> manuscripts received this hour
+                        </span>
                       </span>
                       <span className="text-muted-foreground">End-to-end encrypted</span>
                     </div>
@@ -239,7 +274,11 @@ export function Technology() {
                         { t: "KDP launch", b: "The Midnight Verdict · #1", c: "sage" },
                         { t: "SEO draft", b: "The Vitality Protocol · A/B", c: "gold" },
                       ].map((r, i) => (
-                        <li key={i} className="flex items-start gap-2.5">
+                        <li
+                          key={i}
+                          className="flex items-start gap-2.5 animate-slide-in-left"
+                          style={{ animationDelay: `${i * 120}ms` }}
+                        >
                           <span
                             className={cn(
                               "mt-1 size-1.5 rounded-full",
@@ -255,35 +294,112 @@ export function Technology() {
                         </li>
                       ))}
                     </ul>
+                    {/* Typing indicator */}
+                    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <span className="typing-dot-1 inline-block size-1.5 rounded-full bg-gold" />
+                        <span className="typing-dot-2 inline-block size-1.5 rounded-full bg-gold" />
+                        <span className="typing-dot-3 inline-block size-1.5 rounded-full bg-gold" />
+                      </div>
+                      <span>Editorial engine processing…</span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Model router strip */}
-                <div className="rounded-xl border border-border bg-background/40 p-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <div className="flex items-center gap-2 text-foreground">
+                {/* Animated Model Router */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.6 }}
+                  className="relative rounded-xl border border-border bg-background/40 p-6 overflow-hidden"
+                >
+                  <div className="flex items-center gap-2 text-foreground mb-5">
                     <Cpu className="size-4 text-mauve" />
                     <span className="text-sm font-medium">Active Model Router</span>
+                    <span className="ml-auto text-[0.65rem] eyebrow text-muted-foreground">7 models in rotation</span>
                   </div>
-                  {[
-                    { m: "DeepSeek", t: "structural", c: "mauve" },
-                    { m: "Claude", t: "editorial voice", c: "gold" },
-                    { m: "GPT-4o", t: "metadata", c: "sage" },
-                    { m: "OpenRouter", t: "routing", c: "mauve" },
-                  ].map((m) => (
-                    <div key={m.m} className="flex items-center gap-2 text-xs">
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          m.c === "gold" && "bg-gold",
-                          m.c === "mauve" && "bg-mauve",
-                          m.c === "sage" && "bg-sage"
-                        )}
-                      />
-                      <span className="font-medium text-foreground">{m.m}</span>
-                      <span className="text-muted-foreground">· {m.t}</span>
-                    </div>
-                  ))}
-                </div>
+
+                  {/* Network visualization */}
+                  <div className="relative h-28 flex items-center justify-around">
+                    {/* SVG connections */}
+                    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 112" preserveAspectRatio="none" aria-hidden="true">
+                      {/* Main horizontal connections */}
+                      <line x1="50" y1="40" x2="150" y2="40" stroke="rgba(197,160,89,0.2)" strokeWidth="1" strokeDasharray="4 4">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="150" y1="40" x2="250" y2="40" stroke="rgba(168,154,205,0.2)" strokeWidth="1" strokeDasharray="4 4">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="250" y1="40" x2="350" y2="40" stroke="rgba(147,168,151,0.2)" strokeWidth="1" strokeDasharray="4 4">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
+                      </line>
+                      {/* Cross connections */}
+                      <line x1="50" y1="40" x2="250" y2="40" stroke="rgba(197,160,89,0.08)" strokeWidth="0.5" strokeDasharray="2 6">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="3s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="150" y1="40" x2="350" y2="40" stroke="rgba(168,154,205,0.08)" strokeWidth="0.5" strokeDasharray="2 6">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="3s" repeatCount="indefinite" />
+                      </line>
+                      {/* Diagonal connections for visual depth */}
+                      <line x1="50" y1="40" x2="150" y2="60" stroke="rgba(147,168,151,0.06)" strokeWidth="0.5" strokeDasharray="3 5">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="4s" repeatCount="indefinite" />
+                      </line>
+                      <line x1="250" y1="40" x2="350" y2="60" stroke="rgba(197,160,89,0.06)" strokeWidth="0.5" strokeDasharray="3 5">
+                        <animate attributeName="stroke-dashoffset" values="0;8" dur="4s" repeatCount="indefinite" />
+                      </line>
+                    </svg>
+
+                    {/* Model nodes */}
+                    {[
+                      { name: "DeepSeek", role: "structural", accent: "mauve" as const },
+                      { name: "Claude", role: "editorial voice", accent: "gold" as const },
+                      { name: "GPT-4o", role: "metadata", accent: "sage" as const },
+                      { name: "OpenRouter", role: "routing", accent: "mauve" as const },
+                    ].map((model, idx) => (
+                      <div
+                        key={model.name}
+                        className="relative flex flex-col items-center gap-2 z-10"
+                      >
+                        <div className="relative flex size-12 items-center justify-center rounded-full border-2 transition-all duration-500"
+                          style={{
+                            borderColor: activeModel === idx
+                              ? (model.accent === "gold" ? "rgba(197,160,89,0.6)" : model.accent === "mauve" ? "rgba(168,154,205,0.6)" : "rgba(147,168,151,0.6)")
+                              : (model.accent === "gold" ? "rgba(197,160,89,0.25)" : model.accent === "mauve" ? "rgba(168,154,205,0.25)" : "rgba(147,168,151,0.25)"),
+                            backgroundColor: activeModel === idx
+                              ? (model.accent === "gold" ? "rgba(197,160,89,0.12)" : model.accent === "mauve" ? "rgba(168,154,205,0.12)" : "rgba(147,168,151,0.12)")
+                              : (model.accent === "gold" ? "rgba(197,160,89,0.05)" : model.accent === "mauve" ? "rgba(168,154,205,0.05)" : "rgba(147,168,151,0.05)"),
+                          }}
+                        >
+                          <Cpu className={cn(
+                            "size-5 transition-opacity duration-500",
+                            model.accent === "gold" && "text-gold",
+                            model.accent === "mauve" && "text-mauve",
+                            model.accent === "sage" && "text-sage",
+                            activeModel !== idx && "opacity-50",
+                          )} />
+                          {/* Pulse ring */}
+                          <div
+                            className={cn(
+                              "absolute inset-0 rounded-full animate-model-pulse",
+                              model.accent === "gold" && "bg-gold/20",
+                              model.accent === "mauve" && "bg-mauve/20",
+                              model.accent === "sage" && "bg-sage/20",
+                            )}
+                            style={{ animationDelay: `${idx * 0.75}s` }}
+                          />
+                        </div>
+                        <span className={cn(
+                          "text-xs font-medium transition-opacity duration-500",
+                          activeModel === idx ? "text-foreground" : "text-foreground/60",
+                        )}>
+                          {model.name}
+                        </span>
+                        <span className="text-[0.6rem] text-muted-foreground">{model.role}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
               </div>
             </div>
           </div>
@@ -293,6 +409,7 @@ export function Technology() {
         <div className="mt-14 sm:mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {CAPABILITIES.map((cap, i) => {
             const Icon = ICONS[cap.icon];
+            const usage = CAPABILITY_USAGE[i] ?? 70;
             return (
               <motion.div
                 key={cap.title}
@@ -302,6 +419,19 @@ export function Technology() {
                 transition={{ duration: 0.6, delay: (i % 3) * 0.08 }}
                 className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-500 hover:shadow-[0_24px_50px_-30px_rgba(27,27,27,0.3)] hover:-translate-y-1"
               >
+                {/* Gradient border on hover */}
+                <div
+                  className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none -z-10"
+                  aria-hidden
+                  style={{
+                    background: "linear-gradient(135deg, rgba(197,160,89,0.3), rgba(168,154,205,0.2), rgba(197,160,89,0.3))",
+                    padding: "1px",
+                    mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    maskComposite: "exclude",
+                    WebkitMaskComposite: "xor",
+                  }}
+                />
+
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex size-11 items-center justify-center rounded-xl bg-secondary text-foreground group-hover:bg-gold group-hover:text-ink transition-colors duration-300">
                     <Icon className="size-5" />
@@ -321,6 +451,28 @@ export function Technology() {
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">
                   {cap.description}
                 </p>
+
+                {/* Decorative usage progress bar */}
+                <div className="mt-5">
+                  <div className="flex items-center justify-between text-[0.6rem] text-muted-foreground mb-1.5">
+                    <span>Utilisation</span>
+                    <span className="font-semibold tabular-nums">{usage}%</span>
+                  </div>
+                  <div className="h-1 rounded-full bg-border overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${usage}%` }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 1.2, delay: 0.3 + (i % 3) * 0.1, ease: "easeOut" }}
+                      className={cn(
+                        "h-full rounded-full",
+                        i % 3 === 0 && "bg-gold/60",
+                        i % 3 === 1 && "bg-mauve/60",
+                        i % 3 === 2 && "bg-sage/60",
+                      )}
+                    />
+                  </div>
+                </div>
               </motion.div>
             );
           })}

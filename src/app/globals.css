@@ -259,8 +259,17 @@
   .animate-marquee-slow {
     animation: marquee-x 70s linear infinite;
   }
+  /* Marquee reverse (scrolls right) */
+  @keyframes marquee-x-reverse {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+  .animate-marquee-reverse {
+    animation: marquee-x-reverse 55s linear infinite;
+  }
   .marquee-pause:hover .animate-marquee,
-  .marquee-pause:hover .animate-marquee-slow {
+  .marquee-pause:hover .animate-marquee-slow,
+  .marquee-pause:hover .animate-marquee-reverse {
     animation-play-state: paused;
   }
 
@@ -280,6 +289,13 @@
   }
   .animate-pulse-glow {
     animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  /* Spine sheen shimmer on hover */
+  @keyframes spine-shimmer {
+    0% { opacity: 0.6; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.05); }
+    100% { opacity: 0.6; transform: scaleY(1); }
   }
 
   /* Book hover lift */
@@ -447,6 +463,89 @@
     100% { opacity: 1; transform: translateY(0); }
   }
 
+  /* Model node pulse for technology section */
+  @keyframes model-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.2); }
+  }
+  .animate-model-pulse {
+    animation: model-pulse 3s ease-in-out infinite;
+  }
+
+  /* Rotating highlight cycle for model nodes */
+  @keyframes rotate-highlight {
+    0%, 24% { opacity: 1; }
+    25%, 100% { opacity: 0.35; }
+  }
+
+  /* Typing indicator dots */
+  @keyframes typing-dot {
+    0%, 60%, 100% { opacity: 0.2; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
+  .typing-dot-1 { animation: typing-dot 1.4s ease-in-out infinite; }
+  .typing-dot-2 { animation: typing-dot 1.4s ease-in-out infinite 0.2s; }
+  .typing-dot-3 { animation: typing-dot 1.4s ease-in-out infinite 0.4s; }
+
+  /* Slide in from left for activity feed items */
+  @keyframes slide-in-left {
+    0% { opacity: 0; transform: translateX(-12px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  .animate-slide-in-left {
+    animation: slide-in-left 0.5s ease-out both;
+  }
+
+  /* Gradient border shimmer for capability cards */
+  @keyframes gradient-border {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Progress bar fill for capability cards */
+  @keyframes progress-fill {
+    0% { width: 0%; }
+    100% { width: var(--progress); }
+  }
+
+  /* Pipeline node pulse for distribution section */
+  @keyframes pipeline-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+    50% { box-shadow: 0 0 12px 2px rgba(197, 160, 89, 0.25); }
+  }
+  .animate-pipeline-pulse {
+    animation: pipeline-pulse 3s ease-in-out infinite;
+  }
+
+  /* Pipeline connector flow */
+  @keyframes connector-flow {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .animate-connector-flow {
+    background: linear-gradient(90deg, transparent 0%, rgba(197,160,89,0.5) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: connector-flow 2s linear infinite;
+  }
+
+  /* Floating particle for newsletter */
+  @keyframes float-particle {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-80px) translateX(20px); opacity: 0; }
+  }
+
+  /* Border glow pulse for newsletter form card */
+  @keyframes border-glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.08), 0 0 0 0 rgba(197, 160, 89, 0); }
+    50% { box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.15), 0 0 20px 0 rgba(197, 160, 89, 0.08); }
+  }
+  .animate-border-glow-pulse {
+    animation: border-glow-pulse 4s ease-in-out infinite;
+  }
+
   /* Refined focus ring — for keyboard accessibility on interactive cards */
   .focus-ring-gold:focus-visible {
     outline: 2px solid #C5A059;
@@ -560,6 +659,76 @@
     font-weight: 500;
     color: #C5A059;
     font-style: italic;
+  }
+
+  /* ─── Round 6 (Final Polish) additions ─────────────────────── */
+
+  /* Gold text shimmer — a moving golden highlight across text.
+     Apply to inline or block text elements for a premium feel. */
+  @keyframes text-shimmer-gold {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .text-shimmer-gold {
+    background: linear-gradient(
+      90deg,
+      #C5A059 0%,
+      #E8C77B 20%,
+      #FFD88A 40%,
+      #E8C77B 60%,
+      #C5A059 80%,
+      #9A7A3E 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: text-shimmer-gold 6s linear infinite;
+  }
+
+  /* Gradient border utility — cards with animated gradient borders.
+     Wrap the card in a container with .gradient-border-wrap,
+     and apply .gradient-border-inner as the actual card. */
+  @keyframes gradient-border-rotate {
+    0% { --gradient-angle: 0deg; }
+    100% { --gradient-angle: 360deg; }
+  }
+  .gradient-border-wrap {
+    position: relative;
+    border-radius: 1rem;
+    padding: 2px;
+    background: conic-gradient(
+      from var(--gradient-angle, 0deg),
+      #C5A059,
+      #A89ACD,
+      #93A897,
+      #C5A059
+    );
+    animation: gradient-border-rotate 4s linear infinite;
+  }
+  .gradient-border-inner {
+    border-radius: calc(1rem - 2px);
+    background: var(--card);
+  }
+
+  /* Award badge shimmer — dedicated subtle shimmer for award medal circles */
+  @keyframes award-badge-shimmer {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+    50% { box-shadow: 0 0 12px 2px rgba(197, 160, 89, 0.3); }
+  }
+  .animate-award-badge-shimmer {
+    animation: award-badge-shimmer 3s ease-in-out infinite;
+  }
+
+  /* Smooth testimonial carousel transitions — ease with slight overshoot */
+  @keyframes testimonial-enter {
+    0% { opacity: 0; transform: translateX(40px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes testimonial-exit {
+    0% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-40px); }
   }
 
   /* Reduced-motion: pause all animations */

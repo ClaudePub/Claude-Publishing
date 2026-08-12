@@ -7,6 +7,7 @@ import { ClaudeLogo } from "@/components/site/claude-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ReadingListHeaderButton } from "@/components/site/reading-list";
+import { CommandPalette, SearchButton } from "@/components/site/command-palette";
 
 const NAV_LINKS = [
   { href: "#top", label: "Heritage" },
@@ -91,6 +92,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
+          <SearchButton overHero={overHero} />
           <ReadingListHeaderButton overHero={overHero} />
 
           <Button
@@ -207,6 +209,9 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Command Palette — global search modal (Cmd+K) */}
+      <CommandPalette />
     </header>
   );
 }

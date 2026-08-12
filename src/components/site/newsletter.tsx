@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Send, CheckCircle2, BookOpen, Mail, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,48 @@ import { cn } from "@/lib/utils";
 
 type Role = "author" | "agency" | "";
 
+/** Social proof counter — ticks up to a target with easing, triggered by IntersectionObserver on a wrapper */
+function useSocialProofCounter(target: number, durationMs = 2000) {
+  const [value, setValue] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting && !started.current) {
+            started.current = true;
+            const t0 = performance.now();
+            const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+            const tick = (now: number) => {
+              const p = Math.min(1, (now - t0) / durationMs);
+              setValue(Math.round(target * ease(p)));
+              if (p < 1) requestAnimationFrame(tick);
+              else setValue(target);
+            };
+            requestAnimationFrame(tick);
+            io.disconnect();
+          }
+        }
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [target, durationMs]);
+
+  return [containerRef, value] as const;
+}
+
 export function Newsletter() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("");
   const [submitted, setSubmitted] = useState(false);
+  const [socialProofRef, socialProofValue] = useSocialProofCounter(2400, 2200);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +74,24 @@ export function Newsletter() {
         }}
       />
       <div className="absolute top-0 inset-x-0 h-px hairline-gold opacity-30" />
+
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full bg-gold/20"
+            style={{
+              width: `${3 + (i % 3)}px`,
+              height: `${3 + (i % 3)}px`,
+              left: `${15 + i * 14}%`,
+              top: `${30 + (i * 17) % 60}%`,
+              animation: `float-particle ${6 + i * 1.5}s ease-in-out infinite`,
+              animationDelay: `${i * 1.2}s`,
+            }}
+          />
+        ))}
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -71,6 +127,25 @@ export function Newsletter() {
               to dashboard features. Agencies get priority intake, bulk
               reporting, and a dedicated programme manager.
             </motion.p>
+
+            {/* Social proof counter */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: 0.12 }}
+              ref={socialProofRef}
+              className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-2"
+            >
+              <span className="flex size-2 rounded-full bg-gold animate-pulse-glow" />
+              <span className="text-sm text-parchment/80">
+                Join{" "}
+                <span className="font-display font-semibold text-gold tabular-nums">
+                  {socialProofValue.toLocaleString()}
+                </span>
+                + authors and agencies
+              </span>
+            </motion.div>
 
             {/* Trust signals */}
             <motion.div
@@ -113,7 +188,7 @@ export function Newsletter() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-7"
           >
-            <div className="relative rounded-2xl border border-parchment/12 bg-parchment/[0.04] backdrop-blur-xl p-7 sm:p-10 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.5)]">
+            <div className="relative animate-border-glow-pulse rounded-2xl border border-parchment/12 bg-parchment/[0.04] backdrop-blur-xl p-7 sm:p-10 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.5)]">
               {/* Glow accent */}
               <div
                 className="absolute -top-12 -right-12 size-40 rounded-full bg-gold/10 blur-3xl pointer-events-none"

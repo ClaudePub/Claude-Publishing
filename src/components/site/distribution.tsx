@@ -90,6 +90,46 @@ export function Distribution() {
               market. Depth over breadth, every time.
             </motion.p>
 
+            {/* Animated pipeline node strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.7, delay: 0.12 }}
+              className="mt-8"
+            >
+              <div className="relative flex items-center justify-between">
+                {/* Connecting line behind nodes */}
+                <div className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-parchment/10" />
+                {/* Animated flowing connector overlay */}
+                <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden">
+                  <div className="animate-connector-flow h-full w-full" />
+                </div>
+
+                {/* Step nodes */}
+                {PIPELINE.map((p, i) => {
+                  const Icon = p.icon;
+                  return (
+                    <div key={p.step} className="relative z-10 flex flex-col items-center gap-2">
+                      <motion.div
+                        initial={{ scale: 0, opacity: 0 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: true, margin: "-40px" }}
+                        transition={{ duration: 0.5, delay: i * 0.15 }}
+                        className="animate-pipeline-pulse flex size-10 sm:size-11 items-center justify-center rounded-full border border-gold/30 bg-ink text-gold"
+                        style={{ animationDelay: `${i * 0.75}s` }}
+                      >
+                        <Icon className="size-4 sm:size-4.5" />
+                      </motion.div>
+                      <span className="text-[0.55rem] sm:text-[0.6rem] text-parchment/50 font-medium tracking-wider uppercase text-center leading-tight">
+                        {p.step}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+
             {/* SEO callout */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -148,7 +188,9 @@ export function Distribution() {
                       className="group relative flex gap-5 sm:gap-6"
                     >
                       {/* Node */}
-                      <div className="relative z-10 flex size-14 sm:size-16 shrink-0 items-center justify-center rounded-full bg-ink border border-gold/30 text-gold shadow-[0_0_0_6px_rgba(20,20,20,1)]">
+                      <div className="relative z-10 flex size-14 sm:size-16 shrink-0 items-center justify-center rounded-full bg-ink border border-gold/30 text-gold shadow-[0_0_0_6px_rgba(20,20,20,1)] animate-pipeline-pulse"
+                        style={{ animationDelay: `${i * 0.75}s` }}
+                      >
                         <Icon className="size-5 sm:size-6" />
                       </div>
 

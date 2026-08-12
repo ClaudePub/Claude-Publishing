@@ -1,9 +1,28 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, BookOpen, Sparkles, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+/** Phrases for the rotating typewriter effect */
+const PHRASES = [
+  "Precision Editing.",
+  "Algorithmic Dominance.",
+  "Institutional Trust.",
+  "Voice Integrity.",
+];
+
+/** Floating gold particles — positioned decoratively around the hero */
+const GOLD_PARTICLES = [
+  { size: 3, opacity: "bg-gold/40", top: "18%", left: "12%", delay: 0 },
+  { size: 5, opacity: "bg-gold/30", top: "35%", left: "85%", delay: 1.5 },
+  { size: 2, opacity: "bg-gold/50", top: "55%", left: "8%", delay: 3 },
+  { size: 4, opacity: "bg-gold/35", top: "70%", left: "78%", delay: 2 },
+  { size: 3, opacity: "bg-gold/45", top: "25%", left: "92%", delay: 4 },
+  { size: 6, opacity: "bg-gold/25", top: "80%", left: "18%", delay: 0.8 },
+  { size: 2, opacity: "bg-gold/60", top: "48%", left: "95%", delay: 2.5 },
+];
 
 /**
  * Heritage Hero — a commanding, full-screen dark section.
@@ -12,6 +31,15 @@ import { Button } from "@/components/ui/button";
  */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  // Rotate phrases every 2.5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPhraseIndex((i) => (i + 1) % PHRASES.length);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -143,6 +171,23 @@ export function Hero() {
       {/* Top hairline */}
       <div className="absolute top-16 sm:top-20 inset-x-0 h-px hairline-gold opacity-30" />
 
+      {/* Floating gold particles — decorative depth elements (desktop only) */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        {GOLD_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className={`absolute rounded-full ${p.opacity} animate-float-slow hidden sm:block`}
+            style={{
+              width: p.size,
+              height: p.size,
+              top: p.top,
+              left: p.left,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        ))}
+      </div>
+
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-center min-h-[100svh] px-5 sm:px-8 pt-28 pb-20 text-center">
         <motion.div variants={container} initial="hidden" animate="show" className="flex flex-col items-center">
           {/* Eyebrow */}
@@ -175,6 +220,33 @@ export function Hero() {
               />
             </span>
           </motion.h1>
+
+          {/* Rotating typewriter phrases */}
+          <motion.div
+            variants={item}
+            className="mt-5 h-[2.2rem] sm:h-[3.2rem] flex items-center justify-center overflow-hidden"
+          >
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={phraseIndex}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -18 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-2xl sm:text-4xl font-medium text-gradient-gold italic"
+              >
+                {PHRASES[phraseIndex]}
+              </motion.span>
+            </AnimatePresence>
+          </motion.div>
+
+          {/* Animated gold horizontal line divider */}
+          <motion.div
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 80, opacity: 1 }}
+            transition={{ delay: 1.8, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            className="h-px bg-gradient-to-r from-gold via-gold to-transparent mx-auto mt-5"
+          />
 
           {/* Subhead */}
           <motion.p
@@ -215,18 +287,27 @@ export function Hero() {
             </Button>
           </motion.div>
 
+          {/* Trusted by micro-badge */}
+          <motion.div
+            variants={item}
+            className="mt-6 inline-flex items-center gap-1.5 text-xs text-gold/80 font-medium"
+          >
+            <ShieldCheck className="size-3.5" />
+            Trusted by 200+ institutions
+          </motion.div>
+
           {/* Authority strip */}
           <motion.div
             variants={item}
-            className="mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs eyebrow text-parchment/45"
+            className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs eyebrow text-parchment/45"
           >
-            <span>Exclusive Amazon KDP</span>
+            <span className="transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default">Exclusive Amazon KDP</span>
             <span className="h-3 w-px bg-parchment/15" />
-            <span>200+ Institutional Partners</span>
+            <span className="transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default">200+ Institutional Partners</span>
             <span className="h-3 w-px bg-parchment/15" />
-            <span>OpenRouter · DeepSeek · Claude</span>
+            <span className="transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default">OpenRouter · DeepSeek · Claude</span>
             <span className="h-3 w-px bg-parchment/15" />
-            <span>12,400 Titles Published</span>
+            <span className="transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default">12,400 Titles Published</span>
           </motion.div>
         </motion.div>
       </div>

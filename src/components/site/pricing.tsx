@@ -60,7 +60,7 @@ const TIERS: Tier[] = [
     annual: 24000,
     unit: "per month",
     highlight: true,
-    badge: "Most chosen",
+    badge: "Most Popular",
     cta: "Begin agency intake",
     features: [
       "Everything in Author, plus —",
@@ -277,7 +277,7 @@ function TierCard({ tier, cycle, index }: { tier: Tier; cycle: Cycle; index: num
         "group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-500",
         "hover:-translate-y-1",
         tier.highlight
-          ? cn("border-2 shadow-[0_30px_70px_-40px_rgba(197,160,89,0.5)]", a.border)
+          ? cn("border-2 shadow-[0_30px_70px_-40px_rgba(197,160,89,0.5)] animate-border-glow", a.border)
           : "border-border hover:shadow-[0_24px_50px_-30px_rgba(27,27,27,0.25)] hover:border-gold/30"
       )}
     >
@@ -393,7 +393,9 @@ function TierCard({ tier, cycle, index }: { tier: Tier; cycle: Cycle; index: num
                 )}
               >
                 {!isHeader && (
-                  <Check className={cn("size-4 shrink-0 mt-0.5", a.text)} />
+                  <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md mt-0.5", tier.highlight ? "bg-gold/15" : "bg-secondary")}>
+                    <Check className={cn("size-3", tier.highlight ? "text-gold" : "text-sage")} />
+                  </span>
                 )}
                 {f}
               </li>

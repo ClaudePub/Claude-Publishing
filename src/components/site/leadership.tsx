@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Quote, Check } from "lucide-react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { Quote, Check, Briefcase, GraduationCap, BookOpen } from "lucide-react";
 import { LEADERS } from "@/lib/books";
 import { cn } from "@/lib/utils";
 
@@ -44,10 +45,27 @@ const PILLARS = [
   },
 ];
 
+/* Map credential text to an appropriate icon */
+function credentialIcon(text: string) {
+  const lower = text.toLowerCase();
+  if (lower.includes("mfa") || lower.includes("iowa") || lower.includes("workshop") || lower.includes("degree")) return GraduationCap;
+  if (lower.includes("shipped") || lower.includes("titles") || lower.includes("notable") || lower.includes("bestseller")) return BookOpen;
+  return Briefcase;
+}
+
 export function Leadership() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  // Parallax: avatars move slightly slower (translateY offsets)
+  const avatarY = useTransform(scrollYProgress, [0, 1], [30, -30]);
+
   return (
     <section
       id="leadership"
+      ref={sectionRef}
       className="relative py-24 sm:py-32 parchment-grain"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -145,8 +163,9 @@ export function Leadership() {
                   />
 
                   <div className="relative flex items-start gap-5">
-                    {/* Monogram avatar */}
-                    <div
+                    {/* Monogram avatar with parallax */}
+                    <motion.div
+                      style={{ y: avatarY }}
                       className={cn(
                         "flex size-16 sm:size-20 shrink-0 items-center justify-center rounded-full font-display text-2xl sm:text-3xl font-semibold ring-2",
                         a.soft,
@@ -155,7 +174,7 @@ export function Leadership() {
                       )}
                     >
                       {leader.initials}
-                    </div>
+                    </motion.div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -179,16 +198,21 @@ export function Leadership() {
                     {leader.bio}
                   </p>
 
-                  <ul className="relative mt-6 space-y-2 border-t border-border pt-5">
-                    {leader.credentials.map((c) => (
-                      <li
-                        key={c}
-                        className="flex items-center gap-2.5 text-sm text-muted-foreground"
-                      >
-                        <Check className={cn("size-3.5 shrink-0", a.text)} />
-                        {c}
-                      </li>
-                    ))}
+                  <ul className="relative mt-6 space-y-2.5 border-t border-border pt-5">
+                    {leader.credentials.map((c) => {
+                      const CIcon = credentialIcon(c);
+                      return (
+                        <li
+                          key={c}
+                          className="flex items-center gap-2.5 text-sm text-muted-foreground"
+                        >
+                          <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", a.soft)}>
+                            <CIcon className={cn("size-3", a.text)} />
+                          </span>
+                          {c}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </motion.article>
               );

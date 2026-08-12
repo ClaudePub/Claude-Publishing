@@ -3,6 +3,19 @@
 import { motion } from "framer-motion";
 import { PARTNERS } from "@/lib/books";
 
+const PARTNER_CATEGORIES = [
+  "AI & LLM",
+  "Cloud Infrastructure",
+  "Legacy Publishing",
+  "Distribution",
+  "Financial",
+  "Design & Media",
+  "Legal & Rights",
+  "Data & Analytics",
+  "Editorial Services",
+  "Translation",
+] as const;
+
 /**
  * Global Partnerships Marquee — a sleek, infinitely scrolling banner.
  * Represents the firm's 200+ institutional connections (Google, Meta,
@@ -12,6 +25,7 @@ import { PARTNERS } from "@/lib/books";
 export function PartnershipsMarquee() {
   // Duplicate the list so the marquee can loop seamlessly at -50%.
   const loop = [...PARTNERS, ...PARTNERS];
+  const categoryLoop = [...PARTNER_CATEGORIES, ...PARTNER_CATEGORIES];
 
   return (
     <section
@@ -57,11 +71,29 @@ export function PartnershipsMarquee() {
         </div>
       </div>
 
-      {/* Marquee track */}
+      {/* Primary marquee track */}
       <div className="marquee-pause relative">
         <div className="flex w-max animate-marquee">
           {loop.map((name, i) => (
-            <PartnerBadge key={`${name}-${i}`} name={name} />
+            <PartnerBadge key={`p-${name}-${i}`} name={name} />
+          ))}
+        </div>
+      </div>
+
+      {/* Subtle separator */}
+      <div className="relative my-5 sm:my-6">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex items-center justify-center gap-4">
+          <span className="h-px flex-1 bg-border/60" />
+          <span className="size-1.5 rounded-full bg-gold/30" />
+          <span className="h-px flex-1 bg-border/60" />
+        </div>
+      </div>
+
+      {/* Secondary marquee — categories, reverse direction */}
+      <div className="marquee-pause relative">
+        <div className="flex w-max animate-marquee-reverse">
+          {categoryLoop.map((cat, i) => (
+            <CategoryBadge key={`c-${cat}-${i}`} name={cat} />
           ))}
         </div>
       </div>
@@ -83,6 +115,17 @@ function PartnerBadge({ name }: { name: string }) {
     <div className="group flex items-center gap-3 px-8 sm:px-10">
       <span className="size-1.5 rounded-full bg-gold/60 group-hover:bg-gold transition-colors" />
       <span className="font-display text-lg sm:text-xl font-medium tracking-wide text-foreground/55 group-hover:text-foreground transition-colors duration-300 whitespace-nowrap">
+        {name}
+      </span>
+    </div>
+  );
+}
+
+function CategoryBadge({ name }: { name: string }) {
+  return (
+    <div className="group flex items-center gap-2.5 px-7 sm:px-9">
+      <span className="size-1 rounded-full bg-mauve/40 group-hover:bg-mauve/70 transition-colors" />
+      <span className="font-display text-sm sm:text-base font-medium tracking-widest text-foreground/35 group-hover:text-foreground/60 transition-colors duration-300 whitespace-nowrap uppercase">
         {name}
       </span>
     </div>

@@ -280,6 +280,24 @@ export function AwardsPress() {
             <div className="hairline-gold flex-1 max-w-[180px]" aria-hidden />
           </motion.div>
 
+          {/* Logo cloud — grayscale-to-color hover */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6 }}
+            className="mb-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-5"
+          >
+            {PRESS_MENTIONS.map((p) => (
+              <span
+                key={p.id}
+                className="font-display text-lg sm:text-xl font-medium text-foreground/40 grayscale hover:grayscale-0 hover:text-foreground transition-all duration-500 cursor-default"
+              >
+                {p.publication}
+              </span>
+            ))}
+          </motion.div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/60 rounded-2xl overflow-hidden border border-border">
             {PRESS_MENTIONS.map((press, i) => (
               <PressCard key={press.id} press={press} index={i} />
@@ -368,17 +386,20 @@ function AwardCard({ award, index }: { award: Award; index: number }) {
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.6, delay: index * 0.08 }}
       className={cn(
-        "editorial-card group relative flex flex-col rounded-2xl border bg-card p-6 sm:p-7",
+        "editorial-card group relative flex flex-col rounded-2xl border bg-card p-6 sm:p-7 overflow-hidden",
         "hover:shadow-[0_24px_60px_-40px_rgba(27,27,27,0.4)]",
         a.border,
         a.hoverBorder
       )}
     >
+      {/* Gold shimmer overlay on the award badge */}
+      <div className="absolute inset-0 gold-foil-shimmer pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" aria-hidden />
+
       {/* Top row — medal seal + year */}
       <div className="flex items-start justify-between gap-4">
         <div
           className={cn(
-            "flex size-12 items-center justify-center rounded-full ring-2",
+            "relative flex size-12 items-center justify-center rounded-full ring-2",
             a.bg,
             a.text,
             a.ring
@@ -386,6 +407,8 @@ function AwardCard({ award, index }: { award: Award; index: number }) {
           aria-hidden
         >
           <Icon className="size-5" strokeWidth={1.75} />
+          {/* Subtle gold pulse ring */}
+          <span className={cn("absolute inset-0 rounded-full animate-pulse-glow", a.bg, "opacity-50")} aria-hidden />
         </div>
         <div className="text-right">
           <div className={cn("font-display text-2xl font-medium tabular-nums", a.text)}>

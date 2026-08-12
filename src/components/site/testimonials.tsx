@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useCallback, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -70,12 +70,24 @@ const accentMap = {
 
 export function Testimonials() {
   const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const t = TESTIMONIALS[active];
   const a = accentMap[t.accent];
 
-  const prev = () =>
+  const prev = useCallback(() => {
+    setDirection(-1);
     setActive((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
-  const next = () => setActive((i) => (i + 1) % TESTIMONIALS.length);
+  }, []);
+  const next = useCallback(() => {
+    setDirection(1);
+    setActive((i) => (i + 1) % TESTIMONIALS.length);
+  }, []);
+
+  // Auto-advance every 6s
+  useEffect(() => {
+    const timer = setInterval(next, 6000);
+    return () => clearInterval(timer);
+  }, [next]);
 
   return (
     <section
@@ -109,57 +121,70 @@ export function Testimonials() {
 
         {/* Testimonial carousel */}
         <div className="relative max-w-4xl mx-auto">
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)]"
-          >
-            {/* Quote mark */}
-            <Quote
-              className={cn("absolute top-6 left-6 sm:top-8 sm:left-8 size-10 opacity-15", a.text)}
-              aria-hidden
-            />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active}
+              initial={{ opacity: 0, x: direction * 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -40 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)]"
+            >
+              {/* Large faded quote mark decoration */}
+              <Quote
+                className={cn("absolute top-4 right-4 sm:top-6 sm:right-6 size-24 sm:size-32 opacity-[0.06]", a.text)}
+                aria-hidden
+              />
+              {/* Small quote mark */}
+              <Quote
+                className={cn("absolute top-6 left-6 sm:top-8 sm:left-8 size-10 opacity-15", a.text)}
+                aria-hidden
+              />
 
-            {/* Stars */}
-            <div className="flex items-center gap-0.5 mb-5">
-              {Array.from({ length: t.stars }, (_, i) => (
-                <Star
-                  key={i}
-                  className={cn("size-4 fill-current", a.text)}
-                />
-              ))}
-            </div>
-
-            {/* Quote */}
-            <blockquote className="relative text-lg sm:text-xl leading-relaxed text-foreground/90 font-display italic text-pretty">
-              &ldquo;{t.quote}&rdquo;
-            </blockquote>
-
-            {/* Attribution */}
-            <div className="mt-8 flex items-center gap-4">
-              <div
-                className={cn(
-                  "flex size-12 items-center justify-center rounded-full font-display text-lg font-semibold ring-2",
-                  a.bg,
-                  a.text,
-                  a.border
-                )}
-              >
-                {t.author
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
+              {/* Stars — 5 gold stars */}
+              <div className="flex items-center gap-1 mb-5">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Star
+                    key={i}
+                    className={cn(
+                      "size-4.5 transition-all duration-300",
+                      i < t.stars
+                        ? "fill-gold text-gold drop-shadow-[0_1px_3px_rgba(197,160,89,0.4)]"
+                        : "fill-transparent text-border"
+                    )}
+                  />
+                ))}
               </div>
-              <div>
-                <div className="font-medium text-foreground">{t.author}</div>
-                <div className="text-sm text-muted-foreground">
-                  {t.role}, {t.org}
+
+              {/* Quote */}
+              <blockquote className="relative text-lg sm:text-xl leading-relaxed text-foreground/90 font-display italic text-pretty">
+                &ldquo;{t.quote}&rdquo;
+              </blockquote>
+
+              {/* Attribution */}
+              <div className="mt-8 flex items-center gap-4">
+                <div
+                  className={cn(
+                    "flex size-12 items-center justify-center rounded-full font-display text-lg font-semibold ring-2",
+                    a.bg,
+                    a.text,
+                    a.border
+                  )}
+                >
+                  {t.author
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")}
+                </div>
+                <div>
+                  <div className="font-medium text-foreground">{t.author}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {t.role}, {t.org}
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </AnimatePresence>
 
           {/* Nav arrows */}
           <div className="mt-8 flex items-center justify-center gap-4">
