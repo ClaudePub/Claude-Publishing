@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  */
 export function Stats() {
   return (
-    <section className="relative py-16 sm:py-20 bg-ink text-parchment overflow-hidden">
+    <section className="relative py-16 sm:py-20 bg-ink text-parchment overflow-hidden section-reveal-top edge-gleam">
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden
@@ -71,7 +71,7 @@ function StatTile({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay: index * 0.08 }}
-      className="group relative bg-ink p-6 sm:p-8 text-center transition-colors duration-500 hover:bg-ink/80"
+      className="group relative bg-ink p-6 sm:p-8 text-center transition-colors duration-500 hover:bg-ink/80 animate-breathe-glow"
     >
       {/* Hover accent line */}
       <div

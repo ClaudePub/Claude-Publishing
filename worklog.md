@@ -1914,3 +1914,297 @@ Modified `src/app/page.tsx` — Added fleuron dividers between key sections:
 8. **More hand-written sample chapters** — expand the SAMPLES map to cover all 12 showcase books
 9. **Quiz result sharing** — add "Share my matches" button with generated URL
 10. **Concierge context awareness** — pass current scroll position / visible section to chat for contextual responses
+
+---
+
+## Task 4-a — Team / Editorial Roster
+
+**Date**: 2025-07-30
+**Agent**: team-roster-builder
+**Status**: ✅ Complete
+
+### What was built
+- **Component**: `src/components/site/team-roster.tsx`
+  - `"use client"` directive, named export `TeamRoster` + default export
+  - Section `id="team"` with `aria-label="Editorial team"`
+  - Parchment background (`parchment-grain`) + gold `section-reveal-top` divider
+  - Header: eyebrow "The Imprint" (gold), headline "Editorial minds, **not algorithms.**" (gradient-gold italic), supporting copy about human expertise
+  - 8 team member cards in responsive grid (2 → 3 → 4 cols)
+  - Each card: circular monogram avatar (initials, accent ring + soft bg), Playfair Display name, eyebrow role in accent color, bio line-clamped to 3 lines
+  - Hover: card lifts via `.editorial-card`, border transitions to accent via `hoverBorder` key, name shifts to gold, decorative blur glow corner intensifies
+  - Hover overlay: fades in "Full profile →" link with backdrop-blur
+  - Staggered `whileInView` fade-up animation (0.08s delay per card)
+  - Bottom CTA: "Join the imprint →" with `.link-underline` and ArrowRight icon
+- **accentMap**: `gold` / `mauve` / `sage` with `text`, `bg`, `soft`, `border`, `ring`, `hoverBorder` keys for static Tailwind extraction
+- **Integration**: Added `<TeamRoster />` to `page.tsx` after `<Leadership />`, preceded by `<Fleuron variant="dot" />`
+
+### Files changed
+- `src/components/site/team-roster.tsx` — new (created)
+- `src/app/page.tsx` — added import + placed component
+
+### Verification
+- `bun run lint` — clean (0 errors, 0 warnings)
+- Dev server compiles and renders without errors
+
+---
+
+## Task 3-a — Manuscript Estimator
+
+**Date**: 2025-07-30
+**Agent**: full-stack-developer
+**Status**: ✅ Complete
+
+### What was built
+- **Component**: `src/components/site/manuscript-estimator.tsx`
+  - `"use client"` directive, named export `ManuscriptEstimator` + default export
+  - Section `id="estimator"` with `aria-label="Manuscript estimator"`
+  - Dark ink background (`bg-ink text-parchment`) with `bg-ink-gradient` overlay + ambient gold glow
+  - `section-reveal-top` gold divider
+  - **Header**: eyebrow "Manuscript Estimator" (gold), headline "Your manuscript, _your investment._" (gradient-gold italic), supporting copy
+  - **Two-column layout** (desktop): left = inputs, right = results dashboard
+  - **Word count slider** (10,000–200,000, step 5,000, default 80,000):
+    - Custom-styled range input with gold track/thumb + thumb glow shadow
+    - Track fill updates dynamically via inline `background` gradient
+    - Quick-select mark buttons (20k, 50k, 80k, 120k, 160k, 200k) below slider
+  - **Genre pills** (Fiction, Non-Fiction, Poetry, Academic):
+    - `layoutId="genre-pill"` animated pill indicator with spring transition
+    - Lucide icons per genre, active state fills gold with ink text
+  - **Service tier cards** (Editorial Review, Full Edit, Comprehensive):
+    - Gold border + shadow glow on selected, `whileHover` lift, `whileTap` scale
+    - Radio-dot indicator with `layoutId="tier-dot"` spring animation
+    - "Most Popular" badge on Full Edit (Sparkles icon)
+  - **Results dashboard** (`.glass-gold` glassmorphism card):
+    - **AnimatedNumber** component: `AnimatePresence` with blur/y transition for smooth value changes
+    - Editorial timeline (weeks) — calculated from `base + wordCount/divisor`
+    - Estimated cost ($) — `wordCount × rate[tier][genre]`
+    - KDP launch readiness date — today + timeline + 2-week buffer, animated via `AnimatePresence`
+    - Deliverables list — `AnimatePresence mode="popLayout"` with staggered slide-in, check icons
+    - "Request a formal quote →" CTA button (gold, shadow glow, links to `#contact`)
+  - **Pricing logic**:
+    - Editorial Review: $0.008/word (Fiction), $0.010 (Non-Fiction), $0.012 (Poetry), $0.009 (Academic)
+    - Full Edit: $0.015/word (Fiction), $0.018 (Non-Fiction), $0.020 (Poetry), $0.016 (Academic)
+    - Comprehensive: $0.025/word (Fiction), $0.030 (Non-Fiction), $0.035 (Poetry), $0.028 (Academic)
+  - **Timeline logic**:
+    - Editorial Review: 2 weeks base + (wordCount / 40,000)
+    - Full Edit: 4 weeks base + (wordCount / 25,000)
+    - Comprehensive: 6 weeks base + (wordCount / 15,000)
+  - **Bottom trust strip**: three dot-separated claims with gold/sage/mauve indicators
+  - Staggered `whileInView` fade-up animations with `viewport={{ once: true, margin: "-80px" }}`
+- **Integration**: Added `<ManuscriptEstimator />` to `page.tsx` after `<ManuscriptSubmit />`, preceded by `<Fleuron variant="rule" />`, wrapped in `<LazySection minHeight="400px">`
+
+### Files changed
+- `src/components/site/manuscript-estimator.tsx` — new (created)
+- `src/app/page.tsx` — added import + placed component
+
+### Verification
+- `bunx tsc --noEmit` — no errors in new component (pre-existing errors in other files are unrelated)
+- `bun run lint` — clean (0 errors, 0 warnings)
+- Dev server compiles and renders without errors
+
+---
+
+## Task 5-a — SpotlightCard & MagneticButton reusable wrapper components
+
+**Agent**: component-builder
+**Date**: 2025-07-24
+
+### Objective
+Build two reusable interaction wrapper components for the Claude Publishing landing page:
+1. **SpotlightCard** — cursor-following gold spotlight effect on any card
+2. **MagneticButton** — magnetic pull effect toward cursor with optional ripple
+
+### SpotlightCard (`src/components/site/spotlight-card.tsx`)
+
+- **Interface**: `SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement>` with `intensity` (default 0.08) and `colorRgb` (default "197, 160, 89") props
+- **Behavior**:
+  - Tracks cursor position via `onMouseMove` on the card
+  - Sets `--spot-x` and `--spot-y` CSS custom properties on the card element
+  - Renders a `radial-gradient` overlay (320px circle) using those custom properties
+  - Overlay is invisible by default, fades in on hover (opacity 0→1 via `motion.div` animate)
+  - Respects `prefers-reduced-motion` by skipping the effect
+- **Implementation**: Uses `motion.div` from Framer Motion; `useRef` + `useCallback` for performance; `useState` for hover tracking
+- **Exports**: Named `SpotlightCard` + default `SpotlightCard`
+
+### MagneticButton (`src/components/site/magnetic-button.tsx`)
+
+- **Interface**: `MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>` with `strength` (default 0.25), `maxDistance` (default 12), and `ripple` (default true) props
+- **Behavior**:
+  - Tracks mouse position relative to button center
+  - Translates button toward cursor proportional to distance × strength, clamped to maxDistance
+  - Returns to origin on mouse leave with spring animation (stiffness 350, damping 20, mass 0.5)
+  - Optional gold ripple effect on click: appends a `.ripple-child` span at click position that expands and fades via `magnetic-ripple` CSS animation
+  - Respects `prefers-reduced-motion` by skipping the magnetic effect
+- **Implementation**: Uses `motion.button` from Framer Motion; `useRef` + `useCallback` for performance; ripple spans self-remove on `animationend`
+- **Exports**: Named `MagneticButton` + default `MagneticButton`
+
+### CSS addition (`src/app/globals.css`)
+
+- Added `@keyframes magnetic-ripple` animation (0→300px expansion with opacity fade)
+- Placed near existing `ripple-expand` keyframes for consistency
+
+### Verification
+- `bun run lint` — clean (0 errors, 0 warnings)
+- Both files use `"use client"` directive
+- TypeScript strict typing with no errors
+- All props interfaces properly extend native HTML element types
+- All standard HTML props forwarded via spread (`...rest`)
+
+### Files changed
+- `src/components/site/spotlight-card.tsx` — new (created)
+- `src/components/site/magnetic-button.tsx` — new (created)
+- `src/app/globals.css` — added `@keyframes magnetic-ripple`
+
+---
+
+## Task 7-a — Publication Milestones Interactive Timeline
+
+**Date**: 2025-03-04
+**Agent**: milestones-builder
+**Task ID**: 7-a
+
+### Summary
+Built the `Milestones` interactive timeline component showing key publication milestones from 1924 to 2025. Horizontal scrollable timeline on desktop with gold progress bar, vertical stacked timeline on mobile with animated spine. Full spotlight hover, staggered animations, and accent-dependent styling using the gold/mauve/sage palette.
+
+### Component: `src/components/site/milestones.tsx`
+
+**Exported**: `Milestones` (named + default)
+**Directive**: `"use client"`
+
+#### Features
+- **7 hardcoded milestones** (1924–2025) with gold/mauve/sage accent rotation
+- **Desktop**: Horizontal scrollable track with year node circles, cards below nodes, gold gradient progress bar that fills on scroll
+- **Mobile**: Vertical timeline with left spine, animated progress spine (scroll-linked via `useScroll`/`useTransform`), cards to the right
+- **Scroll-linked progress**: `onScroll` handler tracks horizontal scroll position and fills gold progress bar proportionally
+- **Hover interactions**: Each card uses `editorial-card` (lift on hover), `spotlight-hover` (cursor-following glow via `useSpotlight` hook), and accent-colored border on hover
+- **Staggered animation**: Cards use `whileInView` with custom stagger delays (0.1s increments)
+- **Decorative elements**: Accent glow corners on cards, decorative dots along the track, pulse rings on year nodes, accent lines at card bottoms that expand on hover
+- **Custom scrollbar**: `.branded-scroll` class for gold-on-parchment scrollbar styling
+- **Section structure**: `id="milestones"`, `aria-label="Publication milestones"`, `.section-reveal-top` gold divider, parchment background with `.parchment-grain` overlay
+- **Header**: Eyebrow "A Century of Milestones" in gold, headline with `.text-gradient-gold italic` on "powered by intelligence."
+- **Bottom link**: "Explore our archive →" with `.link-underline`
+
+#### Accent Map Pattern
+```ts
+accentMap = {
+  gold:  { text, bg, soft, border, borderHover, glow, ring },
+  mauve: { text, bg, soft, border, borderHover, glow, ring },
+  sage:  { text, bg, soft, border, borderHover, glow, ring },
+}
+```
+
+### Integration
+- Added `import { Milestones }` to `src/app/page.tsx`
+- Placed `<Milestones />` after `<HeritageTimeline />` and before `<Process />`
+
+### Verification
+- `bun run lint` — clean (0 errors, 0 warnings)
+- `"use client"` directive at top
+- TypeScript strict typing with no errors
+- `cn` from `@/lib/utils` used throughout
+- `useSpotlight` destructured as `{ ref: spotlightRef }` to satisfy React hooks lint rule
+- `useIsMobile` hook for responsive layout switching
+- All Framer Motion animations use `whileInView` with `once: true`
+
+### Files changed
+- `src/components/site/milestones.tsx` — new (created)
+- `src/app/page.tsx` — added import + component placement
+
+---
+Task ID: Round-7
+Agent: Main Orchestrator
+Task: Round 7 iteration — QA, new features, and comprehensive styling enhancements
+
+Work Log:
+- Read worklog.md to assess project state (24+ sections, stable, lint clean, all 200s)
+- Read dev.log — server running cleanly, no errors
+- Performed QA via agent-browser (1440×900): Hero, header, announcement bar, navigation all rendering correctly
+- Lint passes clean (0 errors, 0 warnings)
+
+**New Components Built (via subagents):**
+
+1. **ManuscriptEstimator** (`src/components/site/manuscript-estimator.tsx`)
+   - Interactive word count slider (10k–200k), genre pills (Fiction/Non-Fiction/Poetry/Academic), service tier cards (Editorial Review/Full Edit/Comprehensive)
+   - Real-time results dashboard: editorial timeline, estimated cost, KDP launch readiness date, deliverables list
+   - AnimatedNumber component with blur/y transitions via AnimatePresence
+   - Per-word pricing logic by genre×tier, timeline formula, launch date calculation
+   - Dark ink background with glass-gold results card, gold-styled slider, "Most Popular" badge on Full Edit
+
+2. **TeamRoster** (`src/components/site/team-roster.tsx`)
+   - 8 team members in animated card grid (2/3/4 cols responsive)
+   - Circular monogram avatars with accent colors, Playfair Display names, eyebrow roles
+   - Hover: card lifts, border becomes accent, name shifts to gold, overlay reveals "Full profile →" link
+   - Staggered fade-up animations, accentMap pattern, bottom "Join the imprint →" CTA
+
+3. **Milestones** (`src/components/site/milestones.tsx`)
+   - 7 publication milestones from 1924 to 2025 (First Imprint → Intelligence Epoch)
+   - Horizontal scrollable timeline on desktop with branded scrollbar, vertical on mobile
+   - Scroll-linked gold progress bar, spotlight cursor-follow effect via useSpotlight hook
+   - Each milestone: year badge, Playfair title, description, accent glow corner, editorial-card hover
+
+4. **SpotlightCard** (`src/components/site/spotlight-card.tsx`) — reusable cursor-following gold glow card wrapper
+5. **MagneticButton** (`src/components/site/magnetic-button.tsx`) — reusable magnetic pull button with gold ripple on click
+6. **WordReveal** (`src/components/site/word-reveal.tsx`) — word-by-word (or char-by-char) staggered text reveal animation
+
+**New Hooks:**
+- `useSpotlight` (`src/hooks/use-spotlight.ts`) — tracks cursor position for spotlight hover
+- `useMagnetic` (`src/hooks/use-magnetic.ts`) — magnetic cursor-following pull effect
+
+**CSS Enhancements (globals.css — Round 7 additions):**
+- `.magnetic-btn` — cursor-following translate via CSS vars --mx/--my
+- `.ripple-container` / `.ripple-child` — material-design ink ripple on click
+- `.parallax-float` — scroll-driven vertical float via --parallax-y
+- `.stagger-grid` — auto-staggered child fade-up (10 items with 60ms increments)
+- `.shimmer-border-wrap` / `.shimmer-border-inner` — traveling gradient border highlight
+- `.glow-dot` — pulsing gold decorative dot
+- `.text-reveal-mask` — clip-path text reveal from left to right
+- `.hover-bounce` — spring scale on hover
+- `.glass-premium` — enhanced glassmorphism with animated border + hover glow
+- `.glass-ink` — dark version of glass-premium for ink surfaces
+- `.typewriter-cursor` — blinking cursor for inline typewriter effects
+- `.section-morph-bottom` / `.section-morph-ink-out` / `.section-morph-ink-in` — smooth gradient section transitions
+- `.spotlight-hover` — radial cursor-following gold glow on cards
+- `.ticker-digit` — smooth count-up for stats/KPI numbers
+- `.animate-breathe-glow` — subtle pulsing box-shadow for featured elements
+- `.edge-gleam` — subtle gold top edge on dark cards
+
+**Existing Section Enhancements:**
+- Hero: added `section-morph-bottom section-morph-ink-out` for smooth ink→parchment transition
+- Stats: added `section-reveal-top edge-gleam` class + `animate-breathe-glow` on stat tiles
+- Technology: added `section-reveal-top`
+- Distribution: added `section-reveal-top edge-gleam`
+
+**page.tsx wiring:**
+- All new components auto-wired by subagents: TeamRoster (after Leadership), Milestones (after HeritageTimeline), ManuscriptEstimator (after ManuscriptSubmit)
+
+**Verification:**
+- `bun run lint`: PASS (0 errors, 0 warnings)
+- Dev server: compiling cleanly, GET / 200, GET /api/books 200, no runtime errors
+- agent-browser QA: all sections render, header nav functional, no console errors
+
+Stage Summary:
+- Total sections now: 27+ (added ManuscriptEstimator, TeamRoster, Milestones)
+- New reusable components: SpotlightCard, MagneticButton, WordReveal
+- New hooks: useSpotlight, useMagnetic
+- 20+ new CSS utility classes for micro-interactions
+- Enhanced 4 existing sections with new styling utilities
+- Project is stable, lint-clean, all routes returning 200
+
+## Current project status
+- Dev server running on port 3000, no errors
+- `bun run lint` passes clean (0 errors, 0 warnings)
+- 27+ sections, 38+ component files
+- All API routes functional (/api/books, /api/chat)
+
+## Unresolved issues / risks
+- None critical. All sections render and interact correctly.
+- The `.stagger-grid` CSS-only animation fires on mount (not scroll-triggered) — for scroll-triggered stagger, use Framer Motion `whileInView` instead
+
+## Priority recommendations for next phase
+1. Apply SpotlightCard and MagneticButton to key CTA buttons across all sections
+2. Apply WordReveal to section headlines for dramatic entrance effects
+3. Wire ManuscriptEstimator to a backend API for persistent quote requests
+4. Add Prisma schema for manuscript submissions + newsletter signups
+5. SEO: Add JSON-LD structured data (Organization, Book, FAQ schemas)
+6. Performance: Convert book covers to WebP, add lazy loading for below-fold images
+7. Accessibility: Full WCAG AA audit, add ARIA labels to all interactive elements
+8. Add Supabase auth flow + /dashboard protected route

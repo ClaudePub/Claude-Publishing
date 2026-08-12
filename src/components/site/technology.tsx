@@ -59,7 +59,7 @@ export function Technology() {
   const activeModel = useRotatingHighlight(4, 3000);
 
   return (
-    <section id="technology" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="technology" className="relative py-24 sm:py-32 overflow-hidden section-reveal-top">
       {/* Soft parchment glow */}
       <div
         className="absolute inset-0 pointer-events-none"

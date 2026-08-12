@@ -41,7 +41,7 @@ export function Distribution() {
   return (
     <section
       id="distribution"
-      className="relative py-24 sm:py-32 bg-ink text-parchment overflow-hidden"
+      className="relative py-24 sm:py-32 bg-ink text-parchment overflow-hidden section-reveal-top edge-gleam"
     >
       {/* Ambient glow */}
       <div

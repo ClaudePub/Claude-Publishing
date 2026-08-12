@@ -206,7 +206,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="dark relative min-h-[100svh] w-full overflow-hidden bg-ink text-parchment"
+      className="dark relative min-h-[100svh] w-full overflow-hidden bg-ink text-parchment section-morph-bottom section-morph-ink-out"
     >
       {/* Distant particles — very faint far-field depth layer (rate 0.15) */}
       <motion.div

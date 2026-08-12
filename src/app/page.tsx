@@ -9,7 +9,9 @@ import { Hero } from "@/components/site/hero";
 import { PartnershipsMarquee } from "@/components/site/marquee";
 import { Testimonials } from "@/components/site/testimonials";
 import { Leadership } from "@/components/site/leadership";
+import { TeamRoster } from "@/components/site/team-roster";
 import { HeritageTimeline } from "@/components/site/heritage-timeline";
+import { Milestones } from "@/components/site/milestones";
 import { Process } from "@/components/site/process";
 import { Distribution } from "@/components/site/distribution";
 import { Technology } from "@/components/site/technology";
@@ -23,6 +25,7 @@ import { Journal } from "@/components/site/journal";
 import { AwardsPress } from "@/components/site/awards-press";
 import { CaseStudies } from "@/components/site/case-studies";
 import { ManuscriptSubmit } from "@/components/site/manuscript-submit";
+import { ManuscriptEstimator } from "@/components/site/manuscript-estimator";
 import { FounderQuote } from "@/components/site/founder-quote";
 import { Pricing } from "@/components/site/pricing";
 import { FAQ } from "@/components/site/faq";
@@ -56,7 +59,10 @@ export default function Home() {
             <Fleuron variant="rule" />
             <Testimonials />
             <Leadership />
+            <Fleuron variant="dot" />
+            <TeamRoster />
             <HeritageTimeline />
+            <Milestones />
             <Process />
             <FounderQuote />
             <Distribution />
@@ -82,6 +88,10 @@ export default function Home() {
             <Fleuron variant="rule" />
             <LazySection minHeight="300px">
               <ManuscriptSubmit />
+            </LazySection>
+            <Fleuron variant="rule" />
+            <LazySection minHeight="400px">
+              <ManuscriptEstimator />
             </LazySection>
             <Fleuron variant="ornate" />
             <LazySection minHeight="400px">
