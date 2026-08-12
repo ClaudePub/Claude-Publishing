@@ -1,0 +1,1801 @@
+     1→"use client";
+     2→
+     3→import * as React from "react";
+     4→import { motion, AnimatePresence } from "framer-motion";
+     5→import {
+     6→  ArrowLeft,
+     7→  ArrowRight,
+     8→  Briefcase,
+     9→  Building2,
+    10→  Check,
+    11→  Copy,
+    12→  FileText,
+    13→  RefreshCw,
+    14→  UploadCloud,
+    15→  User,
+    16→  X,
+    17→  Sparkles,
+    18→  BarChart3,
+    19→  BookOpen,
+    20→  Layers,
+    21→  type LucideIcon,
+    22→} from "lucide-react";
+    23→import { Input } from "@/components/ui/input";
+    24→import { Textarea } from "@/components/ui/textarea";
+    25→import { Label } from "@/components/ui/label";
+    26→import { Checkbox } from "@/components/ui/checkbox";
+    27→import {
+    28→  Select,
+    29→  SelectContent,
+    30→  SelectItem,
+    31→  SelectTrigger,
+    32→  SelectValue,
+    33→} from "@/components/ui/select";
+    34→import { cn } from "@/lib/utils";
+    35→import { GENRES, type Genre } from "@/lib/books";
+    36→import { useToast } from "@/hooks/use-toast";
+    37→
+    38→/**
+    39→ * Manuscript Submission — multi-step editorial intake form.
+    40→ *
+    41→ * A three-step wizard: Upload → Details → AI Analysis + Review & Submit.
+    42→ * On submit the card collapses into a success state with a generated
+    43→ * tracking ID.
+    44→ *
+    45→ * All state lives in `useState` — no API calls, no external stores.
+    46→ * Built to feel like the start of a serious editorial intake
+    47→ * conversation rather than a marketing form.
+    48→ */
+    49→
+    50→// ---------------------------------------------------------------------------
+    51→// Types
+    52→// ---------------------------------------------------------------------------
+    53→
+    54→type Role = "author" | "agent" | "editor";
+    55→type Referral = "agency" | "author-referral" | "press" | "search" | "other";
+    56→
+    57→interface FormState {
+    58→  name: string;
+    59→  email: string;
+    60→  role: Role | "";
+    61→  organization: string;
+    62→  workingTitle: string;
+    63→  genre: Genre | "";
+    64→  wordCount: string;
+    65→  pitch: string;
+    66→  file: File | null;
+    67→  synopsis: string;
+    68→  referral: Referral | "";
+    69→  confirmRights: boolean;
+    70→}
+    71→
+    72→// ---------------------------------------------------------------------------
+    73→// Constants
+    74→// ---------------------------------------------------------------------------
+    75→
+    76→const TOTAL_STEPS = 3;
+    77→const STEP_LABELS = ["Upload", "Details", "Analysis"] as const;
+    78→
+    79→const ROLES: {
+    80→  value: Role;
+    81→  label: string;
+    82→  description: string;
+    83→  icon: LucideIcon;
+    84→}[] = [
+    85→  { value: "author", label: "Author", description: "Submitting your own work", icon: User },
+    86→  { value: "agent", label: "Agent", description: "On behalf of a client", icon: Briefcase },
+    87→  { value: "editor", label: "Imprint editor", description: "Acquiring for a list", icon: Building2 },
+    88→];
+    89→
+    90→const REFERRAL_OPTIONS: { value: Referral; label: string }[] = [
+    91→  { value: "agency", label: "Agency referral" },
+    92→  { value: "author-referral", label: "Author referral" },
+    93→  { value: "press", label: "Press mention" },
+    94→  { value: "search", label: "Search" },
+    95→  { value: "other", label: "Other" },
+    96→];
+    97→
+    98→const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
+    99→const ACCEPTED_EXT = [".pdf", ".doc", ".docx", ".txt", ".epub"];
+   100→const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   101→const WORDS_PER_PAGE = 250;
+   102→
+   103→const INITIAL_STATE: FormState = {
+   104→  name: "",
+   105→  email: "",
+   106→  role: "",
+   107→  organization: "",
+   108→  workingTitle: "",
+   109→  genre: "",
+   110→  wordCount: "",
+   111→  pitch: "",
+   112→  file: null,
+   113→  synopsis: "",
+   114→  referral: "",
+   115→  confirmRights: false,
+   116→};
+   117→
+   118→const EASE = [0.22, 1, 0.36, 1] as const;
+   119→
+   120→const stepVariants = {
+   121→  enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 28 : -28 }),
+   122→  center: { opacity: 1, x: 0 },
+   123→  exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -28 : 28 }),
+   124→};
+   125→
+   126→// ---------------------------------------------------------------------------
+   127→// AI Analysis — simulated data
+   128→// ---------------------------------------------------------------------------
+   129→
+   130→const AI_ANALYSIS = {
+   131→  voiceScore: 94.2,
+   132→  structuralRating: "A+",
+   133→  estimatedWords: 82400,
+   134→  comparableTitles: [
+   135→    "The Midnight Library — Matt Haig",
+   136→    "Circe — Madeline Miller",
+   137→    "The Goldfinch — Donna Tartt",
+   138→  ],
+   139→} as const;
+   140→
+   141→// ---------------------------------------------------------------------------
+   142→// Helpers
+   143→// ---------------------------------------------------------------------------
+   144→
+   145→function generateTrackingId(): string {
+   146→  const d = new Date();
+   147→  const yyyy = d.getFullYear();
+   148→  const mm = String(d.getMonth() + 1).padStart(2, "0");
+   149→  const dd = String(d.getDate()).padStart(2, "0");
+   150→  const suffix = String(1000 + Math.floor(Math.random() * 9000));
+   151→  return `CP-${yyyy}-${mm}-${dd}-${suffix}`;
+   152→}
+   153→
+   154→function formatFileSize(bytes: number): string {
+   155→  if (bytes < 1024) return `${bytes} B`;
+   156→  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+   157→  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+   158→}
+   159→
+   160→function hasValidExtension(name: string): boolean {
+   161→  const lower = name.toLowerCase();
+   162→  return ACCEPTED_EXT.some((ext) => lower.endsWith(ext));
+   163→}
+   164→
+   165→async function copyToClipboard(text: string): Promise<boolean> {
+   166→  try {
+   167→    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+   168→      await navigator.clipboard.writeText(text);
+   169→      return true;
+   170→    }
+   171→  } catch {
+   172→    // fall through to legacy approach
+   173→  }
+   174→  try {
+   175→    const ta = document.createElement("textarea");
+   176→    ta.value = text;
+   177→    ta.setAttribute("readonly", "");
+   178→    ta.style.position = "fixed";
+   179→    ta.style.opacity = "0";
+   180→    document.body.appendChild(ta);
+   181→    ta.select();
+   182→    const ok = document.execCommand("copy");
+   183→    document.body.removeChild(ta);
+   184→    return ok;
+   185→  } catch {
+   186→    return false;
+   187→  }
+   188→}
+   189→
+   190→// ---------------------------------------------------------------------------
+   191→// Shared input styling — overrides the shadcn defaults to match the
+   192→// editorial gold-on-parchment aesthetic.
+   193→// ---------------------------------------------------------------------------
+   194→
+   195→const inputClass =
+   196→  "h-auto rounded-md border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[color,box-shadow] focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/20 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-destructive/20";
+   197→
+   198→const textareaClass =
+   199→  "min-h-24 rounded-md border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[color,box-shadow] focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/20";
+   200→
+   201→const selectTriggerClass =
+   202→  "h-auto w-full rounded-md border-border bg-background px-3.5 py-2.5 text-sm text-foreground data-[placeholder]:text-muted-foreground/70 transition-[color,box-shadow] focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/20";
+   203→
+   204→// ---------------------------------------------------------------------------
+   205→// Section
+   206→// ---------------------------------------------------------------------------
+   207→
+   208→export function ManuscriptSubmit() {
+   209→  const [activeStep, setActiveStep] = React.useState(1);
+   210→  const [direction, setDirection] = React.useState(1);
+   211→  const [form, setForm] = React.useState<FormState>(INITIAL_STATE);
+   212→  const [errors, setErrors] = React.useState<Record<string, string>>({});
+   213→  const [fileError, setFileError] = React.useState<string>("");
+   214→  const [isDragActive, setIsDragActive] = React.useState(false);
+   215→  const [submitted, setSubmitted] = React.useState(false);
+   216→  const [trackingId, setTrackingId] = React.useState("");
+   217→  const [aiPhase, setAiPhase] = React.useState<"idle" | "analysing" | "done">("idle");
+   218→  const fileInputRef = React.useRef<HTMLInputElement>(null);
+   219→  const { toast } = useToast();
+   220→
+   221→  // -- state helpers -------------------------------------------------------
+   222→
+   223→  const update = React.useCallback(
+   224→    <K extends keyof FormState>(field: K, value: FormState[K]) => {
+   225→      setForm((prev) => ({ ...prev, [field]: value }));
+   226→      setErrors((prev) => {
+   227→        if (!prev[field]) return prev;
+   228→        const next = { ...prev };
+   229→        delete next[field];
+   230→        return next;
+   231→      });
+   232→      if (field === "file") setFileError("");
+   233→    },
+   234→    []
+   235→  );
+   236→
+   237→  const validateStep = React.useCallback(
+   238→    (step: number): boolean => {
+   239→      const next: Record<string, string> = {};
+   240→      if (step === 1) {
+   241→        if (!form.file)
+   242→          next.file = fileError || "Please attach your manuscript file.";
+   243→      } else if (step === 2) {
+   244→        if (!form.name.trim()) next.name = "Please enter your name.";
+   245→        if (!form.email.trim()) next.email = "Please enter your email address.";
+   246→        else if (!EMAIL_RE.test(form.email.trim()))
+   247→          next.email = "Please enter a valid email address.";
+   248→        if (!form.role) next.role = "Please select one.";
+   249→        if (!form.workingTitle.trim())
+   250→          next.workingTitle = "Please enter a working title.";
+   251→        if (!form.genre) next.genre = "Please select a genre.";
+   252→        if (form.wordCount.trim()) {
+   253→          const n = Number(form.wordCount);
+   254→          if (!Number.isFinite(n) || n < 0)
+   255→            next.wordCount = "Please enter a valid word count.";
+   256→        }
+   257→        if (!form.pitch.trim()) next.pitch = "Please add a one-line pitch.";
+   258→        else if (form.pitch.length > 280)
+   259→          next.pitch = "Pitch must be 280 characters or fewer.";
+   260→        if (form.synopsis.length > 1000)
+   261→          next.synopsis = "Synopsis must be 1,000 characters or fewer.";
+   262→      } else if (step === 3) {
+   263→        if (!form.confirmRights)
+   264→          next.confirmRights =
+   265→            "Please confirm you hold the rights to this manuscript.";
+   266→      }
+   267→      setErrors(next);
+   268→      return Object.keys(next).length === 0;
+   269→    },
+   270→    [form, fileError]
+   271→  );
+   272→
+   273→  const goNext = React.useCallback(() => {
+   274→    if (!validateStep(activeStep)) return;
+   275→    if (activeStep < TOTAL_STEPS) {
+   276→      setDirection(1);
+   277→      setActiveStep((s) => s + 1);
+   278→    }
+   279→  }, [activeStep, validateStep]);
+   280→
+   281→  const goBack = React.useCallback(() => {
+   282→    if (activeStep > 1) {
+   283→      setDirection(-1);
+   284→      setActiveStep((s) => s - 1);
+   285→    }
+   286→  }, [activeStep]);
+   287→
+   288→  const jumpTo = React.useCallback(
+   289→    (step: number) => {
+   290→      if (step === activeStep) return;
+   291→      setDirection(step > activeStep ? 1 : -1);
+   292→      setActiveStep(step);
+   293→    },
+   294→    [activeStep]
+   295→  );
+   296→
+   297→  const handleSubmit = React.useCallback(
+   298→    async (e: React.FormEvent<HTMLFormElement>) => {
+   299→      e.preventDefault();
+   300→      if (!validateStep(TOTAL_STEPS)) return;
+   301→      const trackingId = generateTrackingId();
+   302→      setTrackingId(trackingId);
+   303→      setSubmitted(true);
+   304→      // Persist to the unified submissions store (Supabase-synced via API)
+   305→      try {
+   306→        await fetch("/api/submit", {
+   307→          method: "POST",
+   308→          headers: { "Content-Type": "application/json" },
+   309→          body: JSON.stringify({
+   310→            type: "manuscript",
+   311→            name: form.name,
+   312→            email: form.email,
+   313→            bookTitle: form.workingTitle,
+   314→            message: form.pitch,
+   315→            genre: form.genre,
+   316→            role: form.role,
+   317→            organization: form.organization,
+   318→            wordCount: form.wordCount,
+   319→            synopsis: form.synopsis,
+   320→            referral: form.referral,
+   321→            trackingId,
+   322→            meta: { hasFile: !!form.file, fileName: form.file?.name },
+   323→          }),
+   324→        });
+   325→      } catch {
+   326→        // Non-blocking — the UI already shows the success state
+   327→      }
+   328→    },
+   329→    [validateStep, form]
+   330→  );
+   331→
+   332→  const handleReset = React.useCallback(() => {
+   333→    setForm(INITIAL_STATE);
+   334→    setErrors({});
+   335→    setFileError("");
+   336→    setDirection(-1);
+   337→    setActiveStep(1);
+   338→    setSubmitted(false);
+   339→    setTrackingId("");
+   340→    setAiPhase("idle");
+   341→  }, []);
+   342→
+   343→  // -- file handling -------------------------------------------------------
+   344→
+   345→  const handleFile = React.useCallback(
+   346→    (file: File | null) => {
+   347→      if (!file) {
+   348→        update("file", null);
+   349→        return;
+   350→      }
+   351→      if (!hasValidExtension(file.name)) {
+   352→        setFileError(
+   353→          "Unsupported file type. Please upload a PDF, DOC, DOCX, TXT, or EPUB."
+   354→        );
+   355→        update("file", null);
+   356→        return;
+   357→      }
+   358→      if (file.size > MAX_FILE_BYTES) {
+   359→        setFileError(
+   360→          `File is too large (${formatFileSize(
+   361→            file.size
+   362→          )}). Maximum size is 25 MB.`
+   363→        );
+   364→        update("file", null);
+   365→        return;
+   366→      }
+   367→      setFileError("");
+   368→      update("file", file);
+   369→    },
+   370→    [update]
+   371→  );
+   372→
+   373→  const handleDrop = React.useCallback(
+   374→    (e: React.DragEvent<HTMLDivElement>) => {
+   375→      e.preventDefault();
+   376→      setIsDragActive(false);
+   377→      const file = e.dataTransfer.files?.[0] ?? null;
+   378→      handleFile(file);
+   379→    },
+   380→    [handleFile]
+   381→  );
+   382→
+   383→  const openFilePicker = React.useCallback(() => {
+   384→    fileInputRef.current?.click();
+   385→  }, []);
+   386→
+   387→  const handleDropZoneKeyDown = React.useCallback(
+   388→    (e: React.KeyboardEvent<HTMLDivElement>) => {
+   389→      if (e.key === "Enter" || e.key === " ") {
+   390→        e.preventDefault();
+   391→        openFilePicker();
+   392→      }
+   393→    },
+   394→    [openFilePicker]
+   395→  );
+   396→
+   397→  // -- AI analysis simulation -----------------------------------------------
+   398→
+   399→  React.useEffect(() => {
+   400→    if (activeStep === 3 && aiPhase === "idle" && form.file) {
+   401→      setAiPhase("analysing");
+   402→      const timer = setTimeout(() => setAiPhase("done"), 2200);
+   403→      return () => clearTimeout(timer);
+   404→    }
+   405→    if (activeStep !== 3 && aiPhase !== "idle") {
+   406→      setAiPhase("idle");
+   407→    }
+   408→  }, [activeStep, aiPhase, form.file]);
+   409→
+   410→  // -- enter-to-continue on last text input of each step ------------------
+   411→
+   412→  const enterToContinue = React.useCallback(
+   413→    (e: React.KeyboardEvent<HTMLInputElement>) => {
+   414→      if (e.key !== "Enter") return;
+   415→      if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+   416→      e.preventDefault();
+   417→      goNext();
+   418→    },
+   419→    [goNext]
+   420→  );
+   421→
+   422→  const ctrlEnterToContinue = React.useCallback(
+   423→    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+   424→      if (e.key !== "Enter") return;
+   425→      if (!(e.metaKey || e.ctrlKey)) return;
+   426→      e.preventDefault();
+   427→      goNext();
+   428→    },
+   429→    [goNext]
+   430→  );
+   431→
+   432→  // -- success actions -----------------------------------------------------
+   433→
+   434→  const handleCopyTracking = React.useCallback(async () => {
+   435→    const ok = await copyToClipboard(trackingId);
+   436→    if (ok) {
+   437→      toast({
+   438→        title: "Tracking ID copied",
+   439→        description: `${trackingId} saved to your clipboard.`,
+   440→      });
+   441→    } else {
+   442→      toast({
+   443→        title: "Couldn't copy automatically",
+   444→        description: `Please copy ${trackingId} manually.`,
+   445→        variant: "destructive",
+   446→      });
+   447→    }
+   448→  }, [trackingId, toast]);
+   449→
+   450→  // -- derived display values ---------------------------------------------
+   451→
+   452→  const wordCountNum = parseInt(form.wordCount, 10);
+   453→  const approxPages =
+   454→    Number.isFinite(wordCountNum) && wordCountNum > 0
+   455→      ? Math.round(wordCountNum / WORDS_PER_PAGE)
+   456→      : null;
+   457→  const roleLabel = form.role
+   458→    ? ROLES.find((r) => r.value === form.role)?.label ?? ""
+   459→    : "";
+   460→  const referralLabel = form.referral
+   461→    ? REFERRAL_OPTIONS.find((r) => r.value === form.referral)?.label ?? ""
+   462→    : "";
+   463→
+   464→  // -----------------------------------------------------------------------
+   465→  // Render
+   466→  // -----------------------------------------------------------------------
+   467→
+   468→  return (
+   469→    <section
+   470→      id="submit-manuscript"
+   471→      aria-label="Manuscript submission"
+   472→      className="relative py-24 sm:py-32 overflow-hidden section-reveal-top parchment-grain"
+   473→    >
+   474→      {/* Soft parchment glow at the top */}
+   475→      <div
+   476→        className="absolute inset-0 pointer-events-none"
+   477→        aria-hidden
+   478→        style={{
+   479→          background:
+   480→            "radial-gradient(900px 500px at 50% 0%, rgba(197,160,89,0.06), transparent 60%)",
+   481→        }}
+   482→      />
+   483→
+   484→      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+   485→        {/* Section header */}
+   486→        <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-14">
+   487→          <motion.span
+   488→            initial={{ opacity: 0, y: 10 }}
+   489→            whileInView={{ opacity: 1, y: 0 }}
+   490→            viewport={{ once: true, margin: "-80px" }}
+   491→            transition={{ duration: 0.6 }}
+   492→            className="eyebrow text-gold"
+   493→          >
+   494→            Manuscript Submission
+   495→          </motion.span>
+   496→          <motion.h2
+   497→            initial={{ opacity: 0, y: 16 }}
+   498→            whileInView={{ opacity: 1, y: 0 }}
+   499→            viewport={{ once: true, margin: "-80px" }}
+   500→            transition={{ duration: 0.7, delay: 0.05 }}
+   501→            className="mt-4 font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
+   502→          >
+   503→            Begin your editorial{" "}
+   504→            <span className="text-gradient-gold italic">intake.</span>
+   505→          </motion.h2>
+   506→          <motion.p
+   507→            initial={{ opacity: 0, y: 16 }}
+   508→            whileInView={{ opacity: 1, y: 0 }}
+   509→            viewport={{ once: true, margin: "-80px" }}
+   510→            transition={{ duration: 0.7, delay: 0.1 }}
+   511→            className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
+   512→          >
+   513→            Two minutes, three steps. Every submission is read by a senior
+   514→            editor — never by a queue.
+   515→          </motion.p>
+   516→        </div>
+   517→
+   518→        {/* Form card */}
+   519→        <motion.div
+   520→          initial={{ opacity: 0, y: 24 }}
+   521→          whileInView={{ opacity: 1, y: 0 }}
+   522→          viewport={{ once: true, margin: "-80px" }}
+   523→          transition={{ duration: 0.7, delay: 0.15 }}
+   524→          className="relative max-w-3xl mx-auto rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-[0_30px_80px_-50px_rgba(27,27,27,0.25)]"
+   525→        >
+   526→          {/* Subtle inner gold accent at top */}
+   527→          <div
+   528→            aria-hidden
+   529→            className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-24 bg-gradient-to-r from-transparent via-gold/50 to-transparent"
+   530→          />
+   531→
+   532→          {submitted ? (
+   533→            <SuccessState
+   534→              trackingId={trackingId}
+   535→              onCopy={handleCopyTracking}
+   536→              onReset={handleReset}
+   537→            />
+   538→          ) : (
+   539→            <form onSubmit={handleSubmit} noValidate>
+   540→              <ProgressIndicator
+   541→                activeStep={activeStep}
+   542→                onJump={jumpTo}
+   543→              />
+   544→
+   545→              <div className="mt-8 min-h-[360px]">
+   546→                <AnimatePresence mode="wait" custom={direction}>
+   547→                  <motion.div
+   548→                    key={activeStep}
+   549→                    custom={direction}
+   550→                    variants={stepVariants}
+   551→                    initial="enter"
+   552→                    animate="center"
+   553→                    exit="exit"
+   554→                    transition={{ duration: 0.35, ease: EASE }}
+   555→                  >
+   556→                    {activeStep === 1 && (
+   557→                      <StepFileUpload
+   558→                        form={form}
+   559→                        errors={errors}
+   560→                        fileError={fileError}
+   561→                        update={update}
+   562→                        handleFile={handleFile}
+   563→                        handleDrop={handleDrop}
+   564→                        isDragActive={isDragActive}
+   565→                        setIsDragActive={setIsDragActive}
+   566→                        fileInputRef={fileInputRef}
+   567→                        openFilePicker={openFilePicker}
+   568→                        onKeyDown={handleDropZoneKeyDown}
+   569→                      />
+   570→                    )}
+   571→                    {activeStep === 2 && (
+   572→                      <StepAuthorDetails
+   573→                        form={form}
+   574→                        errors={errors}
+   575→                        update={update}
+   576→                        approxPages={approxPages}
+   577→                        onEnterNext={enterToContinue}
+   578→                        onCtrlEnterNext={ctrlEnterToContinue}
+   579→                      />
+   580→                    )}
+   581→                    {activeStep === 3 && (
+   582→                      <StepAnalysisReview
+   583→                        form={form}
+   584→                        errors={errors}
+   585→                        roleLabel={roleLabel}
+   586→                        referralLabel={referralLabel}
+   587→                        approxPages={approxPages}
+   588→                        update={update}
+   589→                        onEdit={jumpTo}
+   590→                        aiPhase={aiPhase}
+   591→                      />
+   592→                    )}
+   593→                  </motion.div>
+   594→                </AnimatePresence>
+   595→              </div>
+   596→
+   597→              <Navigation
+   598→                activeStep={activeStep}
+   599→                onNext={goNext}
+   600→                onBack={goBack}
+   601→              />
+   602→            </form>
+   603→          )}
+   604→        </motion.div>
+   605→      </div>
+   606→    </section>
+   607→  );
+   608→}
+   609→
+   610→// ---------------------------------------------------------------------------
+   611→// Progress indicator
+   612→// ---------------------------------------------------------------------------
+   613→
+   614→function ProgressIndicator({
+   615→  activeStep,
+   616→  onJump,
+   617→}: {
+   618→  activeStep: number;
+   619→  onJump: (step: number) => void;
+   620→}) {
+   621→  const pct = ((activeStep - 1) / (TOTAL_STEPS - 1)) * 100;
+   622→
+   623→  return (
+   624→    <>
+   625→      {/* Desktop: 3-circle horizontal indicator */}
+   626→      <ol
+   627→        aria-label="Submission progress"
+   628→        className="hidden sm:grid max-w-2xl mx-auto items-start"
+   629→        style={{
+   630→          gridTemplateColumns: "auto 1fr auto 1fr auto",
+   631→        }}
+   632→      >
+   633→        {STEP_LABELS.flatMap((label, i) => {
+   634→          const step = i + 1;
+   635→          const isComplete = step < activeStep;
+   636→          const isActive = step === activeStep;
+   637→          const items: React.ReactElement[] = [
+   638→            <li
+   639→              key={`step-${step}`}
+   640→              aria-current={isActive ? "step" : undefined}
+   641→              className="flex flex-col items-center text-center"
+   642→            >
+   643→              <button
+   644→                type="button"
+   645→                onClick={() => onJump(step)}
+   646→                aria-label={`Step ${step}: ${label}${
+   647→                  isActive ? " (current)" : isComplete ? " (completed)" : ""
+   648→                }`}
+   649→                className={cn(
+   650→                  "flex size-10 items-center justify-center rounded-full border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+   651→                  isComplete && "bg-gold/15 border-gold/40 text-gold",
+   652→                  isActive && "bg-gold border-gold text-ink",
+   653→                  !isComplete &&
+   654→                    !isActive &&
+   655→                    "border-border bg-card text-muted-foreground hover:border-gold/40 hover:text-foreground"
+   656→                )}
+   657→              >
+   658→                {isComplete ? (
+   659→                  <Check className="size-4" strokeWidth={2.5} />
+   660→                ) : (
+   661→                  <span className="font-display text-xs tracking-tight">
+   662→                    {String(step).padStart(2, "0")}
+   663→                  </span>
+   664→                )}
+   665→              </button>
+   666→              <span
+   667→                className={cn(
+   668→                  "mt-2 text-[0.7rem] uppercase tracking-wider font-medium",
+   669→                  isActive ? "text-foreground" : "text-muted-foreground"
+   670→                )}
+   671→              >
+   672→                {label}
+   673→              </span>
+   674→            </li>,
+   675→          ];
+   676→
+   677→          if (i < STEP_LABELS.length - 1) {
+   678→            const filled = step + 1 <= activeStep;
+   679→            items.push(
+   680→              <li
+   681→                key={`line-${step}`}
+   682→                aria-hidden
+   683→                className="relative h-px bg-border mt-5 mx-3"
+   684→              >
+   685→                <div
+   686→                  className={cn(
+   687→                    "absolute inset-y-0 left-0 bg-gold transition-all duration-500",
+   688→                    filled ? "w-full" : "w-0"
+   689→                  )}
+   690→                />
+   691→              </li>
+   692→            );
+   693→          }
+   694→          return items;
+   695→        })}
+   696→      </ol>
+   697→
+   698→      {/* Mobile: Step X of 3 + thin gold progress bar */}
+   699→      <div className="sm:hidden">
+   700→        <div className="flex items-center justify-between mb-2">
+   701→          <span className="eyebrow text-gold">
+   702→            Step {activeStep} of {TOTAL_STEPS}
+   703→          </span>
+   704→          <span className="text-xs text-muted-foreground font-medium">
+   705→            {STEP_LABELS[activeStep - 1]}
+   706→          </span>
+   707→        </div>
+   708→        <div className="h-1 w-full rounded-full bg-border overflow-hidden">
+   709→          <motion.div
+   710→            className="h-full bg-gold"
+   711→            initial={false}
+   712→            animate={{ width: `${pct}%` }}
+   713→            transition={{ duration: 0.4, ease: EASE }}
+   714→          />
+   715→        </div>
+   716→      </div>
+   717→    </>
+   718→  );
+   719→}
+   720→
+   721→// ---------------------------------------------------------------------------
+   722→// Field primitives — keep label + input + error grouped consistently.
+   723→// ---------------------------------------------------------------------------
+   724→
+   725→function FieldShell({
+   726→  id,
+   727→  label,
+   728→  hint,
+   729→  error,
+   730→  required,
+   731→  children,
+   732→  className,
+   733→}: {
+   734→  id: string;
+   735→  label: string;
+   736→  hint?: React.ReactNode;
+   737→  error?: string;
+   738→  required?: boolean;
+   739→  children: React.ReactNode;
+   740→  className?: string;
+   741→}) {
+   742→  const errorId = `${id}-error`;
+   743→  return (
+   744→    <div className={cn("space-y-1.5", className)}>
+   745→      <Label htmlFor={id} className="text-sm font-medium text-foreground">
+   746→        {label}
+   747→        {required ? (
+   748→          <span className="text-gold ml-0.5" aria-hidden>
+   749→            *
+   750→          </span>
+   751→        ) : null}
+   752→      </Label>
+   753→      {children}
+   754→      {hint && !error ? (
+   755→        <div className="text-xs text-muted-foreground">{hint}</div>
+   756→      ) : null}
+   757→      {error ? (
+   758→        <p
+   759→          id={errorId}
+   760→          role="alert"
+   761→          className="text-xs text-destructive font-medium"
+   762→        >
+   763→          {error}
+   764→        </p>
+   765→      ) : null}
+   766→    </div>
+   767→  );
+   768→}
+   769→
+   770→// ---------------------------------------------------------------------------
+   771→// Step 1 — File Upload (enhanced drag-and-drop with gold glow)
+   772→// ---------------------------------------------------------------------------
+   773→
+   774→function StepFileUpload({
+   775→  form,
+   776→  errors,
+   777→  fileError,
+   778→  update,
+   779→  handleFile,
+   780→  handleDrop,
+   781→  isDragActive,
+   782→  setIsDragActive,
+   783→  fileInputRef,
+   784→  openFilePicker,
+   785→  onKeyDown,
+   786→}: {
+   787→  form: FormState;
+   788→  errors: Record<string, string>;
+   789→  fileError: string;
+   790→  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
+   791→  handleFile: (file: File | null) => void;
+   792→  handleDrop: (e: React.DragEvent<HTMLDivElement>) => void;
+   793→  isDragActive: boolean;
+   794→  setIsDragActive: (v: boolean) => void;
+   795→  fileInputRef: React.RefObject<HTMLInputElement | null>;
+   796→  openFilePicker: () => void;
+   797→  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+   798→}) {
+   799→  const showError = fileError || errors.file;
+   800→
+   801→  return (
+   802→    <div className="space-y-5">
+   803→      <StepHeading
+   804→        eyebrow="Step 01"
+   805→        title="Upload Manuscript"
+   806→        sub="Drop your manuscript below. We accept PDF, DOCX, and EPUB formats up to 25 MB."
+   807→      />
+   808→
+   809→      {/* Hidden file input */}
+   810→      <input
+   811→        ref={fileInputRef}
+   812→        type="file"
+   813→        accept={ACCEPTED_EXT.join(",")}
+   814→        onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+   815→        className="sr-only"
+   816→        aria-hidden="true"
+   817→        tabIndex={-1}
+   818→      />
+   819→
+   820→      {/* Enhanced drop zone with gold glow */}
+   821→      <div className="space-y-1.5">
+   822→        <Label className="text-sm font-medium text-foreground">
+   823→          Manuscript file
+   824→          <span className="text-gold ml-0.5">*</span>
+   825→        </Label>
+   826→        <motion.div
+   827→          role="button"
+   828→          tabIndex={0}
+   829→          onClick={openFilePicker}
+   830→          onKeyDown={onKeyDown}
+   831→          onDragEnter={(e) => {
+   832→            e.preventDefault();
+   833→            setIsDragActive(true);
+   834→          }}
+   835→          onDragOver={(e) => {
+   836→            e.preventDefault();
+   837→            if (!isDragActive) setIsDragActive(true);
+   838→          }}
+   839→          onDragLeave={(e) => {
+   840→            e.preventDefault();
+   841→            setIsDragActive(false);
+   842→          }}
+   843→          onDrop={handleDrop}
+   844→          aria-label={
+   845→            form.file
+   846→              ? `Selected file: ${form.file.name}, ${formatFileSize(
+   847→                  form.file.size
+   848→                )}. Click to replace.`
+   849→              : "Drop your manuscript here or click to browse"
+   850→          }
+   851→          aria-describedby={showError ? "ms-file-error" : undefined}
+   852→          animate={
+   853→            isDragActive
+   854→              ? { scale: 1.01, borderColor: "rgba(197,160,89,0.7)" }
+   855→              : { scale: 1 }
+   856→          }
+   857→          transition={{ duration: 0.2 }}
+   858→          className={cn(
+   859→            "relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 sm:p-10 cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background min-h-[180px]",
+   860→            isDragActive
+   861→              ? "border-gold bg-gold/8 shadow-[0_0_40px_-8px_rgba(197,160,89,0.35)]"
+   862→              : form.file
+   863→              ? "border-gold/40 bg-gold/5"
+   864→              : "border-border bg-background hover:border-gold/40 hover:bg-gold/[0.03]"
+   865→          )}
+   866→        >
+   867→          {/* Gold glow ring on drag */}
+   868→          <AnimatePresence>
+   869→            {isDragActive && (
+   870→              <motion.div
+   871→                initial={{ opacity: 0, scale: 0.95 }}
+   872→                animate={{ opacity: 1, scale: 1 }}
+   873→                exit={{ opacity: 0, scale: 0.95 }}
+   874→                className="absolute inset-0 rounded-xl ring-2 ring-gold/30 pointer-events-none"
+   875→                aria-hidden
+   876→              />
+   877→            )}
+   878→          </AnimatePresence>
+   879→
+   880→          {form.file ? (
+   881→            <>
+   882→              <div className="flex size-12 items-center justify-center rounded-lg bg-gold/15 text-gold ring-1 ring-gold/20">
+   883→                <FileText className="size-6" />
+   884→              </div>
+   885→              <div className="text-center">
+   886→                <div className="font-medium text-sm text-foreground">
+   887→                  {form.file.name}
+   888→                </div>
+   889→                <div className="text-xs text-muted-foreground mt-0.5">
+   890→                  {formatFileSize(form.file.size)} · Click or drop to replace
+   891→                </div>
+   892→              </div>
+   893→              <button
+   894→                type="button"
+   895→                onClick={(e) => {
+   896→                  e.stopPropagation();
+   897→                  handleFile(null);
+   898→                  if (fileInputRef.current) fileInputRef.current.value = "";
+   899→                }}
+   900→                className="inline-flex items-center gap-1 text-xs font-medium text-destructive hover:text-destructive/80 transition-colors rounded-full px-3 py-1.5 hover:bg-destructive/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/30"
+   901→                aria-label={`Remove ${form.file.name}`}
+   902→              >
+   903→                <X className="size-3.5" />
+   904→                Remove file
+   905→              </button>
+   906→            </>
+   907→          ) : (
+   908→            <>
+   909→              <motion.div
+   910→                animate={isDragActive ? { y: -4 } : { y: 0 }}
+   911→                transition={{ duration: 0.2 }}
+   912→                className={cn(
+   913→                  "flex size-14 items-center justify-center rounded-xl transition-colors",
+   914→                  isDragActive
+   915→                    ? "bg-gold/20 text-gold"
+   916→                    : "bg-muted text-muted-foreground"
+   917→                )}
+   918→              >
+   919→                <UploadCloud className="size-6" />
+   920→              </motion.div>
+   921→              <div className="text-center">
+   922→                <div className="font-medium text-sm text-foreground">
+   923→                  {isDragActive
+   924→                    ? "Drop your manuscript to upload"
+   925→                    : "Drag & drop your manuscript here"}
+   926→                </div>
+   927→                <div className="text-xs text-muted-foreground mt-0.5">
+   928→                  or <span className="text-gold font-medium">click to browse</span> your files
+   929→                </div>
+   930→              </div>
+   931→              <div className="flex items-center gap-2 mt-2">
+   932→                {[".pdf", ".docx", ".epub"].map((ext) => (
+   933→                  <span
+   934→                    key={ext}
+   935→                    className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground"
+   936→                  >
+   937→                    {ext}
+   938→                  </span>
+   939→                ))}
+   940→                <span className="text-[0.65rem] text-muted-foreground">
+   941→                  up to 25 MB
+   942→                </span>
+   943→              </div>
+   944→            </>
+   945→          )}
+   946→        </motion.div>
+   947→        {showError ? (
+   948→          <p
+   949→            id="ms-file-error"
+   950→            role="alert"
+   951→            className="text-xs text-destructive font-medium"
+   952→          >
+   953→            {showError}
+   954→          </p>
+   955→        ) : null}
+   956→      </div>
+   957→    </div>
+   958→  );
+   959→}
+   960→
+   961→// ---------------------------------------------------------------------------
+   962→// Step 2 — Author & Manuscript Details (combined)
+   963→// ---------------------------------------------------------------------------
+   964→
+   965→function StepAuthorDetails({
+   966→  form,
+   967→  errors,
+   968→  update,
+   969→  approxPages,
+   970→  onEnterNext,
+   971→  onCtrlEnterNext,
+   972→}: {
+   973→  form: FormState;
+   974→  errors: Record<string, string>;
+   975→  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
+   976→  approxPages: number | null;
+   977→  onEnterNext: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+   978→  onCtrlEnterNext: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+   979→}) {
+   980→  return (
+   981→    <div className="space-y-5">
+   982→      <StepHeading
+   983→        eyebrow="Step 02"
+   984→        title="Author & Details"
+   985→        sub="Tell us who you are and describe your manuscript."
+   986→      />
+   987→
+   988→      <div className="grid sm:grid-cols-2 gap-4">
+   989→        <FieldShell
+   990→          id="ms-name"
+   991→          label="Your name"
+   992→          required
+   993→          error={errors.name}
+   994→        >
+   995→          <Input
+   996→            id="ms-name"
+   997→            type="text"
+   998→            autoComplete="name"
+   999→            value={form.name}
+  1000→            onChange={(e) => update("name", e.target.value)}
+  1001→            placeholder="Eleanor Voss"
+  1002→            className={inputClass}
+  1003→            aria-invalid={!!errors.name}
+  1004→            aria-describedby={errors.name ? "ms-name-error" : undefined}
+  1005→          />
+  1006→        </FieldShell>
+  1007→
+  1008→        <FieldShell
+  1009→          id="ms-email"
+  1010→          label="Email address"
+  1011→          required
+  1012→          error={errors.email}
+  1013→        >
+  1014→          <Input
+  1015→            id="ms-email"
+  1016→            type="email"
+  1017→            autoComplete="email"
+  1018→            inputMode="email"
+  1019→            value={form.email}
+  1020→            onChange={(e) => update("email", e.target.value)}
+  1021→            placeholder="eleanor@vossletters.com"
+  1022→            className={inputClass}
+  1023→            aria-invalid={!!errors.email}
+  1024→            aria-describedby={errors.email ? "ms-email-error" : undefined}
+  1025→          />
+  1026→        </FieldShell>
+  1027→      </div>
+  1028→
+  1029→      {/* Role radio cards */}
+  1030→      <fieldset className="space-y-2">
+  1031→        <legend className="text-sm font-medium text-foreground">
+  1032→          I am a<span className="text-gold ml-0.5">*</span>
+  1033→        </legend>
+  1034→        <div
+  1035→          className="grid sm:grid-cols-3 gap-3"
+  1036→          role="radiogroup"
+  1037→          aria-label="I am a"
+  1038→        >
+  1039→          {ROLES.map((r) => {
+  1040→            const id = `ms-role-${r.value}`;
+  1041→            const selected = form.role === r.value;
+  1042→            return (
+  1043→              <div key={r.value}>
+  1044→                <input
+  1045→                  type="radio"
+  1046→                  id={id}
+  1047→                  name="role"
+  1048→                  value={r.value}
+  1049→                  checked={selected}
+  1050→                  onChange={() => update("role", r.value)}
+  1051→                  className="sr-only"
+  1052→                  aria-label={r.label}
+  1053→                />
+  1054→                <label
+  1055→                  htmlFor={id}
+  1056→                  className={cn(
+  1057→                    "block cursor-pointer rounded-lg border p-4 transition-all h-full focus-within:ring-2 focus-within:ring-gold/40 focus-within:ring-offset-2 focus-within:ring-offset-background",
+  1058→                    selected
+  1059→                      ? "border-gold bg-gold/5"
+  1060→                      : "border-border bg-card hover:border-gold/40"
+  1061→                  )}
+  1062→                >
+  1063→                  <div className="flex items-center gap-2 mb-2">
+  1064→                    <r.icon
+  1065→                      className={cn(
+  1066→                        "size-4",
+  1067→                        selected ? "text-gold" : "text-muted-foreground"
+  1068→                      )}
+  1069→                    />
+  1070→                    {selected && (
+  1071→                      <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+  1072→                    )}
+  1073→                  </div>
+  1074→                  <div className="font-medium text-sm text-foreground">
+  1075→                    {r.label}
+  1076→                  </div>
+  1077→                  <div className="text-xs text-muted-foreground mt-0.5">
+  1078→                    {r.description}
+  1079→                  </div>
+  1080→                </label>
+  1081→              </div>
+  1082→            );
+  1083→          })}
+  1084→        </div>
+  1085→        {errors.role ? (
+  1086→          <p
+  1087→            id="ms-role-error"
+  1088→            role="alert"
+  1089→            className="text-xs text-destructive font-medium"
+  1090→          >
+  1091→            {errors.role}
+  1092→          </p>
+  1093→        ) : null}
+  1094→      </fieldset>
+  1095→
+  1096→      <FieldShell
+  1097→        id="ms-organization"
+  1098→        label="Organization (optional)"
+  1099→        error={errors.organization}
+  1100→      >
+  1101→        <Input
+  1102→          id="ms-organization"
+  1103→          type="text"
+  1104→          autoComplete="organization"
+  1105→          value={form.organization}
+  1106→          onChange={(e) => update("organization", e.target.value)}
+  1107→          placeholder="Voss Literary Agency"
+  1108→          className={inputClass}
+  1109→          onKeyDown={onEnterNext}
+  1110→        />
+  1111→      </FieldShell>
+  1112→
+  1113→      <FieldShell
+  1114→        id="ms-working-title"
+  1115→        label="Working title"
+  1116→        required
+  1117→        error={errors.workingTitle}
+  1118→      >
+  1119→        <Input
+  1120→          id="ms-working-title"
+  1121→          type="text"
+  1122→          value={form.workingTitle}
+  1123→          onChange={(e) => update("workingTitle", e.target.value)}
+  1124→          placeholder="The Midnight Verdict"
+  1125→          className={inputClass}
+  1126→          aria-invalid={!!errors.workingTitle}
+  1127→          aria-describedby={
+  1128→            errors.workingTitle ? "ms-working-title-error" : undefined
+  1129→          }
+  1130→        />
+  1131→      </FieldShell>
+  1132→
+  1133→      <div className="grid sm:grid-cols-2 gap-4">
+  1134→        <FieldShell
+  1135→          id="ms-genre"
+  1136→          label="Genre"
+  1137→          required
+  1138→          error={errors.genre}
+  1139→        >
+  1140→          <Select
+  1141→            value={form.genre}
+  1142→            onValueChange={(v) => update("genre", v as Genre)}
+  1143→          >
+  1144→            <SelectTrigger
+  1145→              id="ms-genre"
+  1146→              aria-label="Genre"
+  1147→              className={selectTriggerClass}
+  1148→              aria-invalid={!!errors.genre}
+  1149→            >
+  1150→              <SelectValue placeholder="Select a genre" />
+  1151→            </SelectTrigger>
+  1152→            <SelectContent>
+  1153→              {GENRES.filter((g) => g !== "All").map((g) => (
+  1154→                <SelectItem key={g} value={g}>
+  1155→                  {g}
+  1156→                </SelectItem>
+  1157→              ))}
+  1158→            </SelectContent>
+  1159→          </Select>
+  1160→        </FieldShell>
+  1161→
+  1162→        <FieldShell
+  1163→          id="ms-word-count"
+  1164→          label="Word count"
+  1165→          hint={
+  1166→            approxPages ? (
+  1167→              <span>
+  1168→                ≈{" "}
+  1169→                <span className="font-medium text-foreground tabular-nums">
+  1170→                  {approxPages.toLocaleString()}
+  1171→                </span>{" "}
+  1172→                pages
+  1173→              </span>
+  1174→            ) : (
+  1175→              <span>≈ pages calculated at 250 words per page</span>
+  1176→            )
+  1177→          }
+  1178→          error={errors.wordCount}
+  1179→        >
+  1180→          <Input
+  1181→            id="ms-word-count"
+  1182→            type="number"
+  1183→            min={0}
+  1184→            step={1000}
+  1185→            inputMode="numeric"
+  1186→            value={form.wordCount}
+  1187→            onChange={(e) => update("wordCount", e.target.value)}
+  1188→            placeholder="85,000"
+  1189→            className={inputClass}
+  1190→            aria-invalid={!!errors.wordCount}
+  1191→            aria-describedby={
+  1192→              errors.wordCount ? "ms-word-count-error" : undefined
+  1193→            }
+  1194→            onKeyDown={onEnterNext}
+  1195→          />
+  1196→        </FieldShell>
+  1197→      </div>
+  1198→
+  1199→      <FieldShell
+  1200→        id="ms-pitch"
+  1201→        label="One-line pitch"
+  1202→        required
+  1203→        error={errors.pitch}
+  1204→        hint={
+  1205→          <span
+  1206→            className={cn(
+  1207→              "tabular-nums",
+  1208→              form.pitch.length > 280 ? "text-destructive" : "text-muted-foreground"
+  1209→            )}
+  1210→          >
+  1211→            {form.pitch.length} / 280
+  1212→          </span>
+  1213→        }
+  1214→      >
+  1215→        <Textarea
+  1216→          id="ms-pitch"
+  1217→          value={form.pitch}
+  1218→          onChange={(e) => update("pitch", e.target.value)}
+  1219→          placeholder="A verdict reached at midnight — and the forty years of silence that followed."
+  1220→          maxLength={280}
+  1221→          className={textareaClass}
+  1222→          aria-invalid={!!errors.pitch}
+  1223→          aria-describedby={errors.pitch ? "ms-pitch-error" : undefined}
+  1224→          onKeyDown={onCtrlEnterNext}
+  1225→        />
+  1226→      </FieldShell>
+  1227→
+  1228→      <FieldShell
+  1229→        id="ms-synopsis"
+  1230→        label="Synopsis (optional)"
+  1231→        hint={
+  1232→          <span
+  1233→            className={cn(
+  1234→              "tabular-nums",
+  1235→              form.synopsis.length > 1000
+  1236→                ? "text-destructive"
+  1237→                : "text-muted-foreground"
+  1238→            )}
+  1239→          >
+  1240→            {form.synopsis.length} / 1,000
+  1241→          </span>
+  1242→        }
+  1243→        error={errors.synopsis}
+  1244→      >
+  1245→        <Textarea
+  1246→          id="ms-synopsis"
+  1247→          value={form.synopsis}
+  1248→          onChange={(e) => update("synopsis", e.target.value)}
+  1249→          placeholder="A two-paragraph synopsis. Spoilers welcome — our editors read to the end."
+  1250→          maxLength={1000}
+  1251→          className={cn(textareaClass, "min-h-32")}
+  1252→          aria-invalid={!!errors.synopsis}
+  1253→          aria-describedby={
+  1254→            errors.synopsis ? "ms-synopsis-error" : undefined
+  1255→          }
+  1256→          onKeyDown={onCtrlEnterNext}
+  1257→        />
+  1258→      </FieldShell>
+  1259→
+  1260→      <div className="space-y-1.5">
+  1261→        <Label
+  1262→          htmlFor="ms-referral"
+  1263→          className="text-sm font-medium text-foreground"
+  1264→        >
+  1265→          How did you hear about us? (optional)
+  1266→        </Label>
+  1267→        <Select
+  1268→          value={form.referral}
+  1269→          onValueChange={(v) => update("referral", v as Referral)}
+  1270→        >
+  1271→          <SelectTrigger
+  1272→            id="ms-referral"
+  1273→            aria-label="How did you hear about us?"
+  1274→            className={selectTriggerClass}
+  1275→          >
+  1276→            <SelectValue placeholder="Select a source" />
+  1277→          </SelectTrigger>
+  1278→          <SelectContent>
+  1279→            {REFERRAL_OPTIONS.map((r) => (
+  1280→              <SelectItem key={r.value} value={r.value}>
+  1281→                {r.label}
+  1282→              </SelectItem>
+  1283→            ))}
+  1284→          </SelectContent>
+  1285→        </Select>
+  1286→      </div>
+  1287→    </div>
+  1288→  );
+  1289→}
+  1290→
+  1291→// ---------------------------------------------------------------------------
+  1292→// Step 3 — AI Analysis Preview + Review & Submit
+  1293→// ---------------------------------------------------------------------------
+  1294→
+  1295→function StepAnalysisReview({
+  1296→  form,
+  1297→  errors,
+  1298→  roleLabel,
+  1299→  referralLabel,
+  1300→  approxPages,
+  1301→  update,
+  1302→  onEdit,
+  1303→  aiPhase,
+  1304→}: {
+  1305→  form: FormState;
+  1306→  errors: Record<string, string>;
+  1307→  roleLabel: string;
+  1308→  referralLabel: string;
+  1309→  approxPages: number | null;
+  1310→  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
+  1311→  onEdit: (step: number) => void;
+  1312→  aiPhase: "idle" | "analysing" | "done";
+  1313→}) {
+  1314→  return (
+  1315→    <div className="space-y-5">
+  1316→      <StepHeading
+  1317→        eyebrow="Step 03"
+  1318→        title="AI Analysis & Review"
+  1319→        sub="Our editorial AI has analysed your manuscript. Review the results and confirm below."
+  1320→      />
+  1321→
+  1322→      {/* AI Analysis Preview Card */}
+  1323→      <div className="rounded-xl border border-gold/25 bg-gold/[0.03] overflow-hidden">
+  1324→        {aiPhase === "analysing" && (
+  1325→          <div className="p-6">
+  1326→            <div className="flex items-center gap-3 mb-4">
+  1327→              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold">
+  1328→                <Sparkles className="size-4" />
+  1329→              </div>
+  1330→              <div>
+  1331→                <div className="font-display text-sm font-medium text-foreground">
+  1332→                  Analysing manuscript…
+  1333→                </div>
+  1334→                <div className="text-xs text-muted-foreground">
+  1335→                  Voice · Structure · Market positioning
+  1336→                </div>
+  1337→              </div>
+  1338→            </div>
+  1339→            {/* Progress bar */}
+  1340→            <div className="h-2 w-full rounded-full bg-border overflow-hidden">
+  1341→              <motion.div
+  1342→                className="h-full bg-gradient-to-r from-gold via-gold to-mauve rounded-full"
+  1343→                initial={{ width: "0%" }}
+  1344→                animate={{ width: "92%" }}
+  1345→                transition={{ duration: 2, ease: "easeInOut" }}
+  1346→              />
+  1347→            </div>
+  1348→          </div>
+  1349→        )}
+  1350→
+  1351→        {aiPhase === "done" && (
+  1352→          <div className="p-6 space-y-5">
+  1353→            {/* Header */}
+  1354→            <motion.div
+  1355→              initial={{ opacity: 0, y: 8 }}
+  1356→              animate={{ opacity: 1, y: 0 }}
+  1357→              transition={{ duration: 0.4 }}
+  1358→              className="flex items-center gap-3"
+  1359→            >
+  1360→              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/20">
+  1361→                <Sparkles className="size-4" />
+  1362→              </div>
+  1363→              <div>
+  1364→                <div className="font-display text-sm font-medium text-foreground">
+  1365→                  Editorial AI Analysis
+  1366→                </div>
+  1367→                <div className="text-xs text-muted-foreground">
+  1368→                  Preliminary scan complete
+  1369→                </div>
+  1370→              </div>
+  1371→            </motion.div>
+  1372→
+  1373→            {/* Metrics grid */}
+  1374→            <div className="grid sm:grid-cols-2 gap-3">
+  1375→              {/* Voice Consistency Score */}
+  1376→              <motion.div
+  1377→                initial={{ opacity: 0, y: 12 }}
+  1378→                animate={{ opacity: 1, y: 0 }}
+  1379→                transition={{ duration: 0.4, delay: 0.1 }}
+  1380→                className="rounded-lg border border-border bg-background p-4"
+  1381→              >
+  1382→                <div className="flex items-center gap-2 mb-2">
+  1383→                  <BarChart3 className="size-3.5 text-gold" />
+  1384→                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+  1385→                    Voice Consistency
+  1386→                  </span>
+  1387→                </div>
+  1388→                <div className="font-display text-2xl font-medium text-gold tabular-nums">
+  1389→                  {AI_ANALYSIS.voiceScore}%
+  1390→                </div>
+  1391→                <div className="mt-1.5 h-1.5 w-full rounded-full bg-gold/10 overflow-hidden">
+  1392→                  <motion.div
+  1393→                    className="h-full bg-gold rounded-full"
+  1394→                    initial={{ width: 0 }}
+  1395→                    animate={{ width: `${AI_ANALYSIS.voiceScore}%` }}
+  1396→                    transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+  1397→                  />
+  1398→                </div>
+  1399→              </motion.div>
+  1400→
+  1401→              {/* Structural Rating */}
+  1402→              <motion.div
+  1403→                initial={{ opacity: 0, y: 12 }}
+  1404→                animate={{ opacity: 1, y: 0 }}
+  1405→                transition={{ duration: 0.4, delay: 0.2 }}
+  1406→                className="rounded-lg border border-border bg-background p-4"
+  1407→              >
+  1408→                <div className="flex items-center gap-2 mb-2">
+  1409→                  <Layers className="size-3.5 text-mauve" />
+  1410→                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+  1411→                    Structural Rating
+  1412→                  </span>
+  1413→                </div>
+  1414→                <div className="font-display text-2xl font-medium text-mauve tabular-nums">
+  1415→                  {AI_ANALYSIS.structuralRating}
+  1416→                </div>
+  1417→                <div className="mt-2 text-xs text-muted-foreground">
+  1418→                  Exceptional narrative architecture
+  1419→                </div>
+  1420→              </motion.div>
+  1421→
+  1422→              {/* Estimated Word Count */}
+  1423→              <motion.div
+  1424→                initial={{ opacity: 0, y: 12 }}
+  1425→                animate={{ opacity: 1, y: 0 }}
+  1426→                transition={{ duration: 0.4, delay: 0.3 }}
+  1427→                className="rounded-lg border border-border bg-background p-4"
+  1428→              >
+  1429→                <div className="flex items-center gap-2 mb-2">
+  1430→                  <BookOpen className="size-3.5 text-sage" />
+  1431→                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+  1432→                    Est. Word Count
+  1433→                  </span>
+  1434→                </div>
+  1435→                <div className="font-display text-2xl font-medium text-sage tabular-nums">
+  1436→                  {AI_ANALYSIS.estimatedWords.toLocaleString()}
+  1437→                </div>
+  1438→                <div className="mt-2 text-xs text-muted-foreground">
+  1439→                  ≈ {Math.round(AI_ANALYSIS.estimatedWords / 250).toLocaleString()} pages
+  1440→                </div>
+  1441→              </motion.div>
+  1442→
+  1443→              {/* Comparable Titles */}
+  1444→              <motion.div
+  1445→                initial={{ opacity: 0, y: 12 }}
+  1446→                animate={{ opacity: 1, y: 0 }}
+  1447→                transition={{ duration: 0.4, delay: 0.4 }}
+  1448→                className="rounded-lg border border-border bg-background p-4"
+  1449→              >
+  1450→                <div className="flex items-center gap-2 mb-2">
+  1451→                  <Sparkles className="size-3.5 text-gold" />
+  1452→                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+  1453→                    Comparable Titles
+  1454→                  </span>
+  1455→                </div>
+  1456→                <ul className="space-y-1">
+  1457→                  {AI_ANALYSIS.comparableTitles.map((title, i) => (
+  1458→                    <li
+  1459→                      key={i}
+  1460→                      className="text-xs text-foreground/80 truncate"
+  1461→                    >
+  1462→                      <span className="text-gold mr-1 font-medium">{i + 1}.</span>
+  1463→                      {title}
+  1464→                    </li>
+  1465→                  ))}
+  1466→                </ul>
+  1467→              </motion.div>
+  1468→            </div>
+  1469→
+  1470→            {/* CTA */}
+  1471→            <motion.div
+  1472→              initial={{ opacity: 0, y: 8 }}
+  1473→              animate={{ opacity: 1, y: 0 }}
+  1474→              transition={{ duration: 0.4, delay: 0.55 }}
+  1475→            >
+  1476→              <button
+  1477→                type="button"
+  1478→                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold/10 border border-gold/30 px-5 py-2.5 text-sm font-medium text-gold hover:bg-gold/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
+  1479→                onClick={() => {
+  1480→                  /* placeholder — in production this would request a full dossier */
+  1481→                }}
+  1482→              >
+  1483→                <Sparkles className="size-3.5" />
+  1484→                Request Full Editorial Dossier
+  1485→              </button>
+  1486→            </motion.div>
+  1487→          </div>
+  1488→        )}
+  1489→
+  1490→        {aiPhase === "idle" && (
+  1491→          <div className="p-6 text-center">
+  1492→            <div className="text-sm text-muted-foreground">
+  1493→              Analysis will begin once you reach this step.
+  1494→            </div>
+  1495→          </div>
+  1496→        )}
+  1497→      </div>
+  1498→
+  1499→      {/* Review summary */}
+  1500→      <div className="space-y-3">
+  1501→        <SummaryGroup
+  1502→          title="Author & Agency"
+  1503→          onEdit={() => onEdit(2)}
+  1504→        >
+  1505→          <SummaryRow label="Name" value={form.name} />
+  1506→          <SummaryRow label="Email" value={form.email} />
+  1507→          <SummaryRow label="I am a" value={roleLabel} />
+  1508→          <SummaryRow label="Organization" value={form.organization} />
+  1509→        </SummaryGroup>
+  1510→
+  1511→        <SummaryGroup
+  1512→          title="Manuscript Details"
+  1513→          onEdit={() => onEdit(2)}
+  1514→        >
+  1515→          <SummaryRow label="Title" value={form.workingTitle} />
+  1516→          <SummaryRow label="Genre" value={form.genre} />
+  1517→          <SummaryRow
+  1518→            label="Word count"
+  1519→            value={
+  1520→              form.wordCount
+  1521→                ? `${Number(form.wordCount).toLocaleString()} words${
+  1522→                    approxPages
+  1523→                      ? ` · ≈ ${approxPages.toLocaleString()} pages`
+  1524→                      : ""
+  1525→                  }`
+  1526→                : ""
+  1527→            }
+  1528→          />
+  1529→          <SummaryRow label="Pitch" value={form.pitch} />
+  1530→        </SummaryGroup>
+  1531→
+  1532→        <SummaryGroup
+  1533→          title="File & Notes"
+  1534→          onEdit={() => onEdit(1)}
+  1535→        >
+  1536→          <SummaryRow
+  1537→            label="Manuscript"
+  1538→            value={
+  1539→              form.file
+  1540→                ? `${form.file.name} · ${formatFileSize(form.file.size)}`
+  1541→                : ""
+  1542→            }
+  1543→          />
+  1544→          <SummaryRow
+  1545→            label="Synopsis"
+  1546→            value={
+  1547→              form.synopsis
+  1548→                ? form.synopsis.length > 140
+  1549→                  ? `${form.synopsis.slice(0, 140)}…`
+  1550→                  : form.synopsis
+  1551→                : ""
+  1552→            }
+  1553→          />
+  1554→          <SummaryRow label="Referral" value={referralLabel} />
+  1555→        </SummaryGroup>
+  1556→      </div>
+  1557→
+  1558→      {/* Rights confirmation */}
+  1559→      <div className="space-y-2">
+  1560→        <label
+  1561→          htmlFor="ms-confirm-rights"
+  1562→          className="flex items-start gap-3 cursor-pointer rounded-lg border border-border bg-background p-4 transition-colors hover:border-gold/30"
+  1563→        >
+  1564→          <Checkbox
+  1565→            id="ms-confirm-rights"
+  1566→            checked={form.confirmRights}
+  1567→            onCheckedChange={(v) => update("confirmRights", v === true)}
+  1568→            className="mt-0.5 data-[state=checked]:bg-gold data-[state=checked]:border-gold data-[state=checked]:text-ink"
+  1569→            aria-describedby={
+  1570→              errors.confirmRights ? "ms-confirm-rights-error" : undefined
+  1571→            }
+  1572→          />
+  1573→          <span className="text-sm text-muted-foreground leading-relaxed">
+  1574→            I confirm I hold the rights to this manuscript and agree to the{" "}
+  1575→            <span className="text-foreground font-medium">
+  1576→              editorial review terms
+  1577→            </span>
+  1578→            .
+  1579→          </span>
+  1580→        </label>
+  1581→        {errors.confirmRights ? (
+  1582→          <p
+  1583→            id="ms-confirm-rights-error"
+  1584→            role="alert"
+  1585→            className="text-xs text-destructive font-medium"
+  1586→          >
+  1587→            {errors.confirmRights}
+  1588→          </p>
+  1589→        ) : null}
+  1590→      </div>
+  1591→    </div>
+  1592→  );
+  1593→}
+  1594→
+  1595→function SummaryGroup({
+  1596→  title,
+  1597→  onEdit,
+  1598→  children,
+  1599→}: {
+  1600→  title: string;
+  1601→  onEdit: () => void;
+  1602→  children: React.ReactNode;
+  1603→}) {
+  1604→  return (
+  1605→    <div className="rounded-lg border border-border bg-background/50 p-4">
+  1606→      <div className="flex items-center justify-between mb-3">
+  1607→        <h4 className="font-display text-xs uppercase tracking-wider text-muted-foreground font-medium">
+  1608→          {title}
+  1609→        </h4>
+  1610→        <button
+  1611→          type="button"
+  1612→          onClick={onEdit}
+  1613→          className="text-xs font-medium text-gold hover:text-gold/80 transition-colors link-underline"
+  1614→        >
+  1615→          Edit
+  1616→        </button>
+  1617→      </div>
+  1618→      <dl className="space-y-2 text-sm">{children}</dl>
+  1619→    </div>
+  1620→  );
+  1621→}
+  1622→
+  1623→function SummaryRow({
+  1624→  label,
+  1625→  value,
+  1626→}: {
+  1627→  label: string;
+  1628→  value?: React.ReactNode;
+  1629→}) {
+  1630→  const empty = !value || (typeof value === "string" && value.trim() === "");
+  1631→  return (
+  1632→    <div className="flex justify-between gap-4">
+  1633→      <dt className="text-muted-foreground shrink-0">{label}</dt>
+  1634→      <dd className="text-foreground text-right min-w-0 break-words">
+  1635→        {empty ? (
+  1636→          <span className="text-muted-foreground/60 italic font-body">
+  1637→            Not provided
+  1638→          </span>
+  1639→        ) : (
+  1640→          value
+  1641→        )}
+  1642→      </dd>
+  1643→    </div>
+  1644→  );
+  1645→}
+  1646→
+  1647→// ---------------------------------------------------------------------------
+  1648→// Navigation
+  1649→// ---------------------------------------------------------------------------
+  1650→
+  1651→function Navigation({
+  1652→  activeStep,
+  1653→  onNext,
+  1654→  onBack,
+  1655→}: {
+  1656→  activeStep: number;
+  1657→  onNext: () => void;
+  1658→  onBack: () => void;
+  1659→}) {
+  1660→  const isLast = activeStep === TOTAL_STEPS;
+  1661→  return (
+  1662→    <div className="mt-8 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+  1663→      {activeStep > 1 ? (
+  1664→        <button
+  1665→          type="button"
+  1666→          onClick={onBack}
+  1667→          className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
+  1668→        >
+  1669→          <ArrowLeft className="size-4" />
+  1670→          Back
+  1671→        </button>
+  1672→      ) : (
+  1673→        <span className="hidden sm:block" aria-hidden />
+  1674→      )}
+  1675→      <button
+  1676→        type={isLast ? "submit" : "button"}
+  1677→        onClick={isLast ? undefined : onNext}
+  1678→        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-ink hover:bg-gold/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
+  1679→      >
+  1680→        {isLast ? "Submit for editorial review" : "Continue"}
+  1681→        <ArrowRight className="size-4" />
+  1682→      </button>
+  1683→    </div>
+  1684→  );
+  1685→}
+  1686→
+  1687→// ---------------------------------------------------------------------------
+  1688→// Success state
+  1689→// ---------------------------------------------------------------------------
+  1690→
+  1691→function SuccessState({
+  1692→  trackingId,
+  1693→  onCopy,
+  1694→  onReset,
+  1695→}: {
+  1696→  trackingId: string;
+  1697→  onCopy: () => void;
+  1698→  onReset: () => void;
+  1699→}) {
+  1700→  return (
+  1701→    <motion.div
+  1702→      initial={{ opacity: 0, scale: 0.96 }}
+  1703→      animate={{ opacity: 1, scale: 1 }}
+  1704→      transition={{ duration: 0.5, ease: EASE }}
+  1705→      className="text-center py-6 sm:py-10"
+  1706→    >
+  1707→      <motion.div
+  1708→        initial={{ scale: 0, rotate: -30 }}
+  1709→        animate={{ scale: 1, rotate: 0 }}
+  1710→        transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+  1711→        className="mx-auto flex size-16 items-center justify-center rounded-full bg-gold/15 ring-4 ring-gold/20"
+  1712→      >
+  1713→        <Check className="size-7 text-gold" strokeWidth={2.5} />
+  1714→      </motion.div>
+  1715→
+  1716→      <motion.h3
+  1717→        initial={{ opacity: 0, y: 12 }}
+  1718→        animate={{ opacity: 1, y: 0 }}
+  1719→        transition={{ duration: 0.5, delay: 0.2 }}
+  1720→        className="mt-6 font-display text-2xl sm:text-3xl font-medium text-foreground text-balance"
+  1721→      >
+  1722→        Your submission is in our inbox.
+  1723→      </motion.h3>
+  1724→
+  1725→      <motion.p
+  1726→        initial={{ opacity: 0, y: 12 }}
+  1727→        animate={{ opacity: 1, y: 0 }}
+  1728→        transition={{ duration: 0.5, delay: 0.28 }}
+  1729→        className="mt-3 text-base leading-relaxed text-muted-foreground text-pretty max-w-md mx-auto"
+  1730→      >
+  1731→        An editor will respond within two business days. Your tracking ID is
+  1732→        below.
+  1733→      </motion.p>
+  1734→
+  1735→      <motion.div
+  1736→        initial={{ opacity: 0, y: 12 }}
+  1737→        animate={{ opacity: 1, y: 0 }}
+  1738→        transition={{ duration: 0.5, delay: 0.36 }}
+  1739→        className="mt-6 inline-flex items-center gap-3 rounded-full border border-border bg-background px-5 py-2.5"
+  1740→      >
+  1741→        <span className="text-[0.65rem] uppercase tracking-wider text-muted-foreground font-medium">
+  1742→          Tracking ID
+  1743→        </span>
+  1744→        <code className="font-mono text-sm text-foreground tabular-nums">
+  1745→          {trackingId}
+  1746→        </code>
+  1747→      </motion.div>
+  1748→
+  1749→      <motion.div
+  1750→        initial={{ opacity: 0, y: 12 }}
+  1751→        animate={{ opacity: 1, y: 0 }}
+  1752→        transition={{ duration: 0.5, delay: 0.44 }}
+  1753→        className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3"
+  1754→      >
+  1755→        <button
+  1756→          type="button"
+  1757→          onClick={onCopy}
+  1758→          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-ink hover:bg-gold/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
+  1759→        >
+  1760→          <Copy className="size-4" />
+  1761→          Save tracking ID
+  1762→        </button>
+  1763→        <button
+  1764→          type="button"
+  1765→          onClick={onReset}
+  1766→          className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-gold transition-colors link-underline w-full sm:w-auto justify-center"
+  1767→        >
+  1768→          <RefreshCw className="size-4" />
+  1769→          Submit another manuscript
+  1770→        </button>
+  1771→      </motion.div>
+  1772→    </motion.div>
+  1773→  );
+  1774→}
+  1775→
+  1776→// ---------------------------------------------------------------------------
+  1777→// Step heading
+  1778→// ---------------------------------------------------------------------------
+  1779→
+  1780→function StepHeading({
+  1781→  eyebrow,
+  1782→  title,
+  1783→  sub,
+  1784→}: {
+  1785→  eyebrow: string;
+  1786→  title: string;
+  1787→  sub: string;
+  1788→}) {
+  1789→  return (
+  1790→    <div className="mb-2">
+  1791→      <span className="eyebrow text-gold">{eyebrow}</span>
+  1792→      <h3 className="mt-2 font-display text-xl sm:text-2xl font-medium text-foreground">
+  1793→        {title}
+  1794→      </h3>
+  1795→      <p className="mt-1.5 text-sm text-muted-foreground text-pretty">{sub}</p>
+  1796→    </div>
+  1797→  );
+  1798→}
+  1799→
+  1800→export default ManuscriptSubmit;
+  1801→

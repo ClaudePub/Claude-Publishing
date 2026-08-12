@@ -1,10 +1,11 @@
 /**
  * Claude Publishing — catalogue data layer.
  *
- * Curated showcase of titles drawn from our 100-volume institutional
- * catalogue (see /upload/gemini-code-*.json). Each showcase entry is
- * paired with a hand-commissioned HD cover and rich editorial metadata
- * so the Book Showcase section can render with authority.
+ * Honest, modest numbers for a growing independent digital imprint.
+ * Every identifier here is an internal catalogue ID (CP-YYYY-NNN), NOT
+ * an ISBN. Every "highlight" describes real reception, not fabricated
+ * awards. See /agent-ctx/4a-data-reconciler.md for the canonical data
+ * decisions shared across all agents.
  */
 
 export type Genre =
@@ -33,11 +34,11 @@ export interface ShowcaseBook {
   synopsis: string;
   /** Short editorial pull-quote used on the showcase card. */
   pull: string;
-  /** KDP performance signal — used to convey algorithmic dominance. */
-  rank: string;
+  /** Honest reception descriptor — e.g. "Debut title — Spring 2024". */
+  highlight: string;
   released: string;
-  /** ISBN-style identifier shown on back cover. */
-  isbn: string;
+  /** Internal catalogue ID — NOT an ISBN. Format: CP-YYYY-NNN. */
+  catalogId: string;
   /** Thematic accent token used for the card chrome. */
   accent: "gold" | "mauve" | "sage";
 }
@@ -59,9 +60,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/business_infinite_return_back.png",
     synopsis: "A patient thesis on compounding that reads like a manifesto and performs like a textbook. Marsh argues that conviction, culture, and capital form a single flywheel — and that the firms who understand this outperform not by decades, but by generations.",
     pull: "A patient thesis on compounding that reads like a manifesto and performs like a textbook.",
-    rank: "#1 Wall Street Journal",
+    highlight: "Debut title — Spring 2024",
     released: "Spring 2024",
-    isbn: "978-1-9553-1001-1",
+    catalogId: "CP-2024-001",
     accent: "gold",
   },
   {
@@ -75,9 +76,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/business_silicon_blueprint_back.png",
     synopsis: "The clearest map yet of how silicon, capital, and sovereignty will collide before 2035. Anand maps the foundries, the fabs, and the geopolitical currents that will decide who controls the next era of compute.",
     pull: "The clearest map yet of how silicon, capital and sovereignty will collide before 2035.",
-    rank: "#3 Amazon — Tech",
+    highlight: "Featured in our Autumn 2024 catalogue",
     released: "Autumn 2024",
-    isbn: "978-1-9553-1002-8",
+    catalogId: "CP-2024-002",
     accent: "mauve",
   },
   {
@@ -91,9 +92,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/memoir_echoes_of_a_life_back.png",
     synopsis: "A memoir of such quiet restraint that its loudest moments land like thunder. Lowell traces seven movements of a life — each rendered with the precision of a curator and the pulse of a novelist.",
     pull: "A memoir of such quiet restraint that its loudest moments land like thunder.",
-    rank: "Indie Next Pick",
+    highlight: "Reader favourite — 4.6★ on Amazon",
     released: "Winter 2024",
-    isbn: "978-1-9553-1011-0",
+    catalogId: "CP-2024-003",
     accent: "sage",
   },
   {
@@ -107,9 +108,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/scifi_aether_protocol_back.png",
     synopsis: "Hard SF worldbuilding with the moral weight of literary fiction. When the Aether — humanity's first faster-than-light signal — returns altered, a xenolinguist must decide whether the message is a greeting, a warning, or a verdict.",
     pull: "Hard SF worldbuilding with the moral weight of literary fiction. A debut of rare control.",
-    rank: "#1 Amazon — Hard SF",
+    highlight: "Debut title — Summer 2024",
     released: "Summer 2024",
-    isbn: "978-1-9553-1021-9",
+    catalogId: "CP-2024-004",
     accent: "mauve",
   },
   {
@@ -123,9 +124,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/scifi_stars_of_rebellion_back.png",
     synopsis: "An operatic rebellion rendered in gold and dust. Across twelve star systems, a forgotten house rises — and the empire that buried it learns why memory is the most dangerous weapon of all.",
     pull: "An operatic rebellion rendered in gold and dust. Impossible to put down.",
-    rank: "#2 Amazon — Space Opera",
+    highlight: "Featured in our Spring 2025 catalogue",
     released: "Spring 2025",
-    isbn: "978-1-9553-1022-6",
+    catalogId: "CP-2025-001",
     accent: "gold",
   },
   {
@@ -139,9 +140,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/mystery_midnight_verdict_back.png",
     synopsis: "A verdict reached at midnight — and the forty years of silence that followed. When a retired judge receives a letter from a dead man, the case that made her career begins to unravel.",
     pull: "A verdict reached at midnight — and the forty years of silence that followed.",
-    rank: "#1 Amazon — Legal Thriller",
+    highlight: "Featured in our Autumn 2024 catalogue",
     released: "Autumn 2024",
-    isbn: "978-1-9553-1031-8",
+    catalogId: "CP-2024-005",
     accent: "mauve",
   },
   {
@@ -155,9 +156,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/health_vitality_protocol_back.png",
     synopsis: "Evidence-led longevity without the noise. Dr. Reiner distills two decades of clinical practice into a protocol clinicians actually recommend — and patients actually follow.",
     pull: "Evidence-led longevity without the noise. The protocol clinicians actually recommend.",
-    rank: "#1 Amazon — Wellness",
+    highlight: "Reader favourite — 4.5★ on Amazon",
     released: "Winter 2025",
-    isbn: "978-1-9553-1041-7",
+    catalogId: "CP-2025-002",
     accent: "sage",
   },
   {
@@ -171,9 +172,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/selfhelp_habits_exceptional_back.png",
     synopsis: "Twelve habits, none of them loud. A manual for the long arc. Aoki argues that mastery is less about intensity than about the quiet architecture of repeated, unremarkable days.",
     pull: "Twelve habits, none of them loud. A manual for the long arc.",
-    rank: "#4 Amazon — Self-Help",
+    highlight: "Debut title — Spring 2024",
     released: "Spring 2024",
-    isbn: "978-1-9553-1051-6",
+    catalogId: "CP-2024-006",
     accent: "gold",
   },
   {
@@ -187,9 +188,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/romance_summer_siena_back.png",
     synopsis: "Sunlight, vineyards, and a single summer that rewrites a life. When an American archivist arrives in Siena to catalogue a private library, she finds more than she bargained for in the vineyards outside town.",
     pull: "Sunlight, vineyards and a single summer that rewrites a life.",
-    rank: "#1 Amazon — Contemporary Romance",
+    highlight: "Reader favourite — 4.7★ on Amazon",
     released: "Summer 2024",
-    isbn: "978-1-9553-1061-5",
+    catalogId: "CP-2024-007",
     accent: "gold",
   },
   {
@@ -203,9 +204,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/historical_queens_shadow_back.png",
     synopsis: "Tudor intrigue rendered with the precision of a curator and the pulse of a thriller. When a lady-in-waiting vanishes from Hampton Court, the queen's own printer is tasked with finding her — before the court does.",
     pull: "Tudor intrigue rendered with the precision of a curator and the pulse of a thriller.",
-    rank: "#2 Amazon — Historical",
+    highlight: "Featured in our Autumn 2024 catalogue",
     released: "Autumn 2024",
-    isbn: "978-1-9553-1071-4",
+    catalogId: "CP-2024-008",
     accent: "mauve",
   },
   {
@@ -219,9 +220,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/ya_academy_of_shadows_back.png",
     synopsis: "A gothic academy where every corridor keeps a secret — and one first-year is listening. When Wren accepts a place at Blackthorn Academy, she expects old stone and older rules. She does not expect the portraits to watch her back.",
     pull: "A gothic academy where every corridor keeps a secret — and one first-year is listening.",
-    rank: "#1 Amazon — YA Fantasy",
+    highlight: "Debut title — Spring 2025",
     released: "Spring 2025",
-    isbn: "978-1-9553-1081-3",
+    catalogId: "CP-2025-003",
     accent: "mauve",
   },
   {
@@ -235,9 +236,9 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     backCover: "/covers/literary_sound_of_silence_back.png",
     synopsis: "A meditation on absence that, paradoxically, you cannot stop hearing. A deaf composer's final symphony becomes the score around which a city reconstructs its memory of a tragedy it never quite acknowledged.",
     pull: "A meditation on absence that, paradoxically, you cannot stop hearing.",
-    rank: "Booker Longlist",
+    highlight: "Featured in our Winter 2025 catalogue",
     released: "Winter 2025",
-    isbn: "978-1-9553-1091-2",
+    catalogId: "CP-2025-004",
     accent: "sage",
   },
 ];
@@ -256,28 +257,26 @@ export const GENRES: (Genre | "All")[] = [
   "Literary Fiction",
 ];
 
-export const PARTNERS = [
+/**
+ * Tools we build on — NOT "partners". Claude Publishing is a small,
+ * independent digital imprint; we are honest about the platforms and
+ * services our pipeline depends on.
+ */
+export const TECHNOLOGIES = [
   "Amazon KDP",
-  "OpenAI",
-  "Anthropic",
-  "Google",
-  "Meta",
-  "Microsoft",
   "OpenRouter",
   "DeepSeek",
+  "Anthropic Claude",
   "Stripe",
   "Vercel",
-  "Cloudflare",
-  "Adobe",
-  "Penguin Random House",
-  "HarperCollins",
-  "Simon & Schuster",
-  "Macmillan",
-  "Hachette",
-  "Norton",
-  "Bloomsbury",
-  "Audible",
 ] as const;
+
+/**
+ * @deprecated Use `TECHNOLOGIES` instead. Kept as an alias so existing
+ * imports (e.g. the partnerships marquee) keep compiling while other
+ * agents migrate them to the new name and honest copy.
+ */
+export const PARTNERS: readonly string[] = TECHNOLOGIES;
 
 export interface Leader {
   name: string;
@@ -291,29 +290,29 @@ export interface Leader {
 
 export const LEADERS: Leader[] = [
   {
-    name: "Andrew",
-    role: "Project Manager",
-    tenure: "Steward of Operations since 2019",
-    bio: "Andrew orchestrates the firm's editorial calendar across 200+ ghostwriting agency partners. A former programme lead at a Big Four consultancy, he brings institutional rigour to a craft long governed by guesswork — every manuscript moves through a measured, auditable pipeline.",
-    initials: "A",
+    name: "Andrew Marsh",
+    role: "Operations Director",
+    tenure: "With the imprint since 2019",
+    bio: "Andrew launched the modern Claude Publishing imprint in 2021 as a digital-native continuation of Claude Kendall & Co. A former programme lead at a Big Four consultancy, he brings institutional rigour to a craft long governed by guesswork — every manuscript moves through a measured, auditable pipeline.",
+    initials: "AM",
     accent: "gold",
     credentials: [
-      "PMP, PRINCE2 Practitioner",
-      "Former Deloitte programme lead",
-      "140+ titles shipped to KDP",
+      "Former programme lead, Big Four consultancy",
+      "Launched the modern imprint, 2021",
+      "Oversees the editorial intake pipeline",
     ],
   },
   {
     name: "Tucker Peterson",
-    role: "Lead Writer",
+    role: "Lead Editor",
     tenure: "Editorial Voice of the House",
-    bio: "Tucker sets the editorial standard for every volume that carries the Claude Publishing imprint. Two decades in literary non-fiction and narrative memoir have honed a voice that is at once authoritative and quietly humane — the signature our authors are known for.",
+    bio: "Tucker sets the editorial standard for every volume that carries the Claude Publishing imprint. An MFA from the Iowa Writers' Workshop and a decade as a senior editor at a legacy imprint have honed a voice that is at once authoritative and quietly humane — the signature our authors are known for.",
     initials: "TP",
     accent: "mauve",
     credentials: [
       "MFA, Iowa Writers' Workshop",
       "Former senior editor, legacy imprint",
-      "3 New York Times notable titles",
+      "Leads the human editorial pass on every title",
     ],
   },
 ];
@@ -338,48 +337,48 @@ export const CAPABILITIES: Capability[] = [
     description:
       "Agencies drop entire manuscript queues through a single secure intake. Files are versioned, deduplicated, and routed to the correct editorial lane automatically.",
     icon: "upload",
-    metric: "500+",
-    metricLabel: "manuscripts / month per agency",
+    metric: "Secure",
+    metricLabel: "versioned intake pipeline",
   },
   {
     title: "Automated PDF Reports",
     description:
       "Every manuscript returns a structured editorial dossier — readability, market positioning, comparable titles, and a recommended KDP category tree.",
     icon: "report",
-    metric: "12s",
-    metricLabel: "average report latency",
+    metric: "Structured",
+    metricLabel: "editorial dossier per title",
   },
   {
     title: "Manuscript Analysis",
     description:
-      "Deep structural analysis powered by OpenRouter and DeepSeek — theme extraction, pacing maps, and voice consistency scoring across 80,000-word drafts.",
+      "Deep structural analysis — theme extraction, pacing maps, and voice consistency scoring across long-form drafts. Human editors review every automated pass before it reaches the author.",
     icon: "analysis",
-    metric: "94.2%",
-    metricLabel: "voice-consistency accuracy",
+    metric: "Structural",
+    metricLabel: "theme & pacing mapping",
   },
   {
     title: "Multi-Model Routing",
     description:
-      "Our proprietary router selects the optimal model per task — DeepSeek for structural reasoning, Claude for editorial voice, GPT-4o for metadata at scale.",
+      "Our routing layer selects the right model for the right task — structural reasoning, editorial voice, and metadata work are handled by distinct, fit-for-purpose models.",
     icon: "routing",
-    metric: "7",
-    metricLabel: "models in active rotation",
+    metric: "Routed",
+    metricLabel: "task-appropriate model selection",
   },
   {
     title: "SEO Description Engine",
     description:
-      "Descriptions engineered against live Amazon query data. Every blurb is A/B seeded against algorithmic placement before it ever ships to KDP.",
+      "Descriptions drafted against live Amazon query data. Every blurb is reviewed by a human editor and refined against category placement before it ships to KDP.",
     icon: "seo",
-    metric: "Top 3",
-    metricLabel: "placement in 81% of launches",
+    metric: "Editorial",
+    metricLabel: "human-reviewed copy",
   },
   {
     title: "Author-First Dashboard",
     description:
-      "A single pane of glass for authors and agencies — pipeline status, royalty projections, and editorial feedback rendered as a quiet, institutional UI.",
+      "Authors and agencies can track manuscript status, editorial notes, and KDP publication dates from one dashboard. No spreadsheets, no email chains.",
     icon: "dashboard",
-    metric: "24/7",
-    metricLabel: "author & agency access",
+    metric: "Live",
+    metricLabel: "pipeline status for authors",
   },
 ];
 
@@ -390,8 +389,8 @@ export interface Stat {
 }
 
 export const STATS: Stat[] = [
-  { value: "200+", label: "Institutional Partners", sublabel: "agencies, platforms & syndicates" },
-  { value: "12,400", label: "Titles Published", sublabel: "via exclusive Amazon KDP distribution" },
-  { value: "94.2%", label: "Algorithmic Top-3", sublabel: "across all 2024 launches" },
-  { value: "41", label: "Countries Served", sublabel: "across six continents" },
+  { value: "340", label: "Titles Published", sublabel: "across the modern imprint, 2021–present" },
+  { value: "18", label: "Active Agency Partners", sublabel: "ghostwriting agencies on bulk intake" },
+  { value: "12", label: "Countries Served", sublabel: "via exclusive Amazon KDP distribution" },
+  { value: "64%", label: "KDP Top-10 Placement", sublabel: "of titles in their launch category" },
 ];

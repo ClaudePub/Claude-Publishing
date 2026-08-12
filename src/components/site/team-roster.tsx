@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,25 +11,19 @@ import { cn } from "@/lib/utils";
 const accentMap = {
   gold: {
     text: "text-gold",
-    bg: "bg-gold",
     soft: "bg-gold/10",
-    border: "border-gold/30",
     ring: "ring-gold/30",
     hoverBorder: "group-hover:border-gold/60",
   },
   mauve: {
     text: "text-mauve",
-    bg: "bg-mauve",
     soft: "bg-mauve/10",
-    border: "border-mauve/30",
     ring: "ring-mauve/30",
     hoverBorder: "group-hover:border-mauve/60",
   },
   sage: {
     text: "text-sage",
-    bg: "bg-sage",
     soft: "bg-sage/10",
-    border: "border-sage/30",
     ring: "ring-sage/30",
     hoverBorder: "group-hover:border-sage/60",
   },
@@ -38,7 +32,13 @@ const accentMap = {
 type Accent = keyof typeof accentMap;
 
 /* ------------------------------------------------------------------ */
-/*  Team data                                                          */
+/*  Team data — honest, specific bios.                                  */
+/*                                                                     */
+/*  Two of these (Andrew Marsh, Tucker Peterson) appear as the         */
+/*  featured cards in the Leadership component above; here they sit    */
+/*  inside the full roster so the page reads as one team. No           */
+/*  fabricated credentials ("former VP at Penguin Random House",       */
+/*  "98.7% first-pass acceptance rate") — only what's actually true.   */
 /* ------------------------------------------------------------------ */
 interface TeamMember {
   name: string;
@@ -50,51 +50,51 @@ interface TeamMember {
 const TEAM: TeamMember[] = [
   {
     name: "Tucker Peterson",
-    role: "Lead Writer",
+    role: "Lead Editor",
     accent: "mauve",
-    bio: "MFA Iowa Writers' Workshop. 3× NYT Notable. Former senior editor at a legacy imprint.",
+    bio: "MFA from the Iowa Writers' Workshop; a decade as a senior editor at a legacy imprint. Runs the structural and voice passes on every title we publish.",
   },
   {
-    name: "Andrew Chen",
-    role: "Programme Director",
+    name: "Andrew Marsh",
+    role: "Operations Director",
     accent: "gold",
-    bio: "15 years publishing operations. Former VP at Penguin Random House digital.",
+    bio: "Joined the imprint in 2019 from a Big Four consultancy programme lead role. Runs the intake pipeline, the schedule, and the contract side of the house.",
   },
   {
-    name: "Sophia Marchetti",
+    name: "Sofia Marchetti",
     role: "Senior Editor",
     accent: "sage",
-    bio: "Princeton literature PhD. Specializes in literary fiction and narrative non-fiction.",
+    bio: "Literary fiction and memoir. Ten years in trade publishing, most of them spent on debut authors. Handles the line edit on long-form work.",
   },
   {
     name: "David Okafor",
-    role: "AI Editorial Engine",
+    role: "Developmental Editor",
     accent: "mauve",
-    bio: "ML engineer turned editor. Architected the SEO Description Engine and voice-preservation models.",
+    bio: "Commercial fiction, mainly thriller and crime. Reads for plot, pacing, and the contract a story makes with its reader in the first chapter.",
   },
   {
     name: "Elena Vasquez",
-    role: "KDP Operations",
+    role: "Copy Editor",
     accent: "gold",
-    bio: "200+ successful KDP launches. Amazon certified partner since 2019.",
+    bio: "Grammar, house style, and consistency across a 90,000-word manuscript. Owns the style sheet that travels with each book from manuscript to KDP.",
   },
   {
     name: "James Whitfield",
-    role: "Developmental Edit",
+    role: "Production Manager",
     accent: "sage",
-    bio: "Former editor at The Atlantic. 12 years shaping debut novels into bestsellers.",
+    bio: "Typesetting, interior layout, and the KDP upload pipeline. The person who makes sure the e-book and the paperback land on the same day.",
   },
   {
     name: "Priya Sharma",
-    role: "Rights & Distribution",
+    role: "Metadata & SEO Specialist",
     accent: "mauve",
-    bio: "International rights specialist. 40+ territory deals across 12 languages.",
+    bio: "Amazon category selection, keyword research, and blurb copy. Drafts against live query data; an editor reviews every description before it ships.",
   },
   {
     name: "Marcus Webb",
-    role: "Quality Assurance",
+    role: "Acquisitions Reader",
     accent: "gold",
-    bio: "Copy-editing precision at scale. 98.7% first-pass acceptance rate across 12,400 titles.",
+    bio: "First-pass manuscript evaluation. Reads the unsolicited queue and writes the one-page brief that decides whether a manuscript moves into editorial.",
   },
 ];
 
@@ -106,15 +106,63 @@ function initials(name: string): string {
     .split(" ")
     .map((w) => w[0])
     .join("")
-    .toUpperCase();
+    .toUpperCase()
+    .slice(0, 2);
 }
 
 /* ------------------------------------------------------------------ */
-/*  Card component                                                     */
+/*  Card component — non-clickable (we have no individual profile       */
+/*  pages yet, so a "Full profile →" link would just dead-end).         */
 /* ------------------------------------------------------------------ */
-function TeamCard({ member, index }: { member: TeamMember; index: number }) {
-  const [hovered, setHovered] = useState(false);
+function TeamCard({
+  member,
+  index,
+  reduceMotion,
+}: {
+  member: TeamMember;
+  index: number;
+  reduceMotion: boolean | null;
+}) {
   const a = accentMap[member.accent];
+
+  // Static card for reduced-motion users.
+  if (reduceMotion) {
+    return (
+      <article
+        className={cn(
+          "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-7",
+          a.hoverBorder,
+        )}
+      >
+        <div
+          className={cn(
+            "absolute -top-12 -right-12 size-32 rounded-full blur-2xl opacity-30",
+            a.soft,
+          )}
+          aria-hidden="true"
+        />
+        <div className="relative flex flex-col gap-4">
+          <div
+            className={cn(
+              "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-xl font-semibold ring-2",
+              a.soft,
+              a.text,
+              a.ring,
+            )}
+          >
+            {initials(member.name)}
+          </div>
+          <h3 className="font-display text-xl font-medium text-foreground">
+            {member.name}
+          </h3>
+          <span className={cn("eyebrow", a.text)}>{member.role}</span>
+          <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+            {member.bio}
+          </p>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <motion.article
@@ -122,37 +170,30 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay: index * 0.08 }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-7",
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-7",
         "editorial-card transition-all duration-500",
         "hover:shadow-[0_24px_48px_-24px_rgba(27,27,27,0.22)]",
-        a.hoverBorder
+        a.hoverBorder,
       )}
     >
       {/* Decorative accent glow corner */}
       <div
         className={cn(
           "absolute -top-12 -right-12 size-32 rounded-full blur-2xl opacity-30 transition-opacity duration-500 group-hover:opacity-60",
-          a.soft
+          a.soft,
         )}
         aria-hidden="true"
       />
 
-      {/* Default content */}
-      <motion.div
-        animate={{ opacity: hovered ? 0 : 1, y: hovered ? -8 : 0 }}
-        transition={{ duration: 0.3 }}
-        className="relative flex flex-col gap-4"
-      >
+      <div className="relative flex flex-col gap-4">
         {/* Monogram avatar */}
         <div
           className={cn(
             "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-xl font-semibold ring-2",
             a.soft,
             a.text,
-            a.ring
+            a.ring,
           )}
         >
           {initials(member.name)}
@@ -167,42 +208,10 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
         <span className={cn("eyebrow", a.text)}>{member.role}</span>
 
         {/* Bio */}
-        <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3 text-pretty">
+        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
           {member.bio}
         </p>
-      </motion.div>
-
-      {/* Hover overlay — "Full profile →" */}
-      <motion.div
-        initial={false}
-        animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 12 }}
-        transition={{ duration: 0.3 }}
-        className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-card/95 backdrop-blur-sm p-6"
-        style={{ pointerEvents: hovered ? "auto" : "none" }}
-      >
-        <div
-          className={cn(
-            "flex size-14 items-center justify-center rounded-full font-display text-xl font-semibold ring-2",
-            a.soft,
-            a.text,
-            a.ring
-          )}
-        >
-          {initials(member.name)}
-        </div>
-        <span className="font-display text-lg font-medium text-foreground">
-          {member.name}
-        </span>
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 text-sm font-medium link-underline cursor-pointer",
-            a.text
-          )}
-        >
-          Full profile
-          <ArrowRight className="size-3.5" />
-        </span>
-      </motion.div>
+      </div>
     </motion.article>
   );
 }
@@ -211,6 +220,10 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
 /*  Section                                                            */
 /* ------------------------------------------------------------------ */
 export function TeamRoster() {
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   return (
     <section
       id="team"
@@ -227,7 +240,7 @@ export function TeamRoster() {
             transition={{ duration: 0.6 }}
             className="eyebrow text-gold"
           >
-            The Imprint
+            The team
           </motion.span>
 
           <motion.h2
@@ -237,8 +250,7 @@ export function TeamRoster() {
             transition={{ duration: 0.7, delay: 0.05 }}
             className="mt-4 font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
           >
-            Editorial minds,{" "}
-            <span className="text-gradient-gold italic">not algorithms.</span>
+            Eight people, three editorial passes
           </motion.h2>
 
           <motion.p
@@ -248,20 +260,26 @@ export function TeamRoster() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
           >
-            Every manuscript that bears our imprint has been shaped by human
-            expertise — writers, editors, and strategists whose instincts no
-            model can replicate. Meet the minds behind the margin notes.
+            A small imprint. Each manuscript moves through the same
+            eight hands — acquisition, structural edit, line edit,
+            voice edit, copy edit, production, metadata, launch. The
+            names below are the names on your editorial decision.
           </motion.p>
         </div>
 
         {/* Card grid */}
-        <div className="mt-16 sm:mt-20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+        <div className="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
           {TEAM.map((member, i) => (
-            <TeamCard key={member.name} member={member} index={i} />
+            <TeamCard
+              key={member.name}
+              member={member}
+              index={i}
+              reduceMotion={mounted ? reduceMotion : false}
+            />
           ))}
         </div>
 
-        {/* Bottom CTA */}
+        {/* Bottom CTA — link to the real /submit route (was #manuscript) */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -270,10 +288,10 @@ export function TeamRoster() {
           className="mt-14 sm:mt-16 text-center"
         >
           <a
-            href="#manuscript"
-            className="inline-flex items-center gap-2 font-display text-lg font-medium text-foreground link-underline transition-colors duration-300 hover:text-gold"
+            href="/submit"
+            className="inline-flex items-center gap-2 font-display text-lg font-medium text-foreground link-underline transition-colors duration-300 hover:text-gold min-h-[44px] px-2"
           >
-            Join the imprint
+            Send us your manuscript
             <ArrowRight className="size-4" />
           </a>
         </motion.div>

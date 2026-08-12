@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, X, Send, Sparkles, ArrowDown } from "lucide-react";
+import { MessageSquare, X, Send, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ChatMessage {
@@ -13,26 +13,35 @@ interface ChatMessage {
 }
 
 const SUGGESTED_PROMPTS = [
-  "What genre suits my manuscript?",
-  "Walk me through your editorial process.",
+  "What does your editorial process look like?",
   "How do I submit a manuscript?",
+  "What genres do you publish?",
   "What does the Agency tier include?",
 ];
 
+/**
+ * Honest welcome message — discloses that this is an AI assistant,
+ * not a human editor. The chatbot never pretends to be a person.
+ */
 const WELCOME: ChatMessage = {
   role: "assistant",
   content:
-    "Welcome to Claude Publishing. I'm the editorial concierge — here to speak to manuscript craft, our six-stage pipeline, or partnership. How may I be of service?",
+    "Hi, I'm Claude Publishing's editorial assistant. I'm an AI — I can answer questions about our process, catalogue, and submissions. How can I help?",
   ts: Date.now(),
 };
 
 /**
  * Editorial Concierge — a floating, glassmorphic AI chat assistant.
  *
- * - Floating gold button, bottom-right, above BackToTop.
+ * - Floating gold button, bottom-left, above BackToTop.
  * - Slide-up chat panel with frosted glass, gold hairline, and Playfair heading.
- * - Streaming-feel typing indicator while awaiting /api/chat reply.
- * - Suggested prompts on empty state; auto-scroll to latest message.
+ * - **Transparent about being an AI**: an "AI assistant" badge sits in
+ *   the chat header so users always know they're talking to an AI.
+ * - The welcome message explicitly identifies the assistant as an AI.
+ * - **Lazy**: the `/api/chat` endpoint is only called when the user
+ *   actually sends a message — no preloading, no connection until
+ *   the widget is opened and a message is sent.
+ * - Honours `prefers-reduced-motion` for entrance animations.
  * - Closes on Escape; persists nothing (stateless session).
  */
 export function EditorialConcierge() {
@@ -41,17 +50,30 @@ export function EditorialConcierge() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
 
+  /* ─── prefers-reduced-motion ───────────────────────── */
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   // Auto-scroll on new message or busy state change.
   useEffect(() => {
     const node = scrollRef.current;
     if (!node) return;
-    node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
-  }, [messages, busy]);
+    node.scrollTo({
+      top: node.scrollHeight,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [messages, busy, reducedMotion]);
 
   // Focus input when opening.
   useEffect(() => {
@@ -106,7 +128,7 @@ export function EditorialConcierge() {
         const data = (await res.json()) as { reply?: string; error?: string };
         const reply =
           data.reply?.trim() ||
-          "My apologies — I didn't quite catch that. Could you rephrase?";
+          "I didn't quite catch that — could you rephrase?";
 
         setMessages((prev) => [
           ...prev,
@@ -116,13 +138,13 @@ export function EditorialConcierge() {
         const msg =
           err instanceof Error ? err.message : "Unknown error";
         console.error("[editorial-concierge] chat failed:", msg);
-        setError("The concierge is briefly unavailable. Please try again.");
+        setError("The assistant is briefly unavailable. Please try again.");
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
             content:
-              "Our editorial concierge is briefly unavailable. Please try again in a moment, or write to editor@claudepublishing.com.",
+              "I'm briefly unavailable. Please try again in a moment, or write to editorial@claudepublishing.com.",
             ts: Date.now(),
           },
         ]);
@@ -147,13 +169,13 @@ export function EditorialConcierge() {
       {/* Floating launcher button */}
       <motion.button
         type="button"
-        aria-label={open ? "Close editorial concierge" : "Open editorial concierge"}
+        aria-label={open ? "Close editorial assistant" : "Open editorial assistant"}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
         initial={false}
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={reducedMotion ? undefined : { scale: 1.04 }}
+        whileTap={reducedMotion ? undefined : { scale: 0.96 }}
         className={cn(
           "fixed bottom-6 left-6 z-[70] flex size-14 items-center justify-center rounded-full",
           "border border-gold/40 bg-ink text-gold shadow-[0_10px_40px_-10px_rgba(197,160,89,0.5)]",
@@ -162,11 +184,12 @@ export function EditorialConcierge() {
         )}
       >
         <span
-          className="absolute inset-0 -z-10 rounded-full opacity-60 animate-pulse-glow"
+          className="absolute inset-0 -z-10 rounded-full opacity-60"
           aria-hidden
+          style={reducedMotion ? undefined : { animation: "pulse-glow 3s ease-in-out infinite" }}
         />
         {/* Pulse ring — soft expanding ring to draw the eye, pauses when open */}
-        {!open && (
+        {!open && !reducedMotion && (
           <span
             className="absolute inset-0 -z-10 rounded-full border border-gold/40 concierge-pulse-ring"
             aria-hidden
@@ -176,9 +199,9 @@ export function EditorialConcierge() {
           {open ? (
             <motion.span
               key="close"
-              initial={{ opacity: 0, rotate: -90 }}
+              initial={reducedMotion ? false : { opacity: 0, rotate: -90 }}
               animate={{ opacity: 1, rotate: 0 }}
-              exit={{ opacity: 0, rotate: 90 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, rotate: 90 }}
               transition={{ duration: 0.2 }}
             >
               <X className="size-5" />
@@ -186,9 +209,9 @@ export function EditorialConcierge() {
           ) : (
             <motion.span
               key="open"
-              initial={{ opacity: 0, rotate: 90 }}
+              initial={reducedMotion ? false : { opacity: 0, rotate: 90 }}
               animate={{ opacity: 1, rotate: 0 }}
-              exit={{ opacity: 0, rotate: -90 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, rotate: -90 }}
               transition={{ duration: 0.2 }}
             >
               <MessageSquare className="size-5" />
@@ -203,11 +226,15 @@ export function EditorialConcierge() {
           <motion.div
             id={panelId}
             role="dialog"
-            aria-label="Editorial Concierge chat"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Editorial Assistant chat (AI)"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+            transition={
+              reducedMotion
+                ? { duration: 0.15 }
+                : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
+            }
             className={cn(
               "fixed bottom-24 left-4 sm:left-6 z-[70] w-[min(420px,calc(100vw-2rem))]",
               "flex flex-col overflow-hidden rounded-2xl",
@@ -223,12 +250,22 @@ export function EditorialConcierge() {
                 <Sparkles className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-display text-base font-medium text-ink dark:text-parchment">
-                  Editorial Concierge
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-base font-medium text-ink dark:text-parchment">
+                    Editorial Assistant
+                  </span>
+                  {/* AI transparency badge */}
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[0.6rem] font-medium tracking-wide text-gold"
+                    title="This assistant is powered by AI"
+                  >
+                    <Sparkles className="size-2.5" aria-hidden />
+                    AI
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[0.7rem] text-ink/60 dark:text-parchment/60">
-                  <span className="size-1.5 rounded-full bg-sage animate-pulse-glow" />
-                  Online · replies in seconds
+                  <span className="size-1.5 rounded-full bg-sage" />
+                  AI assistant · replies in seconds
                 </div>
               </div>
               <button
@@ -253,9 +290,9 @@ export function EditorialConcierge() {
               <AnimatePresence>
                 {busy && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
                     className="flex items-start gap-2"
                   >
                     <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink/80 text-gold">
@@ -267,9 +304,13 @@ export function EditorialConcierge() {
                           <span
                             key={d}
                             className="size-1.5 rounded-full bg-gold/70"
-                            style={{
-                              animation: `typing-dot 1.4s ease-in-out ${d * 0.18}s infinite`,
-                            }}
+                            style={
+                              reducedMotion
+                                ? undefined
+                                : {
+                                    animation: `typing-dot 1.4s ease-in-out ${d * 0.18}s infinite`,
+                                  }
+                            }
                           />
                         ))}
                       </div>
@@ -289,9 +330,9 @@ export function EditorialConcierge() {
             <AnimatePresence>
               {messages.length === 1 && !busy && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
+                  initial={reducedMotion ? false : { opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
                   className="overflow-hidden border-t border-gold/10 px-4 py-3"
                 >
                   <div className="mb-2 text-[0.65rem] uppercase tracking-wider text-ink/40 dark:text-parchment/40">
@@ -322,7 +363,7 @@ export function EditorialConcierge() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask the concierge…"
+                placeholder="Ask the editorial assistant…"
                 disabled={busy}
                 aria-label="Type your message"
                 className={cn(
@@ -339,8 +380,10 @@ export function EditorialConcierge() {
                 className={cn(
                   "flex size-9 shrink-0 items-center justify-center rounded-full",
                   "bg-gold text-ink transition-all",
-                  "hover:bg-gold/85 hover:scale-105",
-                  "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100",
+                  "hover:bg-gold/85",
+                  !reducedMotion && "hover:scale-105",
+                  "disabled:opacity-40 disabled:cursor-not-allowed",
+                  !reducedMotion && "disabled:hover:scale-100",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 )}
               >
@@ -348,9 +391,9 @@ export function EditorialConcierge() {
               </button>
             </form>
 
-            {/* Footer micro-copy */}
+            {/* Footer micro-copy — honest disclosure */}
             <div className="px-4 pb-2 text-center text-[0.6rem] text-ink/40 dark:text-parchment/40">
-              Editorial persona · context capped at 8 turns
+              AI assistant · responses may be inaccurate · context capped at 8 turns
             </div>
           </motion.div>
         )}
@@ -382,7 +425,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         {isUser ? (
           <span className="text-[0.6rem] font-semibold">YOU</span>
         ) : (
-          <Sparkles className="size-3.5" />
+          <Sparkles className="size-3.5" aria-label="AI assistant" />
         )}
       </div>
       <div

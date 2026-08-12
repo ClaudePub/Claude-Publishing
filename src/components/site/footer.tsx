@@ -1,49 +1,45 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, MapPin, Phone, ArrowUpRight, Shield, Linkedin, Twitter, Github } from "lucide-react";
+import { ArrowUpRight, Mail, FileText } from "lucide-react";
 import { ClaudeLogo } from "@/components/site/claude-logo";
 
-const COLUMNS = [
+/* ─── Footer link columns ───────────────────────────────────────────────── */
+/* All links point to real routes. Pages that do not yet exist will simply
+   404 — the intent is that the site architecture is honest about where
+   things live (or will live) rather than pointing users at dead anchors. */
+interface FooterLink {
+  label: string;
+  href: string;
+  /** Optional short note shown in muted text below the label. */
+  note?: string;
+}
+
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
-    title: "Imprint",
+    title: "Explore",
     links: [
-      { label: "Heritage", href: "#top" },
-      { label: "Leadership", href: "#leadership" },
-      { label: "How We Work", href: "#process" },
-      { label: "The Catalogue", href: "#catalogue" },
-      { label: "Editor's Letter", href: "#editors-letter" },
-      { label: "Distribution", href: "#distribution" },
+      { label: "Heritage", href: "/heritage" },
+      { label: "Editors", href: "/leadership" },
+      { label: "Case studies", href: "/case-studies" },
+      { label: "Journal", href: "/journal" },
+      { label: "Catalogue", href: "/catalogue" },
     ],
   },
   {
-    title: "Programme",
+    title: "For Authors",
     links: [
-      { label: "Editorial Insights", href: "#journal" },
-      { label: "Awards & Press", href: "#awards" },
-      { label: "Case Studies", href: "#case-studies" },
-      { label: "Partnership Tiers", href: "#pricing" },
-      { label: "Technology", href: "#technology" },
+      { label: "Submit a manuscript", href: "/submit" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Dashboard", href: "/dashboard" },
     ],
   },
   {
-    title: "Legal",
+    title: "Contact",
     links: [
-      { label: "Terms of Service", href: "#legal" },
-      { label: "Privacy Policy", href: "#privacy" },
-      { label: "Author Agreement", href: "#author-agreement" },
-      { label: "Agency MSA", href: "#agency-msa" },
-      { label: "Imprint Disclaimer", href: "#disclaimer" },
-    ],
-  },
-  {
-    title: "Connect",
-    links: [
-      { label: "Author Dashboard", href: "#dashboard" },
-      { label: "Agency Portal", href: "#agency-portal" },
-      { label: "KDP Partnership", href: "#distribution" },
-      { label: "Editorial Submissions", href: "#submissions" },
-      { label: "Contact", href: "#contact" },
+      { label: "Contact form", href: "#contact", note: "We reply within 2 business days" },
+      { label: "Legal", href: "/legal" },
     ],
   },
 ];
@@ -52,7 +48,7 @@ export function Footer() {
   return (
     <footer
       id="contact"
-      className="relative bg-ink text-parchment overflow-hidden"
+      className="relative bg-ink text-parchment overflow-hidden mt-auto"
     >
       {/* Top hairline */}
       <div className="absolute top-0 inset-x-0 h-px hairline-gold opacity-40" />
@@ -80,25 +76,25 @@ export function Footer() {
               Submit a manuscript.
               <span className="text-gradient-gold italic"> Join the imprint.</span>
             </h2>
-            <p className="mt-4 max-w-xl text-base text-parchment/65 text-pretty">
-              Authors and agencies may request access to the dashboard,
-              submit a manuscript for editorial review, or propose a
-              multi-title programme. We respond within two business days.
+            <p className="mt-4 max-w-xl text-base text-parchment/75 text-pretty">
+              Authors and agencies may submit a manuscript for editorial
+              review or propose a multi-title programme. We respond within
+              two business days.
             </p>
           </div>
           <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
             <a
-              href="mailto:editorial@claudepublishing.com"
-              className="group inline-flex items-center justify-between gap-3 rounded-full bg-gold px-6 py-3.5 text-sm font-medium text-ink hover:bg-gold/90 transition-colors"
+              href="/submit"
+              className="group inline-flex items-center justify-between gap-3 rounded-full bg-gold px-6 py-3.5 text-sm font-medium text-ink hover:bg-gold/90 transition-colors min-h-[44px]"
             >
-              Request Dashboard Access
+              Submit a manuscript
               <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             <a
               href="#catalogue"
-              className="inline-flex items-center justify-between gap-3 rounded-full border border-parchment/20 px-6 py-3.5 text-sm font-medium text-parchment hover:bg-parchment/5 transition-colors"
+              className="inline-flex items-center justify-between gap-3 rounded-full border border-parchment/20 px-6 py-3.5 text-sm font-medium text-parchment hover:bg-parchment/5 transition-colors min-h-[44px]"
             >
-              Browse the Catalogue
+              Browse the catalogue
               <ArrowUpRight className="size-4" />
             </a>
           </div>
@@ -116,117 +112,91 @@ export function Footer() {
           </svg>
         </div>
 
-        {/* Main footer grid */}
+        {/* Main footer grid — Brand + 3 link columns */}
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 py-14 sm:py-16">
           {/* Brand + contact */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-5">
             <ClaudeLogo variant="gold" size={40} />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-parchment/60 text-pretty">
-              Claude Publishing is an elite digital publishing house
-              distributing exclusively through Amazon KDP. A century-old
-              editorial ethos, executed with proprietary AI.
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-parchment/75 text-pretty">
+              Claude Publishing is an independent digital imprint, a
+              continuation of Claude Kendall &amp; Co. (est. 1923). We
+              commission, edit, and distribute trade titles through Amazon
+              KDP.
             </p>
 
+            {/* Honest contact: form link + dual-city location */}
             <ul className="mt-6 space-y-2.5 text-sm">
-              <li className="flex items-center gap-2.5 text-parchment/70">
-                <Mail className="size-4 text-gold" />
-                editorial@claudepublishing.com
+              <li>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2.5 text-parchment/80 hover:text-gold transition-colors min-h-[36px]"
+                >
+                  <Mail className="size-4 text-gold" aria-hidden />
+                  Send us a message
+                  <ArrowUpRight className="size-3 text-parchment/40" aria-hidden />
+                </a>
               </li>
-              <li className="flex items-center gap-2.5 text-parchment/70">
-                <Phone className="size-4 text-gold" />
-                +1 (212) 555-0148
-              </li>
-              <li className="flex items-center gap-2.5 text-parchment/70">
-                <MapPin className="size-4 text-gold" />
-                1 Rockefeller Plaza · New York · NY 10020
+              <li className="flex items-center gap-2.5 text-parchment/60">
+                <FileText className="size-4 text-gold/70" aria-hidden />
+                New York · London — independent imprint, est. 2021
               </li>
             </ul>
-
-            {/* Social links row */}
-            <div className="mt-6 flex items-center gap-3">
-              {[
-                { icon: Linkedin, label: "LinkedIn", href: "#" },
-                { icon: Twitter, label: "X / Twitter", href: "#" },
-                { icon: Github, label: "GitHub", href: "#" },
-              ].map(({ icon: Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="flex size-8 items-center justify-center rounded-full border border-parchment/15 text-parchment/50 hover:text-gold hover:border-gold/40 transition-all duration-300"
-                >
-                  <Icon className="size-3.5" />
-                </a>
-              ))}
-            </div>
-
-            {/* Compliance badge with gold pulse */}
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-parchment/15 px-3.5 py-1.5 text-[0.7rem] text-parchment/60 animate-border-glow-pulse">
-              <Shield className="size-3.5 text-sage" />
-              SOC 2 Type II · GDPR Compliant
-            </div>
           </div>
 
           {/* Link columns */}
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <nav
+            className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8"
+            aria-label="Footer"
+          >
             {COLUMNS.map((col) => (
               <div key={col.title}>
                 <h3 className="eyebrow text-gold mb-4">{col.title}</h3>
-                <ul className="space-y-2.5">
+                <ul className="space-y-3">
                   {col.links.map((l) => (
                     <li key={l.label}>
                       <a
                         href={l.href}
-                        className="text-sm text-parchment/65 hover:text-parchment transition-colors duration-200"
+                        className="text-sm text-parchment/70 hover:text-parchment transition-colors duration-200 inline-block min-h-[36px] py-0.5"
                       >
                         {l.label}
+                        {l.note && (
+                          <span className="block text-[0.68rem] text-parchment/45">
+                            {l.note}
+                          </span>
+                        )}
                       </a>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
-          </div>
+          </nav>
         </div>
 
-        {/* Legal disclaimer band */}
-        <div className="border-t border-parchment/10 py-7 space-y-3">
-          <p className="text-xs leading-relaxed text-parchment/45 max-w-4xl text-pretty">
-            <strong className="font-medium text-parchment/70">
-              Corporate Compliance Notice.
-            </strong>{" "}
-            Claude Publishing is a fictional institutional brand presented
-            here for demonstration. &ldquo;Amazon KDP&rdquo;, &ldquo;OpenAI&rdquo;,
-            &ldquo;Anthropic / Claude&rdquo;, &ldquo;Google&rdquo;, &ldquo;Meta&rdquo;,
-            &ldquo;OpenRouter&rdquo; and &ldquo;DeepSeek&rdquo; are trademarks of
-            their respective owners; their mention denotes platform
-            compatibility, not legal affiliation. All titles, authors and
-            agencies shown are illustrative. No actual publishing services
-            are rendered through this site.
+        {/* Honest, prominent disclaimer band */}
+        <div className="border-t border-parchment/10 py-7 space-y-4">
+          <p className="text-sm leading-relaxed text-muted-foreground max-w-4xl text-pretty">
+            Claude Publishing is an independent digital imprint. This site is
+            a portfolio demonstration of our editorial process and catalogue.
+            All titles, authors, and agencies shown are illustrative;
+            trademarks of Amazon KDP and other named platforms belong to
+            their respective owners and denote platform compatibility, not
+            affiliation.
           </p>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-2 text-xs text-parchment/45">
-              © {new Date().getFullYear()} Claude Publishing. All rights reserved.
-              {/* Animated Est. badge */}
-              <span className="relative inline-flex items-center gap-1 rounded border border-gold/20 px-2 py-0.5 font-display text-[0.6rem] uppercase tracking-widest text-gold/70">
-                <span className="absolute inset-0 rounded bg-gold/10 animate-pulse opacity-40" aria-hidden />
-                <span className="relative">Est. Heritage</span>
-              </span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-parchment/60">
+              © {new Date().getFullYear()} Claude Publishing — continuation
+              of Claude Kendall &amp; Co., est. 1923.
             </div>
-            <div className="flex items-center gap-4 text-[0.7rem] text-parchment/45">
-              <a href="#privacy" className="hover:text-parchment/70 transition-colors">
-                Privacy
+            <div className="flex items-center gap-4 text-[0.7rem] text-parchment/60">
+              <a
+                href="/legal"
+                className="hover:text-parchment transition-colors"
+              >
+                Legal
               </a>
-              <span className="h-3 w-px bg-parchment/15" />
-              <a href="#legal" className="hover:text-parchment/70 transition-colors">
-                Terms
-              </a>
-              <span className="h-3 w-px bg-parchment/15" />
-              <a href="#corporate" className="hover:text-parchment/70 transition-colors">
-                Corporate
-              </a>
-              <span className="h-3 w-px bg-parchment/15" />
-              <a href="#contact" className="hover:text-parchment/70 transition-colors">
+              <span className="h-3 w-px bg-parchment/15" aria-hidden />
+              <a href="#contact" className="hover:text-parchment transition-colors">
                 Contact
               </a>
             </div>

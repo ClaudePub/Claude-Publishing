@@ -37,6 +37,7 @@ import {
   Check,
   Loader2,
 } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { ShowcaseBook } from "@/lib/books";
@@ -463,11 +464,13 @@ function ReadingListDrawer() {
                       >
                         {/* Cover thumb */}
                         <div className="relative size-[4.5rem] flex-shrink-0 overflow-hidden rounded-lg bg-secondary shadow-sm ring-1 ring-ink/6">
-                          <img
+                          <Image
                             src={book.cover}
-                            alt={`${book.title} cover`}
-                            className="absolute inset-0 h-full w-full object-cover"
+                            alt={`Cover of ${book.title} by ${book.author}`}
+                            fill
+                            sizes="72px"
                             loading="lazy"
+                            className="object-cover"
                           />
                           <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-r from-black/40 via-black/5 to-transparent" />
                         </div>
@@ -491,7 +494,7 @@ function ReadingListDrawer() {
                             {book.author}
                           </p>
                           <div className="mt-1.5 text-[0.65rem] text-ink/40">
-                            {book.rank}
+                            {book.highlight}
                           </div>
                         </div>
                         {/* Remove */}
@@ -638,16 +641,14 @@ function EmailSuccess({
         <Check className="size-9" strokeWidth={2.5} />
       </motion.div>
       <h3 className="mt-6 font-display text-2xl font-medium text-ink">
-        List is on its way.
+        List saved.
       </h3>
       <p className="mt-2 text-sm text-ink/50 text-pretty max-w-sm">
-        We&apos;ve queued a digest of{" "}
+        This is a portfolio demo, so no email has actually been sent to{" "}
+        <span className="font-mono text-ink">{email}</span>. Your selection of{" "}
         <span className="font-medium text-ink">{count}</span>{" "}
-        {count === 1 ? "title" : "titles"} to{" "}
-        <span className="font-mono text-ink">{email}</span>. Look for an
-        email from{" "}
-        <span className="font-mono">editorial@claudepublishing.com</span> within
-        a few minutes.
+        {count === 1 ? "title" : "titles"} is saved locally on this device
+        and stays in the reading list above.
       </p>
       <button
         type="button"

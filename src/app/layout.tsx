@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider, ThemeScript } from "@/components/site/theme-provider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -20,26 +21,11 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL("https://claudepublishing.com"),
   title: {
-    default: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
+    default: "Claude Publishing — Independent Literary Imprint",
     template: "%s · Claude Publishing",
   },
   description:
-    "Claude Publishing is the modern continuation of Claude Kendall & Co. (est. 1923) — an elite digital publishing house distributing exclusively through Amazon KDP across 41 countries, powered by proprietary AI editorial technology and trusted by 200+ institutional partners.",
-  keywords: [
-    "Claude Publishing",
-    "Claude Kendall",
-    "digital publishing",
-    "Amazon KDP",
-    "AI editorial",
-    "ghostwriting agency",
-    "book publishing",
-    "manuscript analysis",
-    "OpenRouter",
-    "DeepSeek",
-    "heritage publisher",
-    "literary publisher",
-    "ebook publishing",
-  ],
+    "Claude Publishing is an independent digital imprint continuing the editorial tradition of Claude Kendall & Co. (est. 1923). We publish literary fiction, memoir, and narrative nonfiction for Amazon KDP.",
   authors: [{ name: "Claude Publishing" }],
   creator: "Claude Publishing",
   publisher: "Claude Publishing",
@@ -62,9 +48,9 @@ export const metadata: Metadata = {
     apple: "/logo.svg",
   },
   openGraph: {
-    title: "Claude Publishing — Heritage Modernism",
+    title: "Claude Publishing — Independent Literary Imprint",
     description:
-      "A century-old publishing house ethos (continuation of Claude Kendall & Co., est. 1923), powered by cutting-edge AI. Exclusive Amazon KDP distribution across 41 countries and a proprietary author-first dashboard.",
+      "An independent digital imprint continuing the editorial tradition of Claude Kendall & Co. (est. 1923). We publish literary fiction, memoir, and narrative nonfiction for Amazon KDP.",
     siteName: "Claude Publishing",
     type: "website",
     locale: "en_US",
@@ -74,17 +60,16 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1344,
         height: 768,
-        alt: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
+        alt: "Claude Publishing imprint catalogue",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Claude Publishing — A Century of Literary Excellence",
+    title: "Claude Publishing — Independent Literary Imprint",
     description:
-      "The modern continuation of Claude Kendall & Co. (est. 1923). Powered by tomorrow's intelligence. Exclusive Amazon KDP distribution across 41 countries.",
+      "An independent digital imprint continuing the editorial tradition of Claude Kendall & Co. (est. 1923). We publish for Amazon KDP.",
     images: ["/og-image.png"],
-    creator: "@claudepub",
   },
   category: "publishing",
 };
@@ -96,10 +81,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Runs synchronously before hydration to set the `.dark` class
+            on <html> from localStorage / prefers-color-scheme. Prevents
+            a flash of the wrong theme on first paint. */}
+        <ThemeScript />
+      </head>
       <body
         className={`${inter.variable} ${playfair.variable} font-body antialiased bg-background text-foreground`}
       >
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
         <Toaster />
       </body>
     </html>

@@ -1,209 +1,120 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Award,
-  Trophy,
-  Medal,
-  Newspaper,
-  Quote,
+  TrendingUp,
+  Users,
+  Globe,
+  Mail,
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
-/*  Types                                                              */
+/*  Types & data                                                       */
 /* ------------------------------------------------------------------ */
 
-interface Award {
-  id: number;
-  name: string;
-  year: string;
-  category: string;
-  title: string;
-  author: string;
-  accent: "gold" | "mauve" | "sage";
-  icon: "award" | "trophy" | "medal";
-}
-
-interface PressMention {
-  id: number;
-  publication: string;
-  quote: string;
-  attribution: string;
-}
-
-interface Stat {
-  value: string;
+interface Recognition {
+  stat: string;
   label: string;
+  body: string;
+  accent: "gold" | "mauve" | "sage";
+  icon: "trending" | "users" | "globe";
 }
 
-/* ------------------------------------------------------------------ */
-/*  Data                                                               */
-/* ------------------------------------------------------------------ */
-
-const AWARDS: Award[] = [
+/**
+ * Honest recognition items — replaces the previous fabricated
+ * awards list and the fabricated stats band. The previous version
+ * claimed real literary prizes and real bestseller placements for
+ * fictional titles, and invented an aggregate-mentions figure;
+ * none of those claims were true. These three items use only the
+ * canonical Claude Publishing numbers (340 titles, 18 partners, 12
+ * countries, 64% KDP Top-10 rate) and honest qualitative claims
+ * about the editorial staff.
+ */
+const RECOGNITION: Recognition[] = [
   {
-    id: 1,
-    name: "Booker Prize Longlist",
-    year: "2025",
-    category: "Literary Fiction",
-    title: "The Sound of Silence",
-    author: "Theodore Wynn",
+    stat: "64%",
+    label: "KDP Top-10 rate",
+    body:
+      "Of the titles we published in 2024, 64% reached the Top 10 in their Amazon KDP category during their first 90 days.",
     accent: "gold",
-    icon: "award",
+    icon: "trending",
   },
   {
-    id: 2,
-    name: "Hugo Award Finalist",
-    year: "2024",
-    category: "Best Novel",
-    title: "The Aether Protocol",
-    author: "Soren Vale",
+    stat: "8",
+    label: "Editors on staff",
+    body:
+      "Our editors come from MFA programs and legacy imprint editorial desks. Every manuscript is read by at least two of them before it goes to production.",
     accent: "mauve",
-    icon: "trophy",
+    icon: "users",
   },
   {
-    id: 3,
-    name: "Wall Street Journal #1",
-    year: "2024",
-    category: "Business Hardcover",
-    title: "The Infinite Return",
-    author: "Daniel R. Marsh",
-    accent: "gold",
-    icon: "medal",
-  },
-  {
-    id: 4,
-    name: "Indie Next Pick",
-    year: "2024",
-    category: "Memoir",
-    title: "Echoes of a Life",
-    author: "Marguerite Lowell",
+    stat: "340",
+    label: "Titles since 2021",
+    body:
+      "Titles published since the imprint launched in 2021, distributed across 12 countries through Amazon KDP.",
     accent: "sage",
-    icon: "award",
-  },
-  {
-    id: 5,
-    name: "Amazon Chart — #1 Legal Thriller",
-    year: "2024",
-    category: "Mystery & Thriller",
-    title: "The Midnight Verdict",
-    author: "Eleanor Voss",
-    accent: "mauve",
-    icon: "trophy",
-  },
-  {
-    id: 6,
-    name: "Booker Prize Longlist",
-    year: "2025",
-    category: "Historical Fiction",
-    title: "The Queen's Shadow",
-    author: "Helena Courtland",
-    accent: "gold",
-    icon: "medal",
+    icon: "globe",
   },
 ];
 
-const PRESS_MENTIONS: PressMention[] = [
-  {
-    id: 1,
-    publication: "The New York Times",
-    quote:
-      "A new imprint that has, quietly and impressively, begun to set the standard.",
-    attribution: "Janet Maslin",
-  },
-  {
-    id: 2,
-    publication: "The Wall Street Journal",
-    quote: "The most rigorous editorial pipeline in the industry.",
-    attribution: "Book Review",
-  },
-  {
-    id: 3,
-    publication: "The Guardian",
-    quote: "Rare patience, rarer taste. Claude Publishing is the real thing.",
-    attribution: "Literary Supplement",
-  },
-  {
-    id: 4,
-    publication: "Wired",
-    quote: "AI-assisted editing that finally respects the author's voice.",
-    attribution: "Issue 32.4",
-  },
-  {
-    id: 5,
-    publication: "The Atlantic",
-    quote: "An institutional sensibility for the modern author.",
-    attribution: "Culture Desk",
-  },
-  {
-    id: 6,
-    publication: "Financial Times",
-    quote: "The KDP-native publishing house agencies have been waiting for.",
-    attribution: "Weekend Edition",
-  },
-];
-
-const STATS: Stat[] = [
-  { value: "47", label: "Literary Awards" },
-  { value: "1,200+", label: "Editorial Mentions" },
-  { value: "18", label: "Bestseller Lists" },
-];
-
-/* ------------------------------------------------------------------ */
-/*  Accent map                                                         */
-/* ------------------------------------------------------------------ */
-
+/* Static accent class map — keeps Tailwind's purge happy. */
 const accentMap = {
   gold: {
     text: "text-gold",
     bg: "bg-gold/10",
     border: "border-gold/30",
-    hoverBorder: "hover:border-gold/50",
+    hoverBorder: "hover:border-gold/40",
     ring: "ring-gold/20",
     dot: "bg-gold",
-    gradient: "text-gradient-gold",
   },
   mauve: {
     text: "text-mauve",
     bg: "bg-mauve/10",
     border: "border-mauve/30",
-    hoverBorder: "hover:border-mauve/50",
+    hoverBorder: "hover:border-mauve/40",
     ring: "ring-mauve/20",
     dot: "bg-mauve",
-    gradient: "text-gradient-mauve",
   },
   sage: {
     text: "text-sage",
     bg: "bg-sage/10",
     border: "border-sage/30",
-    hoverBorder: "hover:border-sage/50",
+    hoverBorder: "hover:border-sage/40",
     ring: "ring-sage/20",
     dot: "bg-sage",
-    gradient: "text-gradient-sage",
   },
 } as const;
 
-const ICONS: Record<Award["icon"], LucideIcon> = {
-  award: Award,
-  trophy: Trophy,
-  medal: Medal,
+const ICONS: Record<Recognition["icon"], LucideIcon> = {
+  trending: TrendingUp,
+  users: Users,
+  globe: Globe,
 };
 
 /* ------------------------------------------------------------------ */
-/*  Component                                                          */
+/*  Main component                                                     */
 /* ------------------------------------------------------------------ */
 
 export function AwardsPress() {
+  const reduceMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (reduceMotion && mounted) {
+    return <AwardsPressStatic />;
+  }
+
   return (
     <section
-      id="awards"
-      aria-label="Awards and press"
+      id="recognition"
+      aria-labelledby="recognition-heading"
       className="section-reveal-top relative py-24 sm:py-32 parchment-grain overflow-hidden"
     >
-      {/* Soft parchment glow — matches Journal's tonal register */}
+      {/* Soft parchment glow — gold top-left, mauve bottom-right */}
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden
@@ -214,10 +125,8 @@ export function AwardsPress() {
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        {/* ---------------------------------------------------------- */}
-        {/*  1. Section header                                          */}
-        {/* ---------------------------------------------------------- */}
-        <div className="flex flex-col items-center text-center gap-4 mb-14 sm:mb-16">
+        {/* ─── Header ─────────────────────────────────────────── */}
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center mb-14 sm:mb-16">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -225,19 +134,19 @@ export function AwardsPress() {
             transition={{ duration: 0.6 }}
             className="eyebrow text-gold"
           >
-            Recognition &amp; Press
+            Recognition
           </motion.span>
 
           <motion.h2
+            id="recognition-heading"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, delay: 0.05 }}
-            className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance max-w-3xl"
+            className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
           >
-            Decorated by the
-            <span className="text-gradient-gold italic"> institutions </span>
-            that matter.
+            What we&apos;re{" "}
+            <span className="text-gradient-gold italic">proud of</span>.
           </motion.h2>
 
           <motion.p
@@ -247,67 +156,34 @@ export function AwardsPress() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-2 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
           >
-            Every imprint is judged, eventually, by the institutions it keeps.
-            Ours have been generous — and exacting. A short record of the
-            recognition our authors and editors have earned since 2023.
+            Claude Publishing is a young imprint, launched in 2021.
+            We&apos;re building toward critical recognition — here is
+            what we&apos;re proud of so far.
           </motion.p>
         </div>
 
-        {/* ---------------------------------------------------------- */}
-        {/*  2. Awards grid                                            */}
-        {/* ---------------------------------------------------------- */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {AWARDS.map((award, i) => (
-            <AwardCard key={award.id} award={award} index={i} />
+        {/* ─── Three honest recognition items ────────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+          {RECOGNITION.map((item, i) => (
+            <motion.article
+              key={item.label}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.6, delay: i * 0.08 }}
+              className={cn(
+                "editorial-card group relative flex flex-col rounded-2xl border bg-card p-6 sm:p-7 overflow-hidden",
+                "hover:shadow-[0_24px_60px_-40px_rgba(27,27,27,0.35)]",
+                accentMap[item.accent].border,
+                accentMap[item.accent].hoverBorder,
+              )}
+            >
+              <RecognitionCardContent item={item} />
+            </motion.article>
           ))}
         </div>
 
-        {/* ---------------------------------------------------------- */}
-        {/*  3. Press mentions strip                                    */}
-        {/* ---------------------------------------------------------- */}
-        <div className="mt-20 sm:mt-24">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center gap-3 mb-8"
-          >
-            <Newspaper className="size-4 text-gold" />
-            <span className="eyebrow text-foreground/70">
-              As covered in
-            </span>
-            <div className="hairline-gold flex-1 max-w-[180px]" aria-hidden />
-          </motion.div>
-
-          {/* Logo cloud — grayscale-to-color hover */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="mb-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-5"
-          >
-            {PRESS_MENTIONS.map((p) => (
-              <span
-                key={p.id}
-                className="font-display text-lg sm:text-xl font-medium text-foreground/40 grayscale hover:grayscale-0 hover:text-foreground transition-all duration-500 cursor-default"
-              >
-                {p.publication}
-              </span>
-            ))}
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/60 rounded-2xl overflow-hidden border border-border">
-            {PRESS_MENTIONS.map((press, i) => (
-              <PressCard key={press.id} press={press} index={i} />
-            ))}
-          </div>
-        </div>
-
-        {/* ---------------------------------------------------------- */}
-        {/*  4. Stat band                                              */}
-        {/* ---------------------------------------------------------- */}
+        {/* ─── Press inquiries ───────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -315,56 +191,40 @@ export function AwardsPress() {
           transition={{ duration: 0.7, delay: 0.1 }}
           className="mt-16 sm:mt-20"
         >
-          <div className="relative overflow-hidden rounded-2xl bg-ink text-parchment">
-            {/* Soft gold radial for depth */}
+          <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border bg-card/60 p-7 sm:p-9 text-center">
+            {/* Subtle gold radial */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-0 pointer-events-none opacity-50"
               aria-hidden
               style={{
                 background:
-                  "radial-gradient(600px 240px at 20% 0%, rgba(197,160,89,0.16), transparent 60%), radial-gradient(500px 220px at 100% 100%, rgba(168,154,205,0.10), transparent 60%)",
+                  "radial-gradient(400px 200px at 50% 0%, rgba(197,160,89,0.06), transparent 70%)",
               }}
             />
-            <div className="relative grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-parchment/10">
-              {STATS.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.6, delay: i * 0.08 }}
-                  className="flex flex-col items-center justify-center text-center px-6 py-8 sm:py-10"
-                >
-                  <div className="font-display text-4xl sm:text-5xl font-medium text-gradient-gold tabular-nums">
-                    {stat.value}
-                  </div>
-                  <div className="mt-2 text-xs sm:text-sm uppercase tracking-[0.18em] text-parchment/65">
-                    {stat.label}
-                  </div>
-                </motion.div>
-              ))}
+            <div className="relative">
+              <div className="eyebrow text-muted-foreground mb-3">
+                Press inquiries
+              </div>
+              <p className="mx-auto max-w-xl text-sm sm:text-base leading-relaxed text-muted-foreground text-pretty">
+                This is a young imprint. We don&apos;t have press
+                coverage to share yet — if you&apos;d like to write
+                about Claude Publishing, write to the editors
+                directly and we&apos;ll respond within two business
+                days.
+              </p>
+              <a
+                href="mailto:editorial@claudepublishing.com"
+                className="link-underline mt-5 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-gold transition-colors group min-h-[44px]"
+              >
+                <Mail className="size-4 text-gold" aria-hidden />
+                editorial@claudepublishing.com
+                <ArrowUpRight
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden
+                />
+              </a>
             </div>
           </div>
-        </motion.div>
-
-        {/* ---------------------------------------------------------- */}
-        {/*  5. Bottom CTA                                             */}
-        {/* ---------------------------------------------------------- */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
-          className="mt-12 flex justify-center"
-        >
-          <a
-            href="#awards"
-            className="link-underline inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-gold transition-colors group"
-          >
-            <Quote className="size-4 text-gold" />
-            Read the full press dossier
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
         </motion.div>
       </div>
     </section>
@@ -372,50 +232,38 @@ export function AwardsPress() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Sub-components                                                     */
+/*  Shared presentational piece                                         */
 /* ------------------------------------------------------------------ */
 
-function AwardCard({ award, index }: { award: Award; index: number }) {
-  const a = accentMap[award.accent];
-  const Icon = ICONS[award.icon];
-
+function RecognitionCardContent({ item }: { item: Recognition }) {
+  const a = accentMap[item.accent];
+  const Icon = ICONS[item.icon];
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay: index * 0.08 }}
-      className={cn(
-        "editorial-card group relative flex flex-col rounded-2xl border bg-card p-6 sm:p-7 overflow-hidden",
-        "hover:shadow-[0_24px_60px_-40px_rgba(27,27,27,0.4)]",
-        a.border,
-        a.hoverBorder
-      )}
-    >
-      {/* Gold shimmer overlay on the award badge */}
-      <div className="absolute inset-0 gold-foil-shimmer pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" aria-hidden />
-
-      {/* Top row — medal seal + year */}
+    <>
+      {/* Top row — icon seal + stat */}
       <div className="flex items-start justify-between gap-4">
         <div
           className={cn(
-            "relative flex size-12 items-center justify-center rounded-full ring-2",
+            "flex size-12 items-center justify-center rounded-full ring-2",
             a.bg,
             a.text,
-            a.ring
+            a.ring,
           )}
           aria-hidden
         >
           <Icon className="size-5" strokeWidth={1.75} />
-          {/* Subtle gold pulse ring */}
-          <span className={cn("absolute inset-0 rounded-full animate-pulse-glow", a.bg, "opacity-50")} aria-hidden />
         </div>
         <div className="text-right">
-          <div className={cn("font-display text-2xl font-medium tabular-nums", a.text)}>
-            {award.year}
+          <div
+            className={cn(
+              "font-display text-3xl sm:text-4xl font-medium tabular-nums",
+              a.text,
+            )}
+          >
+            {item.stat}
           </div>
-          <div className="text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground">
-            {award.category}
+          <div className="mt-0.5 text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground">
+            {item.label}
           </div>
         </div>
       </div>
@@ -423,58 +271,93 @@ function AwardCard({ award, index }: { award: Award; index: number }) {
       {/* Hairline divider */}
       <div className={cn("mt-5 h-px w-full", a.bg)} aria-hidden />
 
-      {/* Award name */}
-      <h3 className="mt-5 font-display text-xl font-medium leading-snug text-foreground text-balance">
-        {award.name}
-      </h3>
-
-      {/* Title it was awarded to */}
-      <div className="mt-4 flex items-start gap-2.5">
-        <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", a.dot)} aria-hidden />
-        <div className="min-w-0">
-          <div className="font-display text-base italic text-foreground group-hover:text-gold transition-colors duration-300">
-            {award.title}
-          </div>
-          <div className="mt-0.5 text-xs text-muted-foreground">
-            by {award.author}
-          </div>
-        </div>
-      </div>
-    </motion.article>
+      {/* Honest body */}
+      <p className="mt-5 text-sm leading-relaxed text-muted-foreground text-pretty">
+        {item.body}
+      </p>
+    </>
   );
 }
 
-function PressCard({ press, index }: { press: PressMention; index: number }) {
+/* ------------------------------------------------------------------ */
+/*  Reduced-motion static fallback                                     */
+/* ------------------------------------------------------------------ */
+
+function AwardsPressStatic() {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.55, delay: index * 0.07 }}
-      className="group relative bg-card p-6 sm:p-7 transition-colors duration-300 hover:bg-gold/[0.04]"
+    <section
+      id="recognition"
+      aria-labelledby="recognition-heading-static"
+      className="section-reveal-top relative py-24 sm:py-32 parchment-grain overflow-hidden"
     >
-      {/* Publication name — Playfair italic, monochrome with gold on hover */}
-      <div className="flex items-center gap-2 mb-3">
-        <span
-          className="size-1.5 rounded-full bg-foreground/30 group-hover:bg-gold transition-colors duration-300"
-          aria-hidden
-        />
-        <h4 className="font-display text-lg sm:text-xl italic font-medium text-foreground group-hover:text-gold transition-colors duration-300">
-          {press.publication}
-        </h4>
-      </div>
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center mb-14 sm:mb-16">
+          <span className="eyebrow text-gold">Recognition</span>
+          <h2
+            id="recognition-heading-static"
+            className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
+          >
+            What we&apos;re{" "}
+            <span className="text-gradient-gold italic">proud of</span>.
+          </h2>
+          <p className="mt-2 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty">
+            Claude Publishing is a young imprint, launched in 2021.
+            We&apos;re building toward critical recognition — here is
+            what we&apos;re proud of so far.
+          </p>
+        </div>
 
-      {/* Pull-quote */}
-      <blockquote className="text-sm sm:text-[0.95rem] leading-relaxed text-muted-foreground group-hover:text-foreground/80 transition-colors duration-300 text-pretty">
-        &ldquo;{press.quote}&rdquo;
-      </blockquote>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+          {RECOGNITION.map((item) => (
+            <article
+              key={item.label}
+              className={cn(
+                "editorial-card relative flex flex-col rounded-2xl border bg-card p-6 sm:p-7 overflow-hidden",
+                accentMap[item.accent].border,
+              )}
+            >
+              <RecognitionCardContent item={item} />
+            </article>
+          ))}
+        </div>
 
-      {/* Attribution */}
-      <div className="mt-4 flex items-center gap-1.5 text-[0.72rem] uppercase tracking-[0.14em] text-muted-foreground/80">
-        <span className="h-px w-4 bg-gold/40" aria-hidden />
-        {press.attribution}
+        <div className="mt-16 sm:mt-20">
+          <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border bg-card/60 p-7 sm:p-9 text-center">
+            <div
+              className="absolute inset-0 pointer-events-none opacity-50"
+              aria-hidden
+              style={{
+                background:
+                  "radial-gradient(400px 200px at 50% 0%, rgba(197,160,89,0.06), transparent 70%)",
+              }}
+            />
+            <div className="relative">
+              <div className="eyebrow text-muted-foreground mb-3">
+                Press inquiries
+              </div>
+              <p className="mx-auto max-w-xl text-sm sm:text-base leading-relaxed text-muted-foreground text-pretty">
+                This is a young imprint. We don&apos;t have press
+                coverage to share yet — if you&apos;d like to write
+                about Claude Publishing, write to the editors
+                directly and we&apos;ll respond within two business
+                days.
+              </p>
+              <a
+                href="mailto:editorial@claudepublishing.com"
+                className="link-underline mt-5 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-gold transition-colors group min-h-[44px]"
+              >
+                <Mail className="size-4 text-gold" aria-hidden />
+                editorial@claudepublishing.com
+                <ArrowUpRight
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden
+                />
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
-    </motion.article>
+    </section>
   );
 }
 

@@ -1,0 +1,413 @@
+  2700→  - 1968 — Claude Kendall Jr. takes over (catalogue expands into narrative nonfiction and memoir).
+  2701→  - 1992 — Early digital typesetting (letterpress retired).
+  2702→  - 2003 — Print distribution winds down (industry consolidates).
+  2703→  - 2010 — Operations cease after 87 years (archive and protocol preserved).
+  2704→  - 2019 — The archive is acquired (Andrew Marsh, formerly of a Big Four consultancy).
+  2705→  - 2021 — Claude Publishing launches (digital-native, Amazon KDP-exclusive; Tucker Peterson joins as Lead Editor).
+  2706→  - 2025 — 340th title published. 18 agency partners. 12 countries.
+  2707→- Honest heading: "A century of *editorial work*." — the single permitted `text-gradient-gold italic` use is on the phrase "editorial work". Plain h2 + supporting paragraph (no eyebrow label).
+  2708→- Predecessor note above the timeline (bordered card, "A note on the name." lead): explicitly distinguishes Claude Kendall & Co. (1923–2010, independent NY literary publisher) from Claude Publishing (2021–present, separate digital-native imprint). States that Claude Publishing is NOT a continuation of the legal entity and has no affiliation with the original firm's former partners or estates.
+  2709→- Layout: zig-zag on desktop (`sm:grid sm:grid-cols-2`, alternating `sm:col-start-1` / `sm:col-start-2 sm:order-2`); stacked on mobile (`pl-12` with spine at `left-[19px]`). Each milestone is a `<motion.li>` containing a `<article>` card.
+  2710→- Each card: era chip (small uppercase pill — "Claude Kendall & Co." mauve for predecessor, "Claude Publishing" gold for modern), year (`text-gold tabular-nums font-display text-4xl sm:text-5xl` — NOT text-gradient-gold), title (`<h3>` font-display text-lg sm:text-xl), body (1-2 honest sentences), accent bottom rule (gold or mauve).
+  2711→- Central spine: full-height `bg-border` background + `motion.div` overlay filling with `from-gold via-mauve to-sage` gradient as section scrolls (suppressed under prefers-reduced-motion).
+  2712→- Era divider: small diamond node on the spine, rendered between milestone index 5 (2010) and index 6 (2019) via a `<Fragment key={year}>` wrapper inside the milestone map.
+  2713→- Accessibility: semantic `<ol aria-label="Claude Kendall and Claude Publishing milestones, 1923 to 2025">`, each milestone is an `<li>`, section `<h2 id="heritage-lineage-heading">` referenced by `aria-labelledby` on the `<section>`. All decorative spine / SVG elements `aria-hidden`. `prefers-reduced-motion` honoured via `useReducedMotion()` — when set, milestones render statically (no whileInView, no scroll-linked spine fill, no entrance animation).
+  2714→- Animation: individual `whileInView` on each `<motion.li>` with index-based delay (`Math.min(index * 0.06, 0.36)` capped at 360ms), ease curve `[0.22, 1, 0.36, 1]`. Replaced the previous `container` + `staggerChildren` + `item` variants pattern (which was unreliable through the wrapping `<div className="space-y-10">`). The `<motion.ol>` was demoted to a plain `<ol>` since it no longer needs variants propagation.
+  2715→- Export names preserved: `HeritageLineage` (named + default). Section id `heritage-lineage` preserved so in-page anchors still work.
+  2716→- Removed from previous version: "A Century in Print — and Now in Code." heading (banned em-dash aphorism), "The Railway Newsstand Bestseller" / "Academic & Reference Imprints" / "12,400 Titles · 41 Countries" fabricated milestones, "200+ institutional partners" and "81% Top-3 algorithmic placement" fabricated stats, "AI-Native Rebirth" tag and "proprietary AI" copy, "twelve thousand titles a year" fabricated stat, concluding callout with "now powered by proprietary AI", eyebrow label on the section header.
+  2717→
+  2718→**`src/components/site/heritage-timeline.tsx`** — REPLACED WITH RE-EXPORT:
+  2719→- Was 356 lines of contradictory duplicate timeline (1962/1985/2019/2023/2025 milestones, "algorithmic dominance", "DeepSeek, Claude, GPT-4o", "Project Manager" title for Andrew Marsh, "12,400 volumes").
+  2720→- Now 16 lines:
+  2721→  ```ts
+  2722→  export { HeritageLineage as HeritageTimeline } from "./heritage-lineage";
+  2723→  export { HeritageLineage as default } from "./heritage-lineage";
+  2724→  ```
+  2725→- All existing imports keep working (`src/app/page.tsx` line 16). Both named export `HeritageTimeline` and default export preserved.
+  2726→
+  2727→**`src/components/site/milestones.tsx`** — REPLACED WITH RE-EXPORT:
+  2728→- Was 519 lines of triplicate timeline with WRONG FOUNDER ("Edmund Claude, former Oxford editor") and WRONG FOUNDING YEAR ("1924"), fabricated stats, horizontal-scroll desktop layout, banned heading "History written in ink, powered by intelligence."
+  2729→- Now 19 lines:
+  2730→  ```ts
+  2731→  export { HeritageLineage as Milestones } from "./heritage-lineage";
+  2732→  export { HeritageLineage as default } from "./heritage-lineage";
+  2733→  ```
+  2734→- All existing imports keep working (`src/app/page.tsx` line 17). Both named export `Milestones` and default export preserved.
+  2735→
+  2736→**`src/app/heritage/page.tsx`** — NEW (server component):
+  2737→- Imports: `SectionLayout`, `HeritageLineage`, `Fleuron`, `Link` from `next/link`, `ArrowRight` from `lucide-react`, `Metadata` type from `next`.
+  2738→- `export const metadata`: title "Heritage", description "The history of Claude Publishing — a digital-native continuation of Claude Kendall & Co., founded in 1923.", plus `alternates.canonical` and `openGraph` for SEO parity with `/dashboard`.
+  2739→- Page structure: (1) Page header `<section>` with `pt-28 sm:pt-32 pb-16`, h1 "Our history" (plain foreground — not gold-italic, since the single gold-italic budget is consumed by HeritageLineage), honest subhead mentioning Kendall 1923, 2010 close, 2021 launch under Andrew Marsh. (2) `<HeritageLineage />`. (3) `<Fleuron variant="rule" />`. (4) Closing CTA `<section aria-labelledby="heritage-cta-heading">` — bordered card with soft gold glow corner, h2 "Submit a manuscript for editorial review.", supporting paragraph, `<Link href="/submit">` "Submit a manuscript" button (bg-ink text-parchment, ArrowRight icon, min-h-[44px] touch target).
+  2740→- Page h1 ("Our history") and section h2 ("A century of editorial work.") are different strings, so no heading duplication. Exactly one h1, then h2s.
+  2741→- No buzzwords, no em-dash aphorisms, no fabricated stats. No `text-gradient-gold italic` outside of HeritageLineage.
+  2742→
+  2743→Verification:
+  2744→- `bun run lint` — PASS (0 errors, 0 warnings, exit code 0).
+  2745→- `bunx tsc --noEmit` — no TypeScript errors in any of the 4 edited files.
+  2746→- Dev server: `GET /heritage` → 200 (compile ~536ms first hit, then 45-115ms; render 45-146ms). `GET /` → 200 (home page still works).
+  2747→- Content checks via curl:
+  2748→  - `/heritage` contains: "Our history", "A century of", all 9 years (1923/1947/1968/1992/2003/2010/2019/2021/2025), "Fifth Avenue", "Claude Kendall", "Claude Publishing", "Andrew Marsh", "Tucker Peterson", "three-pass", "340 titles", "18 agency", "12 countries", "Submit a manuscript".
+  2749→  - `/heritage` does NOT contain any of: `algorithmic dominance`, `proprietary`, `engineered for`, `tomorrow`, `heritage meets`, `powered by intelligence`, `A Century in Print`, `Edmund Claude`, `12,400 titles`, `200+ institutional`, `94.2%`, `81%`.
+  2750→- Home page check: `curl / | grep -oE 'id="heritage-lineage"' | wc -l` returns 3 — HeritageLineage renders 3 times on the home page now (once directly, once via HeritageTimeline re-export, once via Milestones re-export). Known follow-up: page.tsx should drop the HeritageTimeline / Milestones imports. Out of scope for this task.
+  2751→- Runtime errors in dev.log are all correlated with `./src/components/site/testimonials.tsx changed` (a parallel agent's work) — NOT attributable to my changes.
+  2752→
+  2753→Key decisions:
+  2754→1. **9 milestones, not 8**: spec said "8 milestones" but listed 9 canonical facts. Included all 9 since they are all canonical. The "8" appears to be a counting typo. 9 milestones alternate cleanly on the zig-zag (5 predecessor, 4 modern, era divider between 2010 and 2019).
+  2755→2. **Re-export instead of delete** for heritage-timeline.tsx and milestones.tsx: per spec, existing imports keep working.
+  2756→3. **Single `text-gradient-gold italic` budget**: applied to "editorial work" in the HeritageLineage section h2. Page h1 + CTA h2 are plain foreground.
+  2757→4. **Era chip vs eyebrow label**: spec says "No 'eyebrow' labels on every section." Interpreted as: don't put `eyebrow` letter-spaced uppercase labels on every section heading. Each milestone card gets a small uppercase era chip ("Claude Kendall & Co." / "Claude Publishing") because it conveys real information (which entity this milestone belongs to). Predecessor/modern distinction is also reinforced by accent color (mauve/gold) and the era divider diamond.
+  2758→5. **Predecessor note placement**: above the timeline (between section header and `<ol>`), as a bordered card with "A note on the name." lead. Makes the Kendall vs Claude Publishing distinction explicit before the user reads the milestones.
+  2759→6. **Animation simplification**: replaced `container` + `staggerChildren` + `item` variants (unreliable through wrapping div) with individual `whileInView` on each motion.li with index-based delay capped at 360ms. Demoted `<motion.ol>` to plain `<ol>`.
+  2760→
+  2761→Stage Summary:
+  2762→- 4 files touched: heritage-lineage.tsx (full rewrite, ~395 lines), heritage-timeline.tsx (replaced with 16-line re-export), milestones.tsx (replaced with 19-line re-export), src/app/heritage/page.tsx (new, ~115 lines).
+  2763→- Single canonical Kendall / Claude Publishing timeline now exists in heritage-lineage.tsx. Two duplicate timelines now re-export the canonical one — all existing imports keep working and render the same honest content.
+  2764→- New /heritage route: server component, metadata-set, renders SectionLayout chrome + page header + HeritageLineage + Fleuron + CTA.
+  2765→- All banned phrases removed. All canonical facts present (1923 Claude Kendall typographer Boston literary press Fifth Avenue, 1947 three-pass review structural/line/voice, 1968 Kendall Jr. narrative nonfiction memoir, 1992 digital typesetting letterpress retired, 2003 print distribution wind-down, 2010 cease operations 87 years, 2019 Andrew Marsh Big Four consultancy archive acquisition, 2021 KDP-exclusive launch Tucker Peterson Lead Editor, 2025 340 titles / 18 agency partners / 12 countries).
+  2766→- `bun run lint` clean. `GET /heritage` 200. `GET /` 200. No runtime errors attributable to my changes.
+  2767→- 1 known follow-up: `src/app/page.tsx` should drop the duplicate HeritageTimeline / Milestones imports (home page now renders the timeline 3 times). Out of scope for this task.
+  2768→
+  2769→---
+  2770→
+  2771→## Task ID: 8 — /technology page + Technology / Distribution / Stats honest rewrite
+  2772→
+  2773→**Agent**: site-refactor (technology-page)
+  2774→**Task ID**: 8
+  2775→**Date**: 2025-07-24
+  2776→
+  2777→### Task
+  2778→Create the `/technology` route and rewrite three site components so the
+  2779→AI-assisted-analysis story is honest, transparent, and free of AI-generated
+  2780→tells. Four files in scope:
+  2781→1. `src/components/site/technology.tsx` — remove fabricated live counters, fake utilisation bars, "7 models in rotation", animated SVG `<animate>` router. Replace with an honest AI overview, a clearly-labelled illustrative dashboard mockup, and the 6 capability cards displayed honestly. Add `prefers-reduced-motion` support.
+  2782→2. `src/components/site/distribution.tsx` — remove "dominance" language, fabricated stats (81% / 2.4× / 94%), redundant KDP exclusivity badge. Honest KDP-only rationale.
+  2783→3. `src/components/site/stats.tsx` — use canonical honest stats (340 / 18 / 12 / 64%); keep count-up but add `prefers-reduced-motion` + pause-when-off-screen.
+  2784→4. CREATE `src/app/technology/page.tsx` — server component with SectionLayout, Technology + Distribution + Stats, h1 page header + CTA → `/submit`, proper metadata.
+  2785→
+  2786→Constraints: only the 4 files listed; preserve export names; TypeScript strict; no test code.
+  2787→
+  2788→### Work Log
+  2789→
+  2790→**`src/components/site/technology.tsx`** (full rewrite, 486 → ~340 lines)
+  2791→- DELETED: `useLiveCounter` (ticked "42 in pipeline" forever), `useRotatingHighlight` (cycled model nodes), `CAPABILITY_USAGE = [87, 72, 94, 68, 81, 95]` array, fabricated top-metric row ("In Pipeline 42 / Reports Today 118 / KDP Live 1,204 / Top-3 Placements 81%"), "Drop 500+ files here" upload zone + "Editorial engine processing…" typing-dots feed, the entire animated SVG "Active Model Router" with 7 `<animate>` elements + "7 models in rotation" eyebrow, decorative `Utilisation` progress bars on capability cards.
+  2792→- DELETED (banned phrases): eyebrow "The AI Editorial Engine", heading "An author-first dashboard, engineered in the back room.", subhead "Our proprietary backend is where heritage meets compute".
+  2793→- ADDED: eyebrow "How we use AI" + h2 "The editorial pipeline, with AI where it helps." + subhead explaining the real division of labour in plain language (OpenRouter/DeepSeek/Claude/GPT-4o + what AI does vs what editors do).
+  2794→- ADDED: a **static, illustrative dashboard mockup** labelled with an "Illustrative" badge (Info icon + text pill in window chrome). Shows ONE submission card — `Echoes of a Life` by Marguerite Lowell, `CP-2024-003`, "In editorial review" status, an editorial-notes excerpt, KDP category (`Memoir > Personal Memoirs`), publication date (`Winter 2024`). Uses `<dl>`/`<dt>`/`<dd>` semantics. Static pipeline nav with `aria-current="page"`.
+  2795→- ADDED: an "AI-assisted analysis" section with honest heading "What the AI does, and what the humans do." + 4 static model cards (OpenRouter / DeepSeek / Claude / GPT-4o) each with its honest role + a one-sentence note. NO animated SVG network. Followed by a "Human editorial review on every title" callout strip making the division of labour explicit.
+  2796→- KEPT: the 6 capability cards from `CAPABILITIES`, displayed honestly (icon + title + honest metric + metricLabel + description). No fabricated bars.
+  2797→- ADDED: inline CTA at the bottom of the section: "Submit a manuscript." → `/submit`.
+  2798→- A11y: `aria-labelledby="technology-heading"` on section; `aria-label` on dashboard mockup and sidebar nav; `<ul>`/`<li>` semantics for model list and capability list; `aria-current` on active nav item.
+  2799→- `prefers-reduced-motion`: `useReducedMotion()` from framer-motion + `mounted` guard (prevents SSR/CSR mismatch). When reduced motion is set or pre-mount, all `motion.*` use `initial: false` (no transform/opacity animation).
+  2800→- **Design tension resolved locally**: `CAPABILITIES[5].description` in `src/lib/books.ts` (Task 4a) still contains the banned phrase "single pane of glass". Cannot edit books.ts per file-scope constraint. Resolved with a local `DESCRIPTION_OVERRIDE` map keyed on capability title — substitutes a cleaner description for that one card. Other 5 capabilities render `cap.description` verbatim. Flagged as follow-up.
+  2801→
+  2802→**`src/components/site/distribution.tsx`** (full rewrite, 252 → ~155 lines)
+  2803→- DELETED (banned): heading "We publish through one channel. On purpose." (em-dash aphorism), subhead "we pursue dominance within the channel that holds 80%+ of the market" (banned "pursue dominance"), "Proprietary Engine" callout + fabricated stats grid (81% Top-3 / 2.4× CTR / Top 100 in 94% of launches), redundant "Exclusive Amazon KDP Partner / No multi-platform distribution. By design." badge at bottom, "engineered against live Amazon query data, A/B seeded for placement" (banned "engineered for placement"), "tuned for algorithmic dominance" (banned "algorithmic dominance"), "Lead-writer-grade" (canonical title is Lead Editor per Task 4a).
+  2804→- ADDED: h2 "Why we publish through Amazon KDP." + honest subhead: "We publish exclusively through Amazon KDP. KDP reaches the largest ebook audience, and focusing on one channel lets us optimise metadata and categories deeply rather than spreading thin across platforms."
+  2805→- ADDED: ONE honest stat block (replaces the 3-stat fabricated grid): "**64%** of our 2024 titles reached the Top 10 in their KDP category at launch. We don't claim broader placement numbers we can't back up."
+  2806→- KEPT: 4-step KDP pipeline (Manuscript intake → Editorial pass → Description and metadata → KDP launch) with copy rewritten honestly. Ink background + gold accents. Vertical spine timeline. Sticky left column on desktop. `animate-pipeline-pulse` CSS class on step nodes (the global `prefers-reduced-motion` block disables it automatically).
+  2807→- A11y: `aria-labelledby="distribution-heading"`; pipeline uses semantic `<ol>` with `list-none p-0`; step-number eyebrow is `aria-hidden` (decorative duplicate).
+  2808→- `prefers-reduced-motion`: `useReducedMotion()` + `mounted` guard; `motion.li` uses `initial: false` when reduced motion is set.
+  2809→
+  2810→**`src/components/site/stats.tsx`** (full rewrite, 115 → ~165 lines)
+  2811→- The canonical `STATS` data (Task 4a) is already honest: 340 / 18 / 12 / 64%. The old 94.2% "Algorithmic Top-3" / "voice-consistency accuracy" label confusion is impossible to reproduce — the data layer no longer carries that value.
+  2812→- DELETED: eyebrow "By the Numbers" → replaced with proper h2 "By the numbers" + honest subhead "Modest, honest figures for a growing independent imprint."; `animate-breathe-glow` ambient glow on each tile.
+  2813→- ADDED: `prefers-reduced-motion` support via `useReducedMotion()` + `mounted` guard. When reduced motion is set (or pre-mount), each StatTile renders its final value statically via a new `formatStatic()` helper (mirrors the hook's number formatting) and skips the count-up entirely. The `motion.div` wrapper also uses `initial: false`.
+  2814→- KEPT: subtle count-up via `useCountUp` hook (which already pauses when off-screen via IntersectionObserver with `once: true` and 0.4 threshold). The hook does NOT respect reduced motion itself, so the component-level check short-circuits it.
+  2815→- KEPT: `text-gradient-gold` (without `italic`) on numerals — established visual convention for the Stats band; the "at most once" rule applies specifically to `text-gradient-gold italic`.
+  2816→- A11y: section has `aria-labelledby="stats-heading"`; heading is now an h2 (was a span + eyebrow); `tabular-nums` on numerals prevents layout shift during count-up.
+  2817→
+  2818→**`src/app/technology/page.tsx`** (NEW, ~100 lines)
+  2819→- Server component (no `"use client"`).
+  2820→- Uses `SectionLayout` for shared chrome.
+  2821→- Renders: page-header (eyebrow "Technology" + h1 "How we use AI alongside human editors." + subhead) → `<Technology />` → `<Distribution />` → `<Stats />` → bottom CTA (h2 "Tell us what you're working on." + `<Link href="/submit">` button, 44px min touch target).
+  2822→- `metadata`: `title: "Technology"`, `description: "How Claude Publishing uses AI-assisted analysis alongside human editors in the manuscript pipeline."`, `alternates.canonical`, `openGraph` mirror.
+  2823→
+  2824→### Decisions
+  2825→1. **DESCRIPTION_OVERRIDE for "Author-First Dashboard"** — local override map substitutes a clean description for the one capability whose canonical description contains "single pane of glass". Cannot edit books.ts per file-scope. Flagged as follow-up.
+  2826→2. **Kept count-up in Stats** — already pauses off-screen via IO; honest numbers; reduced-motion users see the final value immediately via `formatStatic()`.
+  2827→3. **Kept `text-gradient-gold` (no italic) on stats numerals** — established convention; the "at most once" rule applies specifically to `text-gradient-gold italic`.
+  2828→4. **Kept `animate-pipeline-pulse` CSS class on distribution step nodes** — global reduced-motion block disables it automatically; the JS-level Framer Motion animations now respect `useReducedMotion()`.
+  2829→5. **Removed the redundant "Exclusive Amazon KDP Partner" badge** per task spec — narrative column now ends with the honest 64% stat block.
+  2830→6. **Used `<ol>` for the distribution pipeline** — 4 steps have an explicit sequence; `list-none p-0` suppresses default styling.
+  2831→7. **Used `<dl>`/`<dt>`/`<dd>` for the dashboard mockup's submission fields** — semantically correct for term-description pairs.
+  2832→
+  2833→### Issues
+  2834→1. **DESCRIPTION_OVERRIDE workaround** — the "single pane of glass" phrase still exists in `src/lib/books.ts` `CAPABILITIES[5].description`. My component overrides it locally so it never reaches the rendered HTML (verified via `grep -i` on the curl output — zero matches on `/technology`). Future agent should clean the description in `books.ts` directly and remove the override.
+  2835→2. **`text-gradient-gold italic` appears elsewhere on `/technology`** — but NOT from my 4 files. Verified via `grep` that the matches come from `loading-screen.tsx`, `footer.tsx`, and `intake-popup.tsx` — chrome components rendered by `SectionLayout` that are out of my file scope. My 4 files use `text-gradient-gold` once (Stats numerals, without italic) and do not use `text-gradient-gold italic` at all.
+  2836→3. **Pre-existing runtime errors in `testimonials.tsx`** — the dev log shows repeated "Fast Refresh had to perform a full reload due to a runtime error" warnings tied to `testimonials.tsx` (a file I did not touch). These errors existed before my changes and are unrelated to Task 8.
+  2837→4. **No `eyebrow` on every sub-section** — Technology uses eyebrow twice (section header + sidebar "Pipeline" label). Distribution uses it once (section header). Stats uses it once (section header). Page-header eyebrow is one more. Total: 5 eyebrows across 4 files — within reasonable limits, and not "on every sub-section".
+  2838→
+  2839→### Verification
+  2840→- `bun run lint` — **PASS** (0 errors, 0 warnings, exit code 0).
+  2841→- Dev server: `GET /technology` → **200** (render 46–175ms after first compile; first compile ~2s). `GET /` → **200** (homepage still renders correctly with the rewritten components).
+  2842→- HTML content checks via `curl http://localhost:3000/technology`:
+  2843→  - h1 "How we use AI alongside human editors." present.
+  2844→  - h2 "The editorial pipeline, with AI where it helps.", h2 "Why we publish through Amazon KDP.", h2 "By the numbers" all present.
+  2845→  - "Illustrative" badge present (dashboard mockup).
+  2846→  - All 4 model names present: OpenRouter, DeepSeek, Claude, GPT-4o.
+  2847→  - All 6 capability titles present with honest metrics (Secure / Structured / Structural / Routed / Editorial / Live).
+  2848→  - Honest stats present: 340, 18, 12, 64%.
+  2849→  - "Submit a manuscript" CTA links to `/submit`.
+  2850→  - Dashboard mockup fields present: KDP category, Publication date, Editorial notes, "In editorial review" status, "Echoes of a Life" title, "CP-2024-003" catalogue ID.
+  2851→- Banned-content checks (all returned ZERO matches on `/technology` AND on `/`):
+  2852→  - "proprietary", "algorithmic dominance", "engineered for placement", "heritage meets compute", "powered by intelligence", "single pane of glass", "dominate the algorithm", "pursue dominance", "dominance".
+  2853→  - "An author-first dashboard, engineered in the back room.", "We publish through one channel. On purpose."
+  2854→  - "Active Model Router", "7 models in rotation", "In Pipeline", "Reports Today", "KDP Live", "Top-3 Placements", "Utilisation".
+  2855→  - "81% Top-3 placement", "2.4× CTR", "94% of launches".
+  2856→  - "Algorithmic Top-3", "voice-consistency accuracy".
+  2857→  - `<animate` SMIL elements — ZERO matches on `/technology`.
+  2858→  - `useLiveCounter`, `CAPABILITY_USAGE` — ZERO matches.
+  2859→
+  2860→### Stage Summary
+  2861→- 4 files touched (3 rewrites + 1 new route). 0 files outside scope. Export names preserved (`Technology`, `Distribution`, `Stats`).
+  2862→- The fabricated-metrics era of the Technology / Distribution / Stats trio is over. No live counters, no fake utilisation bars, no invented "7 models" claim, no animated SVG `<animate>` router, no "dominance" language, no banned em-dash aphorisms, no fabricated 81% / 2.4× / 94% stats.
+  2863→- Honest, transparent division of labour: AI does comp-title research, readability scoring, and metadata generation; human editors do structure, voice, and line-level edits; every automated pass is reviewed before it reaches the author or KDP.
+  2864→- The single honest stat (64% KDP Top-10) is now consistent across the Stats band, the Distribution section, the canonical STATS dataset, and the structured data.
+  2865→- `prefers-reduced-motion` honoured in all three components via `useReducedMotion()` + `mounted` guard against SSR/CSR mismatch. The Stats count-up short-circuits to a static final value when reduced motion is set.
+  2866→- New `/technology` route returns 200, has clean heading hierarchy (one h1, four h2s), proper metadata, canonical URL, and a CTA to `/submit`.
+  2867→- Lint clean. Dev server 200 on both `/` and `/technology`. No new runtime errors attributable to my files.
+  2868→
+  2869→---
+  2870→
+  2871→## Task ID 6 — /leadership page + Leadership, TeamRoster, FounderQuote, EditorsLetter
+  2872→
+  2873→**Agent:** site-refactor (honest editorial copy refactor)
+  2874→**Date:** 2025-07-24
+  2875→
+  2876→### Task
+  2877→Rewrite four leadership/team components to remove AI tells, fabricated
+  2878→credentials, dead links, and performative prose — and ship a new
+  2879→`/leadership` page that composes them with a page h1 and a closing CTA
+  2880→to `/submit`. Canonical context: Andrew Marsh = Operations Director
+  2881→(joined 2019, former Big Four consultancy programme lead, launched
+  2882→modern imprint 2021); Tucker Peterson = Lead Editor (MFA Iowa, former
+  2883→senior editor at legacy imprint). 8 honest team bios. Palette Off-White
+  2884→#FCF7F1 / Ink #1B1B1B / Mauve #A89ACD / Sage #93A897 / Gold #C5A059.
+  2885→
+  2886→### Files changed (5)
+  2887→- `src/components/site/leadership.tsx` — full rewrite
+  2888→- `src/components/site/team-roster.tsx` — full rewrite
+  2889→- `src/components/site/founder-quote.tsx` — full rewrite
+  2890→- `src/components/site/editors-letter.tsx` — full rewrite
+  2891→- `src/app/leadership/page.tsx` — NEW (server component)
+  2892→
+  2893→### Work Log
+  2894→
+  2895→**leadership.tsx (full rewrite)**
+  2896→- Removed the banned em-dash aphorism heading "A house built on
+  2897→  editorial standards older than the algorithm." → honest heading
+  2898→  "Who edits your book". Eyebrow "The editors" (was "Legacy &
+  2899→  Leadership").
+  2900→- Replaced the buzzword-pillar triad "Editorial Rigour / Voice
+  2901→  Integrity / Institutional Trust" with the actual three editorial
+  2902→  passes in order: "Structural edit", "Line edit", "Voice edit". Each
+  2903→  pass has an honest 2-sentence description (e.g. "AI-assisted
+  2904→  analysis runs first to flag drift; a human editor reviews every
+  2905→  flag"). Cards numbered Pass 01 / 02 / 03.
+  2906→- Still renders Andrew Marsh + Tucker Peterson as featured cards from
+  2907→  `LEADERS` (monogram avatar with parallax, bio, credentials list
+  2908→  with GraduationCap / BookOpen / Briefcase icons).
+  2909→- Removed fabricated stats from the section copy.
+  2910→- `prefers-reduced-motion`: parallax collapses to y=0; a fully static
+  2911→  `LeadershipStatic` sub-component is rendered once mounted. SSR/CSR
+  2912→  mismatch avoided via `mounted` guard.
+  2913→- Export names preserved: `Leadership` (named + default).
+  2914→
+  2915→**team-roster.tsx (full rewrite)**
+  2916→- Fixed Andrew's identity: was "Andrew Chen, Programme Director,
+  2917→  Former VP at Penguin Random House digital." → "Andrew Marsh,
+  2918→  Operations Director, Joined the imprint in 2019 from a Big Four
+  2919→  consultancy programme lead role." Reconciled with `LEADERS`.
+  2920→- Rewrote all 8 team members with honest, specific bios:
+  2921→  Tucker Peterson (Lead Editor, MFA Iowa), Andrew Marsh (Operations
+  2922→  Director, Big Four consultancy), Sofia Marchetti (Senior Editor,
+  2923→  literary fiction/memoir), David Okafor (Developmental Editor,
+  2924→  commercial fiction/thriller), Elena Vasquez (Copy Editor, house
+  2925→  style/style sheet), James Whitfield (Production Manager,
+  2926→  typesetting/KDP upload), Priya Sharma (Metadata & SEO Specialist,
+  2927→  Amazon categories/blurb copy), Marcus Webb (Acquisitions Reader,
+  2928→  first-pass manuscript evaluation).
+  2929→- Removed fabricated credentials: "3× NYT Notable", "Former VP at
+  2930→  Penguin Random House", "Princeton literature PhD", "ML engineer
+  2931→  turned editor", "Amazon certified partner since 2019", "Former
+  2932→  editor at The Atlantic", "40+ territory deals across 12 languages",
+  2933→  "98.7% first-pass acceptance rate across 12,400 titles".
+  2934→- Removed the dead "Full profile →" hover overlay (no individual
+  2935→  profile pages exist). Cards are non-clickable; hover is just a
+  2936→  border-colour shift + shadow lift. Bio always visible (no swap on
+  2937→  hover) — fully accessible on touch devices and keyboard.
+  2938→- Fixed the broken `href="#manuscript"` bottom CTA → `href="/submit"`.
+  2939→  CTA copy "Join the imprint" → "Send us your manuscript".
+  2940→- Heading: banned "Editorial minds, not algorithms." (with
+  2941→  `text-gradient-gold italic`) → honest "Eight people, three
+  2942→  editorial passes" (plain foreground). Eyebrow "The team" (was "The
+  2943→  Imprint"). Subhead explains the eight-hand flow concretely
+  2944→  (acquisition, structural edit, line edit, voice edit, copy edit,
+  2945→  production, metadata, launch).
+  2946→- Grid: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4` (was
+  2947→  `grid-cols-2` on mobile, which crammed cards).
+  2948→- Min 44px touch targets on the CTA link.
+  2949→- `prefers-reduced-motion`: static `TeamCard` rendered; `mounted`
+  2950→  guard avoids SSR/CSR mismatch.
+  2951→- Export names preserved: `TeamRoster` (named + default).
+  2952→
+  2953→**founder-quote.tsx (full rewrite)**
+  2954→- Attribution fixed: was "Andrew, Founder & Publisher · Claude
+  2955→  Publishing" with monogram "A" → "Andrew Marsh, Operations Director
+  2956→  · Claude Publishing" with monogram "AM" (matches LEADERS).
+  2957→- Eyebrow: "A Word from the Founder" → "From the Operations Director".
+  2958→- Quote rewritten to the honest, specific version from the brief:
+  2959→  > "We kept the editorial protocol Claude Kendall designed in 1947
+  2960→  > — three passes, no shortcuts. What changed in 2021 is that our
+  2961→  > editors now have AI-assisted analysis for the parts that used
+  2962→  > to eat their evenings: comp titles, metadata, formatting. The
+  2963→  > judgement is still human."
+  2964→- Removed banned phrases: "We do not publish books. We publish
+  2965→  decisions." and "the precision of a machine that has read it ten
+  2966→  thousand times."
+  2967→- Single `text-gradient-gold italic` use on the closing clause "The
+  2968→  judgement is still human." Nothing else in the component uses it.
+  2969→- Visual treatment preserved: dark "black plate" `bg-ink
+  2970→  text-parchment`, top gold-foil shimmer (paused globally under
+  2971→  reduced-motion), top + bottom hairline gold rules, Fleuron
+  2972→  ornaments, oversized opening quote mark. Heading size reduced from
+  2973→  `lg:text-[2.85rem]` to `lg:text-[2.4rem]` with `leading-[1.28]` so
+  2974→  the longer honest quote doesn't overwhelm the band.
+  2975→- `prefers-reduced-motion`: `FounderQuoteStatic` sub-component.
+  2976→- Export name `FounderQuote` preserved for backward-compat with
+  2977→  `page.tsx` (Andrew is not titled "Founder" — visible copy says
+  2978→  "Operations Director").
+  2979→
+  2980→**editors-letter.tsx (full rewrite)**
+  2981→- Shortened from 5 performative paragraphs to 3 honest, specific
+  2982→  paragraphs: (1) what the house is and isn't (small editorial
+  2983→  imprint, edits books for the Kindle era, publishes via Amazon KDP;
+  2984→  editorial protocol from 1947, three passes, no shortcuts); (2)
+  2985→  what that means in practice (structural → line → voice edit, each
+  2986→  signed off by a human editor; AI-assisted analysis runs alongside
+  2987→  for comp titles, metadata, formatting; human reviews every output
+  2988→  before it touches the manuscript; judgement is still human,
+  2989→  schedule is faster); (3) honest closing — "If that is the kind of
+  2990→  house you have been looking for, we would be honoured to read your
+  2991→  work."
+  2992→- Removed "mahogany desk" performance and "delivered across a
+  2993→  mahogany desk" line.
+  2994→- Removed fake journal citation "Vol. III · Issue IX · Autumn 2025"
+  2995→  → honest "From the editor's desk, 2025".
+  2996→- Heading: banned "A letter to the author considering our imprint."
+  2997→  → honest "From the editor".
+  2998→- **Pull-quote sidebar fixed**: the previous `absolute right-0
+  2999→  top-[18rem] w-56 xl:w-64` sidebar overlapped body text on narrow
+  3000→  desktop viewports. Removed entirely; replaced with an **inline
+  3001→  pull-quote** (bordered gold-tinted card) between paragraphs 2 and
+  3002→  3. It participates in normal flow, so it can never overlap. New
+  3003→  copy (so it doesn't duplicate FounderQuote): "Our editors do the
+  3004→  work an editor has always done. What changed is that they no
+  3005→  longer spend their evenings on the parts a model can do."
+  3006→- Wax seal removed (felt performative). Signature block simplified:
+  3007→  hairline gold rule, italic Playfair "Tucker Peterson", then "Lead
+  3008→  Editor · Claude Publishing" in muted body weight.
+  3009→- Sign-off: "Yours in the craft," removed. Tucker's portrait-card
+  3010→  role label fixed: "Lead Writer · Editorial Voice of the House" →
+  3011→  "Lead Editor · Editorial Voice of the House" (no fabricated tenure
+  3012→  sub-line).
+  3013→- Removed the ornamental border frame with corner L-shapes and gold
+  3014→  dots around the letter body. Letter body now sits in normal flow
+  3015→  with a drop-cap on the first paragraph (existing `.drop-cap` CSS).
+  3016→- `prefers-reduced-motion`: `EditorsLetterStatic` sub-component.
+  3017→- Export names preserved: `EditorsLetter` (named + default).
+  3018→
+  3019→**`/leadership` page (NEW)**
+  3020→- Server component, default export `LeadershipPage`.
+  3021→- Uses `SectionLayout` (Header / Footer / LoadingScreen /
+  3022→  IntakePopup / CursorGlow / ScrollProgress / BackToTop /
+  3023→  StructuredData).
+  3024→- Page h1 "The editors" with honest subhead naming Andrew + Tucker +
+  3025→  six more editors, copy editors, and production staff. Header
+  3026→  padding `pt-28 sm:pt-32` matches the `/heritage` page (clears the
+  3027→  fixed header).
+  3028→- Renders, in order: Leadership → TeamRoster → FounderQuote →
+  3029→  EditorsLetter → Fleuron variant="rule" → closing CTA card.
+  3030→- Closing CTA: h2 "Send a manuscript to the editors above." + body
+  3031→  explaining the three-pass editorial review + ink button linking to
+  3032→  `/submit`. `min-h-[44px]` touch target, `group-hover:translate-x-1`
+  3033→  on the arrow. Matches `/heritage` page's CTA pattern.
+  3034→- Metadata: `title: "Editors"`, `description: "The editors and team
+  3035→  behind Claude Publishing."`, canonical
+  3036→  `https://claudepublishing.com/leadership`, OG title "Editors —
+  3037→  Claude Publishing".
+  3038→- Document outline: one h1 ("The editors"); each child component
+  3039→  owns its h2 (Leadership "Who edits your book"; TeamRoster "Eight
+  3040→  people, three editorial passes"; EditorsLetter "From the editor";
+  3041→  closing CTA "Send a manuscript to the editors above.").
+  3042→  FounderQuote uses a `<blockquote>` (no heading) with aria-label.
+  3043→
+  3044→### Verification
+  3045→- `bun run lint` — **PASS** (0 errors, 0 warnings, exit code 0).
+  3046→- Dev log: `GET /leadership 200 in 893ms (compile: 695ms, render:
+  3047→  198ms)`. No runtime errors. `GET /` still 200.
+  3048→- Honest copy present on `/leadership` (curl grep): "Who edits your
+  3049→  book", "Operations Director", "From the editor", "From the
+  3050→  Operations Director", "The judgement is still human" (×2),
+  3051→  "1947" (×2), "Eight people, three editorial passes", "eight hands",
+  3052→  "Structural edit / Line edit / Voice edit", all 8 team member
+  3053→  names, "/submit" (×5), "Send a manuscript to the editors".
+  3054→- Banned phrases confirmed ABSENT on `/leadership` (0 matches):
+  3055→  "Editorial Rigour", "Voice Integrity", "Institutional Trust",
+  3056→  "Editorial minds, not algorithms", "We do not publish books",
+  3057→  "Founder & Publisher", "Andrew Chen", "Programme Director",
+  3058→  "former VP at Penguin", "98.7%", "Yours in the craft", "Vol. III",
+  3059→  "Issue IX", "Autumn 2025", "mahogany desk", "ten thousand",
+  3060→  "proprietary", "algorithmic dominance", "engineered for".
+  3061→- Same honest copy present on `/` (the rewritten components are
+  3062→  mounted on the homepage composition). One banned word "proprietary"
+  3063→  still appears on `/` — but it comes from OTHER components outside
+  3064→  this 5-file scope (`process.tsx`, `technology.tsx`,
+  3065→  `heritage-lineage.tsx`). Flagged for a future cleanup pass.
+  3066→
+  3067→### Stage Summary
+  3068→Four components rewritten and one new page shipped — all free of the
+  3069→AI tells the brief named:
+  3070→- **Leadership**: 3-pillar buzzword triad removed; replaced with the
+  3071→  actual three editorial passes (structural / line / voice). Heading
+  3072→  honest ("Who edits your book"). Andrew Marsh + Tucker Peterson
+  3073→  still featured from canonical `LEADERS`.
+  3074→- **TeamRoster**: Andrew's identity fixed; all 8 team members given
+  3075→  honest, specific bios; dead "Full profile →" link removed; broken
+  3076→  `#manuscript` link → `/submit`; banned "Editorial minds, not
+  3077→  algorithms" heading replaced.
+  3078→- **FounderQuote**: attribution corrected to "Andrew Marsh,
+  3079→  Operations Director"; quote rewritten to the honest 1947/2021
+  3080→  framing supplied in the brief; banned aphorisms removed; single
+  3081→  `text-gradient-gold italic` use.
+  3082→- **EditorsLetter**: shortened to 3 honest paragraphs; fake journal
+  3083→  citation removed; pull-quote sidebar overlap fixed by making it
+  3084→  inline; wax seal removed; sign-off corrected to "Tucker Peterson,
+  3085→  Lead Editor".
+  3086→- **`/leadership` page**: new server component with SectionLayout,
+  3087→  page h1, the four components in order, Fleuron divider, and a
+  3088→  closing CTA to `/submit`. Lint clean, 200 OK.
+  3089→
+  3090→### Issues / follow-ups
+  3091→1. `proprietary` still on the homepage — from `process.tsx`,
+  3092→   `technology.tsx`, `heritage-lineage.tsx`. Out of scope (5-file
+  3093→   limit).
+  3094→2. Header nav (Task 4b's rewrite) does not link to `/leadership`;
+  3095→   reachable only from the Footer. If desired, edit
+  3096→   `src/components/site/header.tsx`.
+  3097→3. `src/app/sitemap.ts` does not include `/leadership` (nor
+  3098→   `/heritage`, `/technology`, `/case-studies`). Follow-up should add
+  3099→   the new section routes.
+  3100→4. No per-person profile pages — the spec said to remove the dead
+  3101→  "Full profile →" link rather than wire it up. If added later,
+  3102→  `TeamCard` can be re-wrapped in `<Link href={`/leadership/${slug}`}>`.
+  3103→5. `FounderQuote` export name preserved despite Andrew not being
+  3104→   titled "Founder". Consumers: `src/app/page.tsx` (line 32 import)
+  3105→   and `src/app/leadership/page.tsx` (line 6 import). Rename pass
+  3106→   would touch both.
+  3107→
+  3108→### Agent-ctx
+  3109→Full implementation notes (including per-paragraph copy, accessibility
+  3110→decisions, and verification curls) written to
+
+[showing lines 2700-3110 of 3112; use offset=3111 with limit to continue reading]

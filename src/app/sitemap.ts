@@ -4,49 +4,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://claudepublishing.com";
   const now = new Date();
 
-  return [
-    {
-      url: `${base}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${base}/dashboard`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    // Anchor sections on the home page
-    {
-      url: `${base}/#catalogue`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/#heritage-lineage`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${base}/#process`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${base}/#pricing`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${base}/#faq`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+  const routes = [
+    { path: "/", priority: 1, changeFrequency: "weekly" as const },
+    { path: "/catalogue", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/heritage", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/leadership", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/process", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/technology", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/case-studies", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/journal", priority: 0.7, changeFrequency: "weekly" as const },
+    { path: "/pricing", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/faq", priority: 0.7, changeFrequency: "monthly" as const },
+    { path: "/submit", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/dashboard", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/legal", priority: 0.3, changeFrequency: "yearly" as const },
   ];
+
+  return routes.map((r) => ({
+    url: `${base}${r.path}`,
+    lastModified: now,
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
+  }));
 }

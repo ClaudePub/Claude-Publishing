@@ -1,131 +1,75 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { PARTNERS } from "@/lib/books";
-
-const PARTNER_CATEGORIES = [
-  "AI & LLM",
-  "Cloud Infrastructure",
-  "Legacy Publishing",
-  "Distribution",
-  "Financial",
-  "Design & Media",
-  "Legal & Rights",
-  "Data & Analytics",
-  "Editorial Services",
-  "Translation",
-] as const;
+import { motion, useReducedMotion } from "framer-motion";
+import { TECHNOLOGIES } from "@/lib/books";
 
 /**
- * Global Partnerships Marquee — a sleek, infinitely scrolling banner.
- * Represents the firm's 200+ institutional connections (Google, Meta,
- * Amazon, OpenAI, Anthropic/Claude, etc.). Monochrome + muted gold to
- * match the elegant theme.
+ * Tools Marquee — an honest, infinitely scrolling banner showing the
+ * platforms and models we build on. NOT "partners" (we haven't been
+ * endorsed by these companies) — these are the tools in our pipeline.
  */
 export function PartnershipsMarquee() {
-  // Duplicate the list so the marquee can loop seamlessly at -50%.
-  const loop = [...PARTNERS, ...PARTNERS];
-  const categoryLoop = [...PARTNER_CATEGORIES, ...PARTNER_CATEGORIES];
+  const reduce = useReducedMotion();
+  // Duplicate so the marquee can loop seamlessly at -50%.
+  const loop = [...TECHNOLOGIES, ...TECHNOLOGIES, ...TECHNOLOGIES];
 
   return (
     <section
-      id="syndicate"
-      aria-label="Global partnerships"
-      className="relative border-y border-border bg-secondary/40 py-14 sm:py-16 overflow-hidden"
+      aria-label="Tools we build on"
+      className="relative border-y border-border bg-secondary/40 py-12 sm:py-14 overflow-hidden"
     >
       {/* Edge fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 sm:w-40 bg-gradient-to-r from-background to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 sm:w-40 bg-gradient-to-l from-background to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-20 sm:w-32 bg-gradient-to-r from-background to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-20 sm:w-32 bg-gradient-to-l from-background to-transparent z-10" />
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 mb-9 sm:mb-10">
-        <div className="flex flex-col items-center text-center gap-3">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="eyebrow text-gold"
-          >
-            The Global Syndicate
-          </motion.span>
+      <div className="mx-auto max-w-5xl px-5 sm:px-8 mb-8">
+        <div className="flex flex-col items-center text-center gap-2">
           <motion.h2
-            initial={{ opacity: 0, y: 14 }}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.05 }}
-            className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-foreground text-balance"
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5 }}
+            className="font-display text-xl sm:text-2xl font-medium tracking-tight text-foreground"
           >
-            Two hundred institutions. One editorial standard.
+            Tools we build on
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="max-w-xl text-sm sm:text-base text-muted-foreground text-pretty"
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5, delay: 0.05 }}
+            className="max-w-md text-sm text-muted-foreground"
           >
-            Our legal connections span the world&apos;s leading technology,
-            distribution and publishing institutions — a syndicate assembled
-            to give every Claude Publishing title its proper reach.
+            The platforms and AI models in our editorial pipeline.
           </motion.p>
         </div>
       </div>
 
-      {/* Primary marquee track */}
-      <div className="marquee-pause relative">
-        <div className="flex w-max animate-marquee">
-          {loop.map((name, i) => (
-            <PartnerBadge key={`p-${name}-${i}`} name={name} />
-          ))}
-        </div>
-      </div>
-
-      {/* Subtle separator */}
-      <div className="relative my-5 sm:my-6">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 flex items-center justify-center gap-4">
-          <span className="h-px flex-1 bg-border/60" />
-          <span className="size-1.5 rounded-full bg-gold/30" />
-          <span className="h-px flex-1 bg-border/60" />
-        </div>
-      </div>
-
-      {/* Secondary marquee — categories, reverse direction */}
-      <div className="marquee-pause relative">
-        <div className="flex w-max animate-marquee-reverse">
-          {categoryLoop.map((cat, i) => (
-            <CategoryBadge key={`c-${cat}-${i}`} name={cat} />
-          ))}
-        </div>
-      </div>
-
-      {/* Quiet count line */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 mt-10 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px w-10 bg-border" />
-        <span className="eyebrow tracking-[0.3em]">
-          200+ Verified Institutional Partners
-        </span>
-        <span className="h-px w-10 bg-border" />
+      {/* Marquee track */}
+      <div className="marquee-pause relative" aria-hidden={reduce ? true : undefined}>
+        {reduce ? (
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 px-5">
+            {TECHNOLOGIES.map((name) => (
+              <ToolBadge key={name} name={name} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex w-max animate-marquee">
+            {loop.map((name, i) => (
+              <ToolBadge key={`t-${name}-${i}`} name={name} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function PartnerBadge({ name }: { name: string }) {
+function ToolBadge({ name }: { name: string }) {
   return (
-    <div className="group flex items-center gap-3 px-8 sm:px-10">
-      <span className="size-1.5 rounded-full bg-gold/60 group-hover:bg-gold transition-colors" />
-      <span className="font-display text-lg sm:text-xl font-medium tracking-wide text-foreground/55 group-hover:text-foreground transition-colors duration-300 whitespace-nowrap">
-        {name}
-      </span>
-    </div>
-  );
-}
-
-function CategoryBadge({ name }: { name: string }) {
-  return (
-    <div className="group flex items-center gap-2.5 px-7 sm:px-9">
-      <span className="size-1 rounded-full bg-mauve/40 group-hover:bg-mauve/70 transition-colors" />
-      <span className="font-display text-sm sm:text-base font-medium tracking-widest text-foreground/35 group-hover:text-foreground/60 transition-colors duration-300 whitespace-nowrap uppercase">
+    <div className="group flex items-center gap-3 px-7 sm:px-9">
+      <span className="size-1.5 rounded-full bg-gold/50 group-hover:bg-gold transition-colors" />
+      <span className="font-display text-base sm:text-lg font-medium tracking-wide text-foreground/50 group-hover:text-foreground transition-colors duration-300 whitespace-nowrap">
         {name}
       </span>
     </div>

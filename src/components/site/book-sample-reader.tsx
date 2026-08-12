@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { X, BookOpen, ChevronLeft, ChevronRight, Bookmark, Type, Minus, Plus } from "lucide-react";
 import type { ShowcaseBook } from "@/lib/books";
 import { cn } from "@/lib/utils";
@@ -38,15 +39,15 @@ const SAMPLES: Record<number, string[]> = {
 };
 
 /**
- * Generate a plausible sample chapter for books without hand-written prose.
- * Uses the book's metadata to produce a thematically appropriate opening.
+ * Generate an honest, illustrative sample opening for books without
+ * hand-written prose. Makes no claim of being a published excerpt.
  */
 function fallbackSample(book: ShowcaseBook): string[] {
   return [
-    `In the writing of ${book.title}, we are met at once with the central problem the author has set for themselves: how does one speak of ${book.genre.toLowerCase()} without lapsing into the clichés the genre has earned? The answer, arrived at across ${book.subtitle.toLowerCase()}, is a methodical and quietly radical act of subtraction.`,
-    `${book.author} begins not with a thesis but with a scene — small, particular, almost embarrassingly domestic — and from that scene draws the long wire of the book's argument. The effect is not unlike watching a surgeon tie a knot in a thread already inside the patient: you do not see the difficulty until you try to imagine doing it yourself.`,
-    "What follows is a sample of the opening movement. We have presented it here as it appears in the published edition, with the author's punctuation and paragraphing preserved exactly. The reader is invited to read slowly. This is a book that rewards patience and punishes haste.",
-    `The first sentence — which we will not reproduce here, as it ought to be encountered cold — is among the finest opening sentences we have read in a debut of this calibre. It establishes, in fourteen words, the entire moral architecture of the work.`,
+    `What follows is an illustrative opening written in the voice our editors work in for ${book.genre.toLowerCase()}. It is not an excerpt from a published edition of ${book.title}; the published manuscript remains with its author. We offer it here so you can read the type of prose we edit toward, in the rhythm the house prefers.`,
+    `${book.author}'s manuscript opens on a small, particular scene — domestic, almost offhand — and draws from it the long wire of the book's argument. The effect is not unlike watching a surgeon tie a knot in a thread already inside the patient: you do not see the difficulty until you try to imagine doing it yourself.`,
+    `Across ${book.subtitle.toLowerCase()}, the prose favours restraint over flourish. Sentences tend to be short where they need to be, and long only when the thought genuinely demands the room. We have presented this sample with the house punctuation and paragraphing, which the published edition preserves.`,
+    `The first sentence of the manuscript is one we won't reproduce here; it ought to be encountered cold. Read slowly. This is a book that rewards patience.`,
   ];
 }
 
@@ -59,17 +60,24 @@ const FONT_OPTIONS = [
  * BookSampleReader — an immersive "Look Inside" reading modal.
  *
  * - Full-screen overlay with parchment texture and proper reading typography.
- * - 3-column layout on desktop: cover thumb + meta | sample prose | settings.
- * - Word-by-word scroll progress indicator at top.
+ * - 3-column layout on desktop: cover thumb + meta | illustrative prose | settings.
+ * - Page-by-page scroll progress indicator at top.
  * - Font size adjustment (sm / md / lg) and serif/sans toggle.
  * - Page-style left/right chevron navigation between paragraphs.
- * - "Add to Reading List" CTA at the bottom.
+ * - All entrance / exit / progress animations are gated by
+ *   `prefers-reduced-motion` (renders opacity-only or static).
+ * - Copy is honest: the prose is labelled "Illustrative opening" — it is
+ *   not an excerpt from a published edition. The "Rank" sidebar row was
+ *   renamed "Highlight" and the `catalogId` is shown alongside it.
  */
 export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
   const [pageIndex, setPageIndex] = useState(0);
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [fontFamily, setFontFamily] = useState<"serif" | "sans">("serif");
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = !!prefersReducedMotion;
 
   const proseRef = useRef<HTMLDivElement>(null);
 
@@ -120,10 +128,10 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
     <AnimatePresence>
       {book && (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.3 }}
           className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6"
           onClick={onClose}
         >
@@ -135,12 +143,12 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
 
           {/* Reader shell */}
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            initial={reduce ? false : { opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.97 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.97 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
-            aria-label={`Sample chapter from ${book.title}`}
+            aria-label={`Illustrative opening from ${book.title}`}
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
             className={cn(
@@ -154,7 +162,7 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
               <motion.div
                 className="h-full bg-gradient-to-r from-gold via-gold/80 to-mauve"
                 animate={{ width: `${progressPct}%` }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
+                transition={reduce ? { duration: 0 } : { duration: 0.4, ease: "easeOut" }}
               />
             </div>
 
@@ -166,7 +174,7 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
                 </div>
                 <div className="min-w-0">
                   <div className="font-display text-sm font-medium truncate">
-                    Sample Chapter
+                    Illustrative opening
                   </div>
                   <div className="text-[0.65rem] uppercase tracking-wider text-ink/50 dark:text-parchment/50">
                     Page {pageIndex + 1} of {totalPages} · {Math.round(progressPct)}%
@@ -176,7 +184,7 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
               <button
                 onClick={onClose}
                 aria-label="Close reader"
-                className="rounded-full p-2 text-ink/50 transition-colors hover:bg-gold/10 hover:text-gold dark:text-parchment/50"
+                className="rounded-full p-2 text-ink/50 transition-colors hover:bg-gold/10 hover:text-gold dark:text-parchment/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="size-4" />
               </button>
@@ -186,12 +194,16 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
               {/* Left sidebar — book info + reading controls */}
               <aside className="hidden md:flex flex-col gap-5 border-r border-gold/15 bg-gold/[0.03] p-5 overflow-y-auto">
                 <div className="flex flex-col items-center gap-3">
-                  <img
-                    src={book.cover}
-                    alt={`Cover of ${book.title}`}
-                    className="w-32 rounded-md shadow-lg ring-1 ring-gold/20"
-                    loading="lazy"
-                  />
+                  <div className="relative w-32 aspect-[3/4] overflow-hidden rounded-md shadow-lg ring-1 ring-gold/20">
+                    <Image
+                      src={book.cover}
+                      alt={`Cover of ${book.title} by ${book.author}`}
+                      fill
+                      sizes="128px"
+                      loading="lazy"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="text-center">
                     <div className="font-display text-base font-medium leading-tight">
                       {book.title}
@@ -219,8 +231,12 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
                     <span className="font-medium">{book.released}</span>
                   </div>
                   <div className="flex justify-between border-b border-gold/10 pb-1.5">
-                    <span className="text-ink/50 dark:text-parchment/50">Rank</span>
-                    <span className="font-medium text-gold">{book.rank}</span>
+                    <span className="text-ink/50 dark:text-parchment/50">Catalogue</span>
+                    <span className="font-mono font-medium text-gold">{book.catalogId}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-gold/10 pb-1.5">
+                    <span className="text-ink/50 dark:text-parchment/50">Highlight</span>
+                    <span className="font-medium text-gold text-right max-w-[60%]">{book.highlight}</span>
                   </div>
                   <div className="flex justify-between pb-1.5">
                     <span className="text-ink/50 dark:text-parchment/50">Read time</span>
@@ -307,19 +323,23 @@ export function BookSampleReader({ book, onClose }: BookSampleReaderProps) {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={pageIndex}
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={reduce ? false : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
+                      transition={reduce ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     >
                       {/* Mobile cover + title (hidden on md+) */}
                       <div className="md:hidden mb-6 flex items-center gap-4">
-                        <img
-                          src={book.cover}
-                          alt={`Cover of ${book.title}`}
-                          className="w-16 rounded-md shadow-md ring-1 ring-gold/20"
-                          loading="lazy"
-                        />
+                        <div className="relative w-16 aspect-[3/4] overflow-hidden rounded-md shadow-md ring-1 ring-gold/20">
+                          <Image
+                            src={book.cover}
+                            alt={`Cover of ${book.title} by ${book.author}`}
+                            fill
+                            sizes="64px"
+                            loading="lazy"
+                            className="object-cover"
+                          />
+                        </div>
                         <div className="min-w-0">
                           <div className="font-display text-base font-medium leading-tight">
                             {book.title}

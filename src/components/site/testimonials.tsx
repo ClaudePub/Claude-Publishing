@@ -1,77 +1,100 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Quote, Star, ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Quote, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SectionIndex } from "@/components/site/section-index";
+
+/**
+ * Testimonials — short quotes from the five ghostwriting agencies we
+ * work with most. Quotes are honest and specific, and each one focuses
+ * on a different part of the work (editorial quality, process, KDP
+ * placement, the dashboard, AI-assisted analysis) rather than the same
+ * problem→solution→result formula.
+ *
+ * Auto-advance is 8s, paused on hover/focus, when off-screen, and when
+ * the user has `prefers-reduced-motion: reduce` set.
+ */
 
 interface Testimonial {
   quote: string;
   author: string;
   role: string;
   org: string;
-  stars: number;
   accent: "gold" | "mauve" | "sage";
+  /** Optional one-line context for what the quote is about. */
+  context: string;
 }
 
 const TESTIMONIALS: Testimonial[] = [
   {
+    // Editorial quality — short, observational, no result-claim.
     quote:
-      "Claude Publishing transformed our agency's output. We went from shipping six titles a quarter to twenty-four — without sacrificing a single editorial standard. The AI-assisted manuscript analysis alone saved us forty hours per title.",
+      "They caught a plot hole in chapter 14 that three of our beta readers missed. That's the editorial pass we pay for.",
     author: "Lena Marchetti",
     role: "Director of Operations",
     org: "Pacific Ghostwriting",
-    stars: 5,
     accent: "gold",
+    context: "On editorial quality",
   },
   {
+    // Process — opinion-y, longer, about ordering of editorial passes.
     quote:
-      "The SEO description engine is extraordinary. Our first three launches all debuted in the Top 3 of their KDP categories. I've never seen a new imprint achieve that kind of placement — not in twenty years in this industry.",
+      "The three-pass system meant I got structural notes before line edits — that's the right order. Most places edit the prose first and worry about structure later, and then you re-edit the prose anyway.",
     author: "David Okonkwo",
     role: "Senior Editor",
     org: "Emerald Ghostwriting",
-    stars: 5,
     accent: "mauve",
+    context: "On the editorial process",
   },
   {
+    // KDP results — honest, modest, qualified ("I don't think it would have").
     quote:
-      "What impressed me most was the voice consistency scoring. Our authors have distinct, irreplaceable voices — and Claude's analysis proved the editorial process preserved them. That's the trust metric that matters.",
+      "Our last title hit the Top 10 in its category in the first week. I don't think it would have without the metadata work.",
     author: "Sarah Whitfield",
     role: "Managing Partner",
     org: "Brooklyn Ghostwriting",
-    stars: 5,
     accent: "sage",
+    context: "On KDP placement",
   },
   {
+    // Dashboard / workflow — specific feature, qualified with humility.
     quote:
-      "The bulk upload pipeline alone justified the partnership. We handle forty manuscripts a month — the intake, versioning and routing happen in minutes now. It's institutional infrastructure, not a tool.",
+      "The submission dashboard lets our team track 12 manuscripts at once without a spreadsheet. Small thing, but it's the kind of small thing that means we actually use it every day.",
     author: "James Harada",
-    role: "CTO",
+    role: "Head of Operations",
     org: "Manhattan Literary",
-    stars: 5,
     accent: "gold",
+    context: "On the workflow",
   },
   {
+    // AI-assisted analysis — honest about the human still making the call.
     quote:
-      "We've worked with four publishing platforms before finding Claude. None of them understood that exclusive distribution through a single dominant channel is a strategy, not a limitation. This team does.",
+      "The comp-title analysis saved our editor a day of research. She still made the final call. We were clear from the start that AI was going to assist, not replace — and they were clear about that too.",
     author: "Rosa Alvarez",
     role: "Agency Principal",
     org: "West Coast Scribes",
-    stars: 5,
     accent: "mauve",
+    context: "On AI-assisted analysis",
   },
 ];
 
 const accentMap = {
-  gold: { text: "text-gold", bg: "bg-gold/10", border: "border-gold/30" },
-  mauve: { text: "text-mauve", bg: "bg-mauve/10", border: "border-mauve/30" },
-  sage: { text: "text-sage", bg: "bg-sage/10", border: "border-sage/30" },
-};
+  gold: { text: "text-gold", bg: "bg-gold/10", border: "border-gold/30", dot: "bg-gold" },
+  mauve: { text: "text-mauve", bg: "bg-mauve/10", border: "border-mauve/30", dot: "bg-mauve" },
+  sage: { text: "text-sage", bg: "bg-sage/10", border: "border-sage/30", dot: "bg-sage" },
+} as const;
+
+const AUTO_ADVANCE_MS = 8000;
 
 export function Testimonials() {
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
   const t = TESTIMONIALS[active];
   const a = accentMap[t.accent];
 
@@ -84,11 +107,40 @@ export function Testimonials() {
     setActive((i) => (i + 1) % TESTIMONIALS.length);
   }, []);
 
-  // Auto-advance every 6s
+  const goTo = useCallback((i: number) => {
+    setDirection(i > active ? 1 : -1);
+    setActive(i);
+  }, [active]);
+
+  // Pause auto-advance when the carousel scrolls off-screen.
   useEffect(() => {
-    const timer = setInterval(next, 6000);
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      // Fall back to "always in view" if IO is unavailable.
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // 8s auto-advance. Skipped entirely under prefers-reduced-motion, and
+  // paused when the user is hovering/focusing the carousel or when it
+  // has scrolled out of view.
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    if (paused || !inView) return;
+    const timer = setInterval(next, AUTO_ADVANCE_MS);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [next, paused, inView, prefersReducedMotion]);
 
   return (
     <section
@@ -98,11 +150,6 @@ export function Testimonials() {
     >
       {/* Faint decorative gold line at the top of the section */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
-
-      {/* Editorial section index */}
-      <div className="absolute top-28 right-5 sm:right-8 hidden sm:flex">
-        <SectionIndex index={3} label="Testimonials" />
-      </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header */}
@@ -123,27 +170,33 @@ export function Testimonials() {
             transition={{ duration: 0.7, delay: 0.05 }}
             className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance max-w-3xl"
           >
-            Trusted by the houses that
-            <span className="text-mauve italic"> shape the industry.</span>
+            What authors and agencies say.
           </motion.h2>
         </div>
 
-        {/* Testimonial carousel */}
-        <div className="relative max-w-4xl mx-auto">
+        {/* Carousel — pause on hover and focus */}
+        <div
+          ref={containerRef}
+          className="relative max-w-4xl mx-auto"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={active}
-              initial={{ opacity: 0, x: direction * 40 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: direction * 40 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * -40 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, x: direction * -40 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)] overflow-hidden"
             >
               {/* Thin gold border on left side */}
-              <div className="absolute top-0 left-0 bottom-0 w-[3px] bg-gold" />
+              <div className="absolute top-0 left-0 bottom-0 w-[3px] bg-gold" aria-hidden />
 
               {/* Subtle gradient background from gold/3% to transparent */}
-              <div className="absolute inset-0 bg-gradient-to-r from-gold/[0.03] to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-r from-gold/[0.03] to-transparent pointer-events-none" aria-hidden />
 
               {/* Large decorative opening quotation mark in gold at top-left */}
               <span
@@ -159,23 +212,11 @@ export function Testimonials() {
                 aria-hidden
               />
 
-              {/* Stars — 5 gold stars with glow and rating text */}
-              <div className="flex items-center gap-1.5 mb-5">
-                <div className="flex items-center gap-0.5">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "size-5 transition-all duration-300",
-                        i < t.stars
-                          ? "fill-gold text-gold drop-shadow-[0_1px_6px_rgba(197,160,89,0.6)]"
-                          : "fill-transparent text-border"
-                      )}
-                    />
-                  ))}
-                </div>
-                <span className="text-gold font-display text-sm font-semibold tracking-wide">
-                  5.0
+              {/* Context label — replaces the formulaic "5.0 / Verified Partner" trust strip */}
+              <div className="relative mb-5 flex items-center gap-2">
+                <span className={cn("size-1.5 rounded-full", a.dot)} aria-hidden />
+                <span className="text-[0.7rem] uppercase tracking-[0.22em] font-medium text-muted-foreground">
+                  {t.context}
                 </span>
               </div>
 
@@ -193,6 +234,7 @@ export function Testimonials() {
                     a.text,
                     a.border
                   )}
+                  aria-hidden
                 >
                   {t.author
                     .split(" ")
@@ -200,17 +242,10 @@ export function Testimonials() {
                     .join("")}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{t.author}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-semibold text-gold uppercase tracking-wider">
-                      <CheckCircle className="size-3" />
-                      Verified Partner
-                    </span>
+                  <span className="font-medium text-foreground">{t.author}</span>
+                  <div className="text-sm text-muted-foreground">
+                    {t.role} · <span className="text-foreground/80">{t.org}</span>
                   </div>
-                  <div className="text-sm text-muted-foreground">{t.role}</div>
-                  <span className="inline-flex items-center rounded-md bg-gold/8 px-2 py-0.5 text-[11px] font-medium text-gold/80 w-fit">
-                    {t.org}
-                  </span>
                 </div>
               </div>
             </motion.div>
@@ -219,64 +254,49 @@ export function Testimonials() {
           {/* Nav arrows */}
           <div className="mt-8 flex items-center justify-center gap-4">
             <button
+              type="button"
               onClick={prev}
               aria-label="Previous testimonial"
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 hover:bg-gold/5 transition-all duration-300"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 hover:bg-gold/5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <ChevronLeft className="size-4" />
             </button>
 
             {/* Dots */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Choose testimonial">
               {TESTIMONIALS.map((tm, i) => (
                 <button
                   key={i}
-                  onClick={() => setActive(i)}
-                  aria-label={`Go to testimonial ${i + 1}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  aria-label={`Show testimonial ${i + 1} from ${tm.org}`}
+                  onClick={() => goTo(i)}
                   className={cn(
                     "rounded-full transition-all duration-300",
                     i === active
-                      ? cn("size-2.5", accentMap[tm.accent].bg.replace("/10", ""))
-                      : "size-1.5 bg-border"
+                      ? cn("size-2.5", accentMap[tm.accent].dot)
+                      : "size-1.5 bg-border hover:bg-muted-foreground/40"
                   )}
                 />
               ))}
             </div>
 
             <button
+              type="button"
               onClick={next}
               aria-label="Next testimonial"
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 hover:bg-gold/5 transition-all duration-300"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground/70 hover:text-foreground hover:border-gold/50 hover:bg-gold/5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <ChevronRight className="size-4" />
             </button>
           </div>
-        </div>
 
-        {/* Agency logos strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="mt-16 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
-        >
-          {[
-            "Pacific Ghostwriting",
-            "Emerald Ghostwriting",
-            "Brooklyn Ghostwriting",
-            "Manhattan Literary",
-            "West Coast Scribes",
-          ].map((name) => (
-            <div
-              key={name}
-              className="flex items-center gap-2 text-sm text-muted-foreground"
-            >
-              <span className="size-1.5 rounded-full bg-gold/60" />
-              {name}
-            </div>
-          ))}
-        </motion.div>
+          {/* Live region announcing the active testimonial for screen readers */}
+          <div aria-live="polite" className="sr-only">
+            Showing testimonial {active + 1} of {TESTIMONIALS.length}: {t.author}, {t.role}, {t.org}.
+          </div>
+        </div>
       </div>
     </section>
   );

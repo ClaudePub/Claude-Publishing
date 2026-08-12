@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, type ComponentType } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Upload,
   FileText,
@@ -9,58 +9,134 @@ import {
   Network,
   Search,
   LayoutDashboard,
-  Activity,
-  CheckCircle2,
+  ArrowRight,
   Cpu,
+  PenLine,
+  Info,
 } from "lucide-react";
 import { CAPABILITIES } from "@/lib/books";
 import { cn } from "@/lib/utils";
 
-const ICONS = {
+/**
+ * Technology — honest, transparent overview of how Claude Publishing uses
+ * AI-assisted analysis alongside human editors in the manuscript pipeline.
+ *
+ * Design principles (Task 8):
+ *  - No fabricated metrics (no live counters, no fake utilisation bars,
+ *    no "7 models in rotation" claim — only the four models we actually
+ *    use are shown, with OpenRouter correctly framed as a router).
+ *  - No animated SVG `<animate>` network diagram. A static, accessible
+ *    model breakdown replaces it.
+ *  - The dashboard mockup is static and clearly labelled "Illustrative".
+ *  - All animations respect `prefers-reduced-motion` (Framer Motion's
+ *    `useReducedMotion` hook + a mounted guard to prevent SSR mismatch).
+ *  - No banned buzzwords ("proprietary", "single pane of glass", etc.).
+ */
+
+const ICONS: Record<
+  "upload" | "report" | "analysis" | "routing" | "seo" | "dashboard",
+  ComponentType<{ className?: string }>
+> = {
   upload: Upload,
   report: FileText,
   analysis: ScanSearch,
   routing: Network,
   seo: Search,
   dashboard: LayoutDashboard,
-} as const;
+};
 
-/* Usage percentages for the decorative progress bars on capability cards */
-const CAPABILITY_USAGE = [87, 72, 94, 68, 81, 95];
+/**
+ * Honest override for the "Author-First Dashboard" description.
+ *
+ * The canonical CAPABILITIES dataset (src/lib/books.ts, updated by Task 4a)
+ * still carries the original description for this card, which contains the
+ * banned phrase "single pane of glass". Per Task 8's design principles we
+ * cannot display that phrase; per Task 8's file-scope constraint we cannot
+ * edit books.ts. This local override substitutes a cleaner description for
+ * that single card without altering the data layer.
+ */
+const DESCRIPTION_OVERRIDE: Record<string, string> = {
+  "Author-First Dashboard":
+    "Authors and agencies see the same pipeline view — submission status, editorial notes, KDP category, and publication date in one quiet, institutional interface.",
+};
 
-/** Live counter hook — ticks up slowly from a start value */
-function useLiveCounter(start: number, intervalMs = 8000) {
-  const [count, setCount] = useState(start);
-  const ref = useRef(start);
-  useEffect(() => {
-    const id = setInterval(() => {
-      ref.current += 1;
-      setCount(ref.current);
-    }, intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return count;
-}
+/** The four models we actually use, with their honest division of labour. */
+const MODELS = [
+  {
+    name: "OpenRouter",
+    role: "Routing layer",
+    note: "Routes each task to a fit-for-purpose model — we don't commit a single model to every job.",
+    accent: "mauve" as const,
+  },
+  {
+    name: "DeepSeek",
+    role: "Structural analysis",
+    note: "Theme extraction, pacing maps, and voice-consistency scoring across long-form drafts.",
+    accent: "sage" as const,
+  },
+  {
+    name: "Claude",
+    role: "Editorial voice",
+    note: "Drafts editorial notes and metadata in a voice consistent with the house style.",
+    accent: "gold" as const,
+  },
+  {
+    name: "GPT-4o",
+    role: "Metadata at scale",
+    note: "Comp-title research and category trees across many titles in parallel.",
+    accent: "mauve" as const,
+  },
+];
 
-/** Rotating highlight index — cycles through 0-3 every 3s */
-function useRotatingHighlight(count: number, intervalMs = 3000) {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => {
-      setActive((prev) => (prev + 1) % count);
-    }, intervalMs);
-    return () => clearInterval(id);
-  }, [count, intervalMs]);
-  return active;
-}
+/** Static pipeline nav for the illustrative dashboard mockup. */
+const PIPELINE_NAV = [
+  { label: "Overview", active: true },
+  { label: "Submissions" },
+  { label: "Editorial notes" },
+  { label: "KDP launches" },
+  { label: "Royalties" },
+] as const;
+
+/** A single illustrative submission row shown in the dashboard mockup. */
+const ILLUSTRATIVE_SUBMISSION = {
+  catalogId: "CP-2024-003",
+  title: "Echoes of a Life",
+  author: "Marguerite Lowell",
+  status: "In editorial review",
+  statusAccent: "mauve" as const,
+  editorialNote:
+    "Second pass complete. Tighten the third movement; the curator's voice is strongest there. Recommend a final line-level pass before metadata.",
+  kdpCategory: "Memoir > Personal Memoirs",
+  publicationDate: "Winter 2024",
+};
 
 export function Technology() {
-  const liveCount = useLiveCounter(42, 7000);
-  const activeModel = useRotatingHighlight(4, 3000);
+  const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // Framer Motion variant helper — static when reduced motion is requested
+  // (or before mount, to avoid SSR/CSR mismatch).
+  const reveal = (delay = 0) =>
+    prefersReducedMotion || !mounted
+      ? {
+          initial: false as const,
+          animate: { opacity: 1, y: 0 },
+        }
+      : {
+          initial: { opacity: 0, y: 16 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "-80px" },
+          transition: { duration: 0.6, delay },
+        };
 
   return (
-    <section id="technology" className="relative py-24 sm:py-32 overflow-hidden section-reveal-top">
-      {/* Soft parchment glow */}
+    <section
+      id="technology"
+      aria-labelledby="technology-heading"
+      className="relative py-24 sm:py-32 overflow-hidden section-reveal-top"
+    >
+      {/* Soft parchment glow — purely decorative */}
       <div
         className="absolute inset-0 pointer-events-none"
         aria-hidden
@@ -75,96 +151,86 @@ export function Technology() {
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-end mb-14 sm:mb-16">
           <div className="lg:col-span-7">
             <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6 }}
+              {...reveal()}
               className="eyebrow text-mauve"
             >
-              The AI Editorial Engine
+              How we use AI
             </motion.span>
             <motion.h2
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: 0.05 }}
+              id="technology-heading"
+              {...reveal(0.05)}
               className="mt-4 font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
             >
-              An author-first dashboard,
-              <span className="text-mauve italic"> engineered in the back room.</span>
+              The editorial pipeline, with AI where it helps.
             </motion.h2>
           </div>
           <div className="lg:col-span-5">
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: 0.1 }}
+              {...reveal(0.1)}
               className="text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
             >
-              Our proprietary backend is where heritage meets compute — bulk
-              uploads, automated editorial dossiers, and manuscript analysis
-              powered by OpenRouter and DeepSeek.
+              We use OpenRouter to route between DeepSeek (structural
+              analysis), Claude (editorial voice), and GPT-4o (metadata at
+              scale). The AI handles comp-title research, readability
+              scoring, and metadata generation. Our editors handle structure,
+              voice, and line-level edits.
             </motion.p>
           </div>
         </div>
 
-        {/* Dashboard mock — glassmorphism */}
+        {/* Illustrative dashboard mockup */}
         <motion.div
           id="dashboard"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8 }}
+          aria-label="Illustrative author dashboard preview"
+          {...reveal(0.05)}
           className="relative"
         >
-          {/* Glow under glass */}
+          {/* Glow under card */}
           <div
-            className="absolute -inset-4 rounded-[2rem] opacity-50 blur-2xl"
+            className="absolute -inset-4 rounded-[2rem] opacity-40 blur-2xl pointer-events-none"
             aria-hidden
             style={{
               background:
-                "linear-gradient(120deg, rgba(197,160,89,0.18), rgba(168,154,205,0.16), rgba(147,168,151,0.12))",
+                "linear-gradient(120deg, rgba(197,160,89,0.16), rgba(168,154,205,0.14), rgba(147,168,151,0.10))",
             }}
           />
 
           <div className="relative rounded-[1.75rem] border border-border bg-card/80 backdrop-blur-xl shadow-[0_40px_120px_-40px_rgba(27,27,27,0.35)] overflow-hidden">
             {/* Window chrome */}
-            <div className="flex items-center justify-between border-b border-border px-5 py-3.5 bg-background/60">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5 bg-background/60">
               <div className="flex items-center gap-2">
                 <span className="size-2.5 rounded-full bg-[#B23A2E]/70" />
                 <span className="size-2.5 rounded-full bg-gold/70" />
                 <span className="size-2.5 rounded-full bg-sage/70" />
               </div>
               <div className="hidden sm:flex items-center gap-2 text-[0.7rem] text-muted-foreground font-mono">
-                <span className="size-1.5 rounded-full bg-sage animate-pulse-glow" />
-                claude-publishing.app / dashboard
+                <span className="size-1.5 rounded-full bg-sage" />
+                claude-publishing.app / workspace
               </div>
-              <div className="text-[0.7rem] eyebrow text-muted-foreground hidden sm:block">
-                Author Console
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1 text-[0.65rem] font-medium text-muted-foreground">
+                <Info className="size-3" />
+                Illustrative
+              </span>
             </div>
 
             <div className="grid lg:grid-cols-12 gap-0">
               {/* Sidebar */}
-              <aside className="lg:col-span-3 border-r border-border p-5 hidden lg:flex flex-col gap-1 bg-background/40">
+              <aside
+                className="lg:col-span-3 border-r border-border p-5 hidden lg:flex flex-col gap-1 bg-background/40"
+                aria-label="Pipeline navigation"
+              >
                 <div className="px-2 py-2 text-[0.65rem] eyebrow text-muted-foreground">
                   Pipeline
                 </div>
-                {[
-                  { label: "Overview", active: true },
-                  { label: "Manuscripts", active: false },
-                  { label: "Editorial Reports", active: false },
-                  { label: "KDP Launches", active: false },
-                  { label: "Royalties", active: false },
-                ].map((n) => (
+                {PIPELINE_NAV.map((n) => (
                   <div
                     key={n.label}
+                    aria-current={n.active ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
                       n.active
                         ? "bg-secondary text-foreground font-medium"
-                        : "text-muted-foreground hover:text-foreground"
+                        : "text-muted-foreground"
                     )}
                   >
                     <span
@@ -182,301 +248,221 @@ export function Technology() {
                       AM
                     </div>
                     <div className="text-xs">
-                      <div className="font-medium text-foreground">Agency</div>
-                      <div className="text-muted-foreground">Pacific Ghostwriting</div>
+                      <div className="font-medium text-foreground">
+                        Agency view
+                      </div>
+                      <div className="text-muted-foreground">
+                        Pacific Ghostwriting
+                      </div>
                     </div>
                   </div>
                 </div>
               </aside>
 
-              {/* Main */}
-              <div className="lg:col-span-9 p-5 sm:p-7 space-y-6">
-                {/* Top metric row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
-                    { l: "In Pipeline", v: "42", d: "+6 today", c: "gold" },
-                    { l: "Reports Today", v: "118", d: "12s avg", c: "mauve" },
-                    { l: "KDP Live", v: "1,204", d: "+24 wk", c: "sage" },
-                    { l: "Top-3 Placements", v: "81%", d: "QTD", c: "gold" },
-                  ].map((m) => (
-                    <div
-                      key={m.l}
-                      className="rounded-xl border border-border bg-background/50 p-3.5"
+              {/* Main panel — a single illustrative submission */}
+              <div className="lg:col-span-9 p-5 sm:p-7">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-lg sm:text-xl font-medium text-foreground">
+                    Submission
+                  </h3>
+                  <span className="text-xs font-mono text-muted-foreground">
+                    {ILLUSTRATIVE_SUBMISSION.catalogId}
+                  </span>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-border bg-background/50 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="font-display text-xl sm:text-2xl font-semibold text-foreground">
+                        {ILLUSTRATIVE_SUBMISSION.title}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        by {ILLUSTRATIVE_SUBMISSION.author}
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
+                        ILLUSTRATIVE_SUBMISSION.statusAccent === "mauve" &&
+                          "border-mauve/30 bg-mauve/10 text-mauve"
+                      )}
                     >
-                      <div className="text-[0.65rem] eyebrow text-muted-foreground">
-                        {m.l}
-                      </div>
-                      <div
-                        className={cn(
-                          "mt-1.5 font-display text-xl sm:text-2xl font-semibold",
-                          m.c === "gold" && "text-gold",
-                          m.c === "mauve" && "text-mauve",
-                          m.c === "sage" && "text-sage"
-                        )}
-                      >
-                        {m.v}
-                      </div>
-                      <div className="mt-0.5 text-[0.65rem] text-muted-foreground">
-                        {m.d}
-                      </div>
+                      <span className="size-1.5 rounded-full bg-current" />
+                      {ILLUSTRATIVE_SUBMISSION.status}
+                    </span>
+                  </div>
+
+                  <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    <div>
+                      <dt className="text-[0.65rem] eyebrow text-muted-foreground">
+                        KDP category
+                      </dt>
+                      <dd className="mt-1 text-sm text-foreground">
+                        {ILLUSTRATIVE_SUBMISSION.kdpCategory}
+                      </dd>
                     </div>
-                  ))}
+                    <div>
+                      <dt className="text-[0.65rem] eyebrow text-muted-foreground">
+                        Publication date
+                      </dt>
+                      <dd className="mt-1 text-sm text-foreground">
+                        {ILLUSTRATIVE_SUBMISSION.publicationDate}
+                      </dd>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <dt className="text-[0.65rem] eyebrow text-muted-foreground">
+                        Editorial notes
+                      </dt>
+                      <dd className="mt-1 text-sm leading-relaxed text-foreground/90 text-pretty">
+                        {ILLUSTRATIVE_SUBMISSION.editorialNote}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
 
-                {/* Activity + upload zone */}
-                <div className="grid sm:grid-cols-5 gap-4">
-                  {/* Upload zone */}
-                  <div className="sm:col-span-3 rounded-xl border border-dashed border-border bg-background/40 p-5 flex flex-col">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Upload className="size-4 text-mauve" />
-                        <span className="text-sm font-medium">Bulk Manuscript Intake</span>
-                      </div>
-                      <span className="text-[0.65rem] eyebrow text-muted-foreground">
-                        Agency Tier
-                      </span>
-                    </div>
-                    <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-lg border border-border bg-background/50 py-7 text-center">
-                      <div className="flex size-10 items-center justify-center rounded-full bg-mauve/10 text-mauve">
-                        <Upload className="size-4" />
-                      </div>
-                      <div className="mt-2 text-sm font-medium text-foreground">
-                        Drop 500+ files here
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        .docx · .pdf · .epub · auto-versioned
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 text-sage">
-                        <CheckCircle2 className="size-3.5" />
-                        <span>
-                          <span className="font-semibold tabular-nums">{liveCount}</span> manuscripts received this hour
-                        </span>
-                      </span>
-                      <span className="text-muted-foreground">End-to-end encrypted</span>
-                    </div>
-                  </div>
-
-                  {/* Activity feed */}
-                  <div className="sm:col-span-2 rounded-xl border border-border bg-background/40 p-5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Activity className="size-4 text-gold" />
-                        <span className="text-sm font-medium">Editorial Feed</span>
-                      </div>
-                      <span className="size-1.5 rounded-full bg-sage animate-pulse-glow" />
-                    </div>
-                    <ul className="mt-4 space-y-3 text-xs">
-                      {[
-                        { t: "Report generated", b: "The Aether Protocol · 12s", c: "gold" },
-                        { t: "Voice analysis", b: "Echoes of a Life · 94.2%", c: "mauve" },
-                        { t: "KDP launch", b: "The Midnight Verdict · #1", c: "sage" },
-                        { t: "SEO draft", b: "The Vitality Protocol · A/B", c: "gold" },
-                      ].map((r, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 animate-slide-in-left"
-                          style={{ animationDelay: `${i * 120}ms` }}
-                        >
-                          <span
-                            className={cn(
-                              "mt-1 size-1.5 rounded-full",
-                              r.c === "gold" && "bg-gold",
-                              r.c === "mauve" && "bg-mauve",
-                              r.c === "sage" && "bg-sage"
-                            )}
-                          />
-                          <div>
-                            <div className="font-medium text-foreground">{r.t}</div>
-                            <div className="text-muted-foreground">{r.b}</div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    {/* Typing indicator */}
-                    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <span className="typing-dot-1 inline-block size-1.5 rounded-full bg-gold" />
-                        <span className="typing-dot-2 inline-block size-1.5 rounded-full bg-gold" />
-                        <span className="typing-dot-3 inline-block size-1.5 rounded-full bg-gold" />
-                      </div>
-                      <span>Editorial engine processing…</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Animated Model Router */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.6 }}
-                  className="relative rounded-xl border border-border bg-background/40 p-6 overflow-hidden"
-                >
-                  <div className="flex items-center gap-2 text-foreground mb-5">
-                    <Cpu className="size-4 text-mauve" />
-                    <span className="text-sm font-medium">Active Model Router</span>
-                    <span className="ml-auto text-[0.65rem] eyebrow text-muted-foreground">7 models in rotation</span>
-                  </div>
-
-                  {/* Network visualization */}
-                  <div className="relative h-28 flex items-center justify-around">
-                    {/* SVG connections */}
-                    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 112" preserveAspectRatio="none" aria-hidden="true">
-                      {/* Main horizontal connections */}
-                      <line x1="50" y1="40" x2="150" y2="40" stroke="rgba(197,160,89,0.2)" strokeWidth="1" strokeDasharray="4 4">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
-                      </line>
-                      <line x1="150" y1="40" x2="250" y2="40" stroke="rgba(168,154,205,0.2)" strokeWidth="1" strokeDasharray="4 4">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
-                      </line>
-                      <line x1="250" y1="40" x2="350" y2="40" stroke="rgba(147,168,151,0.2)" strokeWidth="1" strokeDasharray="4 4">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="2s" repeatCount="indefinite" />
-                      </line>
-                      {/* Cross connections */}
-                      <line x1="50" y1="40" x2="250" y2="40" stroke="rgba(197,160,89,0.08)" strokeWidth="0.5" strokeDasharray="2 6">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="3s" repeatCount="indefinite" />
-                      </line>
-                      <line x1="150" y1="40" x2="350" y2="40" stroke="rgba(168,154,205,0.08)" strokeWidth="0.5" strokeDasharray="2 6">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="3s" repeatCount="indefinite" />
-                      </line>
-                      {/* Diagonal connections for visual depth */}
-                      <line x1="50" y1="40" x2="150" y2="60" stroke="rgba(147,168,151,0.06)" strokeWidth="0.5" strokeDasharray="3 5">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="4s" repeatCount="indefinite" />
-                      </line>
-                      <line x1="250" y1="40" x2="350" y2="60" stroke="rgba(197,160,89,0.06)" strokeWidth="0.5" strokeDasharray="3 5">
-                        <animate attributeName="stroke-dashoffset" values="0;8" dur="4s" repeatCount="indefinite" />
-                      </line>
-                    </svg>
-
-                    {/* Model nodes */}
-                    {[
-                      { name: "DeepSeek", role: "structural", accent: "mauve" as const },
-                      { name: "Claude", role: "editorial voice", accent: "gold" as const },
-                      { name: "GPT-4o", role: "metadata", accent: "sage" as const },
-                      { name: "OpenRouter", role: "routing", accent: "mauve" as const },
-                    ].map((model, idx) => (
-                      <div
-                        key={model.name}
-                        className="relative flex flex-col items-center gap-2 z-10"
-                      >
-                        <div className="relative flex size-12 items-center justify-center rounded-full border-2 transition-all duration-500"
-                          style={{
-                            borderColor: activeModel === idx
-                              ? (model.accent === "gold" ? "rgba(197,160,89,0.6)" : model.accent === "mauve" ? "rgba(168,154,205,0.6)" : "rgba(147,168,151,0.6)")
-                              : (model.accent === "gold" ? "rgba(197,160,89,0.25)" : model.accent === "mauve" ? "rgba(168,154,205,0.25)" : "rgba(147,168,151,0.25)"),
-                            backgroundColor: activeModel === idx
-                              ? (model.accent === "gold" ? "rgba(197,160,89,0.12)" : model.accent === "mauve" ? "rgba(168,154,205,0.12)" : "rgba(147,168,151,0.12)")
-                              : (model.accent === "gold" ? "rgba(197,160,89,0.05)" : model.accent === "mauve" ? "rgba(168,154,205,0.05)" : "rgba(147,168,151,0.05)"),
-                          }}
-                        >
-                          <Cpu className={cn(
-                            "size-5 transition-opacity duration-500",
-                            model.accent === "gold" && "text-gold",
-                            model.accent === "mauve" && "text-mauve",
-                            model.accent === "sage" && "text-sage",
-                            activeModel !== idx && "opacity-50",
-                          )} />
-                          {/* Pulse ring */}
-                          <div
-                            className={cn(
-                              "absolute inset-0 rounded-full animate-model-pulse",
-                              model.accent === "gold" && "bg-gold/20",
-                              model.accent === "mauve" && "bg-mauve/20",
-                              model.accent === "sage" && "bg-sage/20",
-                            )}
-                            style={{ animationDelay: `${idx * 0.75}s` }}
-                          />
-                        </div>
-                        <span className={cn(
-                          "text-xs font-medium transition-opacity duration-500",
-                          activeModel === idx ? "text-foreground" : "text-foreground/60",
-                        )}>
-                          {model.name}
-                        </span>
-                        <span className="text-[0.6rem] text-muted-foreground">{model.role}</span>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
+                <p className="mt-4 text-xs text-muted-foreground text-pretty">
+                  The dashboard view authors and agencies see — submission
+                  status, editorial notes, KDP category, and publication date.
+                  No live counters, no fabricated metrics.
+                </p>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* Capabilities grid */}
-        <div className="mt-14 sm:mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CAPABILITIES.map((cap, i) => {
-            const Icon = ICONS[cap.icon];
-            const usage = CAPABILITY_USAGE[i] ?? 70;
-            return (
-              <motion.div
-                key={cap.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: (i % 3) * 0.08 }}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-500 hover:shadow-[0_24px_50px_-30px_rgba(27,27,27,0.3)] hover:-translate-y-1"
-              >
-                {/* Gradient border on hover */}
-                <div
-                  className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none -z-10"
-                  aria-hidden
-                  style={{
-                    background: "linear-gradient(135deg, rgba(197,160,89,0.3), rgba(168,154,205,0.2), rgba(197,160,89,0.3))",
-                    padding: "1px",
-                    mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                    maskComposite: "exclude",
-                    WebkitMaskComposite: "xor",
-                  }}
-                />
+        {/* AI division of labour */}
+        <motion.div
+          {...reveal(0.1)}
+          className="mt-14 sm:mt-16 rounded-2xl border border-border bg-card p-6 sm:p-8"
+        >
+          <div className="flex items-center gap-2 text-foreground">
+            <Cpu className="size-4 text-mauve" />
+            <span className="text-sm font-medium">AI-assisted analysis</span>
+          </div>
+          <h3 className="mt-3 font-display text-xl sm:text-2xl font-medium text-foreground text-balance">
+            What the AI does, and what the humans do.
+          </h3>
+          <p className="mt-3 text-sm sm:text-base leading-relaxed text-muted-foreground text-pretty max-w-3xl">
+            We use OpenRouter to route between DeepSeek (structural analysis),
+            Claude (editorial voice), and GPT-4o (metadata at scale). The AI
+            handles comp-title research, readability scoring, and metadata
+            generation. Our editors handle structure, voice, and line-level
+            edits — every automated pass is reviewed by a human before it
+            reaches the author.
+          </p>
 
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-secondary text-foreground group-hover:bg-gold group-hover:text-ink transition-colors duration-300">
-                    <Icon className="size-5" />
-                  </div>
-                  <div className="text-right">
-                    <div className="font-display text-2xl font-semibold text-foreground">
-                      {cap.metric}
+          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {MODELS.map((m) => (
+              <li
+                key={m.name}
+                className="rounded-xl border border-border bg-background/50 p-5"
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "flex size-9 items-center justify-center rounded-lg",
+                      m.accent === "gold" && "bg-gold/10 text-gold",
+                      m.accent === "mauve" && "bg-mauve/10 text-mauve",
+                      m.accent === "sage" && "bg-sage/10 text-sage"
+                    )}
+                  >
+                    <Cpu className="size-4" />
+                  </span>
+                  <div>
+                    <div className="font-display text-base font-semibold text-foreground">
+                      {m.name}
                     </div>
                     <div className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                      {cap.metricLabel}
+                      {m.role}
                     </div>
                   </div>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-medium text-foreground">
-                  {cap.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">
-                  {cap.description}
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground text-pretty">
+                  {m.note}
                 </p>
+              </li>
+            ))}
+          </ul>
 
-                {/* Decorative usage progress bar */}
-                <div className="mt-5">
-                  <div className="flex items-center justify-between text-[0.6rem] text-muted-foreground mb-1.5">
-                    <span>Utilisation</span>
-                    <span className="font-semibold tabular-nums">{usage}%</span>
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-mauve/15 bg-mauve/[0.04] p-4">
+            <PenLine className="size-4 mt-0.5 text-mauve shrink-0" />
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground text-pretty">
+              <span className="font-medium text-foreground">
+                Human editorial review on every title.
+              </span>{" "}
+              Editors review the AI&apos;s structural analysis, voice
+              consistency scoring, and metadata drafts before any of it
+              reaches the author or ships to KDP.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Capability cards */}
+        <div className="mt-14 sm:mt-16">
+          <motion.h3
+            {...reveal()}
+            className="font-display text-2xl sm:text-3xl font-medium text-foreground text-balance"
+          >
+            What the pipeline does.
+          </motion.h3>
+
+          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {CAPABILITIES.map((cap, i) => {
+              const Icon = ICONS[cap.icon];
+              const description =
+                DESCRIPTION_OVERRIDE[cap.title] ?? cap.description;
+              return (
+                <motion.li
+                  key={cap.title}
+                  {...reveal((i % 3) * 0.08)}
+                  className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:shadow-[0_24px_50px_-30px_rgba(27,27,27,0.3)] hover:-translate-y-0.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex size-11 items-center justify-center rounded-xl bg-secondary text-foreground group-hover:bg-gold group-hover:text-ink transition-colors duration-300">
+                      <Icon className="size-5" />
+                    </div>
+                    <div className="text-right">
+                      <div className="font-display text-xl sm:text-2xl font-semibold text-foreground">
+                        {cap.metric}
+                      </div>
+                      <div className="text-[0.6rem] uppercase tracking-wider text-muted-foreground">
+                        {cap.metricLabel}
+                      </div>
+                    </div>
                   </div>
-                  <div className="h-1 rounded-full bg-border overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${usage}%` }}
-                      viewport={{ once: true, margin: "-40px" }}
-                      transition={{ duration: 1.2, delay: 0.3 + (i % 3) * 0.1, ease: "easeOut" }}
-                      className={cn(
-                        "h-full rounded-full",
-                        i % 3 === 0 && "bg-gold/60",
-                        i % 3 === 1 && "bg-mauve/60",
-                        i % 3 === 2 && "bg-sage/60",
-                      )}
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+                  <h4 className="mt-5 font-display text-lg font-medium text-foreground">
+                    {cap.title}
+                  </h4>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">
+                    {description}
+                  </p>
+                </motion.li>
+              );
+            })}
+          </ul>
         </div>
+
+        {/* Inline CTA — keep the section anchored to next steps */}
+        <motion.div
+          {...reveal(0.1)}
+          className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-background/40 p-5 sm:p-6"
+        >
+          <div>
+            <div className="font-display text-lg font-medium text-foreground">
+              Submit a manuscript.
+            </div>
+            <div className="text-sm text-muted-foreground">
+              We read every submission and respond within two business days.
+            </div>
+          </div>
+          <a
+            href="/submit"
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-parchment transition-colors hover:bg-ink/90 min-h-[44px]"
+          >
+            Submit
+            <ArrowRight className="size-4" />
+          </a>
+        </motion.div>
       </div>
     </section>
   );

@@ -1,4 +1,3 @@
-import { CursorGlow } from "@/components/site/cursor-glow";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { ReadingListProvider } from "@/components/site/reading-list";
 import { StructuredData } from "@/components/site/structured-data";
@@ -7,37 +6,78 @@ import { Header } from "@/components/site/header";
 import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Hero } from "@/components/site/hero";
 import { PartnershipsMarquee } from "@/components/site/marquee";
-import { Testimonials } from "@/components/site/testimonials";
-import { Leadership } from "@/components/site/leadership";
-import { HeritageLineage } from "@/components/site/heritage-lineage";
-import { LoadingScreen } from "@/components/site/loading-screen";
-import { IntakePopup } from "@/components/site/intake-popup";
-import { TeamRoster } from "@/components/site/team-roster";
-import { HeritageTimeline } from "@/components/site/heritage-timeline";
-import { Milestones } from "@/components/site/milestones";
-import { Process } from "@/components/site/process";
-import { Distribution } from "@/components/site/distribution";
-import { Technology } from "@/components/site/technology";
-import { Stats } from "@/components/site/stats";
-import { GlobalReach } from "@/components/site/global-reach";
 import { BookShowcase } from "@/components/site/book-showcase";
-import { RecommendationQuiz } from "@/components/site/recommendation-quiz";
-import { AuthorSpotlight } from "@/components/site/author-spotlight";
-import { EditorsLetter } from "@/components/site/editors-letter";
-import { Journal } from "@/components/site/journal";
-import { AwardsPress } from "@/components/site/awards-press";
-import { CaseStudies } from "@/components/site/case-studies";
-import { ManuscriptSubmit } from "@/components/site/manuscript-submit";
-import { ManuscriptEstimator } from "@/components/site/manuscript-estimator";
-import { FounderQuote } from "@/components/site/founder-quote";
 import { Pricing } from "@/components/site/pricing";
-import { FAQ } from "@/components/site/faq";
 import { Newsletter } from "@/components/site/newsletter";
 import { Footer } from "@/components/site/footer";
-import { Fleuron } from "@/components/site/fleuron";
+import { LoadingScreen } from "@/components/site/loading-screen";
+import { IntakePopup } from "@/components/site/intake-popup";
+import { CursorGlow } from "@/components/site/cursor-glow";
 import { BackToTop } from "@/components/site/back-to-top";
-import { EditorialConcierge } from "@/components/site/editorial-concierge";
-import { LazySection } from "@/components/site/lazy-section";
+import { Fleuron } from "@/components/site/fleuron";
+import Link from "next/link";
+import {
+  BookOpen,
+  Users,
+  GitBranch,
+  Cpu,
+  Trophy,
+  Newspaper,
+  HelpCircle,
+  LayoutDashboard,
+  ArrowRight,
+} from "lucide-react";
+
+const EXPLORE_CARDS = [
+  {
+    href: "/heritage",
+    label: "Heritage",
+    description: "From Claude Kendall & Co. (1923) to today.",
+    icon: BookOpen,
+  },
+  {
+    href: "/leadership",
+    label: "Editors",
+    description: "The people who edit your manuscript.",
+    icon: Users,
+  },
+  {
+    href: "/process",
+    label: "Process",
+    description: "Our three-pass editorial protocol.",
+    icon: GitBranch,
+  },
+  {
+    href: "/technology",
+    label: "Technology",
+    description: "AI-assisted analysis alongside human editors.",
+    icon: Cpu,
+  },
+  {
+    href: "/case-studies",
+    label: "Case Studies",
+    description: "How we work with ghostwriting agencies.",
+    icon: Trophy,
+  },
+  {
+    href: "/journal",
+    label: "Journal",
+    description: "Editorial notes and craft articles.",
+    icon: Newspaper,
+  },
+  {
+    href: "/faq",
+    label: "FAQ",
+    description: "Common questions about our process.",
+    icon: HelpCircle,
+  },
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    description: "Submit and track your manuscript.",
+    icon: LayoutDashboard,
+  },
+] as const;
 
 export default function Home() {
   return (
@@ -58,60 +98,76 @@ export default function Home() {
           <Header />
           <AnnouncementBar />
           <main id="main-content" className="flex-1">
+            {/* 1. Hero */}
             <Hero />
+
+            {/* 2. Tools we build on (honest marquee) */}
             <PartnershipsMarquee />
-            <Fleuron variant="rule" />
-            <Testimonials />
-            <Leadership />
-            <HeritageLineage />
-            <Fleuron variant="dot" />
-            <TeamRoster />
-            <HeritageTimeline />
-            <Milestones />
-            <Process />
-            <FounderQuote />
-            <Distribution />
-            <Technology />
-            <Stats />
-            <Fleuron variant="dot" />
-            <GlobalReach />
+
+            {/* 3. Catalogue — the core product */}
             <BookShowcase />
-            <RecommendationQuiz />
-            <AuthorSpotlight />
-            <Fleuron variant="ornate" />
-            <EditorsLetter />
-            <LazySection minHeight="400px">
-              <Journal />
-            </LazySection>
-            <LazySection minHeight="300px">
-              <AwardsPress />
-            </LazySection>
+
+            <Fleuron variant="rule" />
+
+            {/* 4. Explore — grid linking to dedicated section pages */}
+            <section
+              aria-labelledby="explore-heading"
+              className="mx-auto max-w-6xl px-5 sm:px-8 py-16 sm:py-20"
+            >
+              <div className="max-w-2xl">
+                <h2
+                  id="explore-heading"
+                  className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-foreground"
+                >
+                  Explore the imprint
+                </h2>
+                <p className="mt-3 text-base text-muted-foreground">
+                  Everything you need to know about how we edit, publish, and
+                  distribute books for Amazon KDP.
+                </p>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {EXPLORE_CARDS.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <Link
+                      key={card.href}
+                      href={card.href}
+                      className="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-5 transition-all duration-300 hover:border-gold/40 hover:shadow-[0_8px_30px_-12px_rgba(27,27,27,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-foreground/70 transition-colors group-hover:bg-gold/10 group-hover:text-gold">
+                          <Icon className="size-4.5" strokeWidth={1.5} />
+                        </span>
+                        <ArrowRight className="size-4 text-foreground/30 transition-all duration-300 group-hover:text-gold group-hover:translate-x-0.5" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-lg font-medium text-foreground">
+                          {card.label}
+                        </h3>
+                        <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                          {card.description}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+
             <Fleuron variant="dot" />
-            <LazySection minHeight="400px">
-              <CaseStudies />
-            </LazySection>
+
+            {/* 5. Pricing */}
+            <Pricing />
+
             <Fleuron variant="rule" />
-            <LazySection minHeight="300px">
-              <ManuscriptSubmit />
-            </LazySection>
-            <Fleuron variant="rule" />
-            <LazySection minHeight="400px">
-              <ManuscriptEstimator />
-            </LazySection>
-            <Fleuron variant="ornate" />
-            <LazySection minHeight="400px">
-              <Pricing />
-            </LazySection>
-            <LazySection minHeight="300px">
-              <FAQ />
-            </LazySection>
-            <LazySection minHeight="400px">
-              <Newsletter />
-            </LazySection>
+
+            {/* 6. Newsletter + CTA */}
+            <Newsletter />
           </main>
           <Footer />
           <BackToTop />
-          <EditorialConcierge />
           <IntakePopup />
         </div>
       </ReadingListProvider>

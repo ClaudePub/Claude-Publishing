@@ -1,56 +1,76 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+
+const STORAGE_KEY = "cp-loading-shown";
 
 /**
- * LoadingScreen — a brief, elegant intro animation shown on first load.
+ * LoadingScreen — a brief, elegant intro shown on first load of a
+ * browser session.
  *
- * The Claude Publishing mark draws itself with a sweeping gold stroke
- * (evoking a quill signing a manuscript), the wordmark fades in beneath,
- * and a thin gold rule "writes" across the width — similar in spirit to
- * the Claude (Anthropic) fable/loading aesthetic: calm, deliberate,
- * ink-on-paper.
+ * The Claude Publishing mark "writes" itself in ~450ms via SVG path
+ * stroke animation, the wordmark fades in beneath it, and the whole
+ * overlay fades out by 600ms. A small "Skip" button in the bottom
+ * right lets impatient users dismiss it immediately. Body scroll is
+ * locked only for the duration of the visible animation.
  *
- * Persists ~2.4s then fades. Dismissed early if the user presses a key
- * or clicks. After the first session display, a sessionStorage flag
- * suppresses it for subsequent in-app navigations within the same tab.
+ * Honours `prefers-reduced-motion`: when set, the mark renders
+ * statically and the overlay fades after 200ms.
+ *
+ * Persists a sessionStorage flag so the intro plays at most once per
+ * session — subsequent in-app navigations within the same tab skip it.
  */
-const STORAGE_KEY = "cp-loaded-once";
-
 export function LoadingScreen() {
+  const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    // Only show on the first load of a session
+    // Skip entirely if already shown this session.
     if (sessionStorage.getItem(STORAGE_KEY)) {
       setVisible(false);
       return;
     }
 
+    const totalMs = reduceMotion ? 220 : 620;
+    const fadeMs = reduceMotion ? 200 : 420;
+
     const timer = setTimeout(() => {
       setVisible(false);
       sessionStorage.setItem(STORAGE_KEY, "1");
-    }, 2600);
+    }, totalMs);
 
-    const onKey = () => {
+    const dismiss = () => {
       setVisible(false);
       sessionStorage.setItem(STORAGE_KEY, "1");
       clearTimeout(timer);
     };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("click", onKey);
 
-    // Prevent body scroll while loading
-    if (visible) document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", dismiss);
+
+    // Lock body scroll only while the overlay is visible. We unlock
+    // immediately after the dismiss timer fires (the AnimatePresence
+    // exit handles the visual fade).
+    document.body.style.overflow = "hidden";
+    const unlock = setTimeout(
+      () => {
+        document.body.style.overflow = "";
+      },
+      Math.min(totalMs, 600)
+    );
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("click", onKey);
+      clearTimeout(unlock);
+      window.removeEventListener("keydown", dismiss);
       document.body.style.overflow = "";
     };
-  }, [visible]);
+  }, [reduceMotion]);
+
+  const handleSkip = () => {
+    setVisible(false);
+    sessionStorage.setItem(STORAGE_KEY, "1");
+  };
 
   return (
     <AnimatePresence>
@@ -58,33 +78,33 @@ export function LoadingScreen() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          transition={{ duration: reduceMotion ? 0.2 : 0.4, ease: "easeInOut" }}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-background"
           role="status"
           aria-live="polite"
           aria-label="Loading Claude Publishing"
         >
-          {/* Ambient gradient */}
+          {/* Soft ambient gradient — static */}
           <div
             className="absolute inset-0 pointer-events-none"
-            aria-hidden
+            aria-hidden="true"
             style={{
               background:
-                "radial-gradient(700px 400px at 50% 45%, rgba(197,160,89,0.12), transparent 70%)",
+                "radial-gradient(560px 320px at 50% 45%, rgba(197,160,89,0.10), transparent 70%)",
             }}
           />
 
-          <div className="relative flex flex-col items-center gap-6">
-            {/* Animated mark — quill draws the book */}
+          <div className="relative flex flex-col items-center gap-5">
+            {/* Logo mark — quill writes the open book */}
             <svg
-              width="84"
-              height="84"
+              width="72"
+              height="72"
               viewBox="0 0 48 48"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              {/* Outer ring — draws first */}
+              {/* Outer ring — institutional frame */}
               <motion.circle
                 cx="24"
                 cy="24"
@@ -93,9 +113,9 @@ export function LoadingScreen() {
                 strokeOpacity="0.18"
                 strokeWidth="1"
                 fill="none"
-                initial={{ pathLength: 0, opacity: 0 }}
+                initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1, ease: "easeInOut" }}
+                transition={{ duration: 0.32, ease: "easeInOut" }}
               />
               {/* Inner gold ring */}
               <motion.circle
@@ -106,12 +126,12 @@ export function LoadingScreen() {
                 strokeOpacity="0.25"
                 strokeWidth="0.6"
                 fill="none"
-                initial={{ pathLength: 0, opacity: 0 }}
+                initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1, delay: 0.2, ease: "easeInOut" }}
+                transition={{ duration: 0.32, delay: 0.08, ease: "easeInOut" }}
               />
 
-              {/* Left book page — drawn with quill motion */}
+              {/* Left book page */}
               <motion.path
                 d="M24 16C20.5 14 16 13.5 12 14.5C11.8 19 12.5 23 15 26C18 25 21.5 24 24 22.5V16Z"
                 stroke="#1B1B1B"
@@ -119,9 +139,9 @@ export function LoadingScreen() {
                 strokeLinejoin="round"
                 strokeOpacity="0.85"
                 fill="none"
-                initial={{ pathLength: 0 }}
+                initial={reduceMotion ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.9, delay: 0.5, ease: "easeInOut" }}
+                transition={{ duration: 0.28, delay: 0.12, ease: "easeInOut" }}
               />
               {/* Right book page */}
               <motion.path
@@ -131,9 +151,9 @@ export function LoadingScreen() {
                 strokeLinejoin="round"
                 strokeOpacity="0.85"
                 fill="none"
-                initial={{ pathLength: 0 }}
+                initial={reduceMotion ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.9, delay: 0.7, ease: "easeInOut" }}
+                transition={{ duration: 0.28, delay: 0.2, ease: "easeInOut" }}
               />
 
               {/* Spine */}
@@ -142,12 +162,12 @@ export function LoadingScreen() {
                 stroke="#1B1B1B"
                 strokeWidth="1.6"
                 strokeLinecap="round"
-                initial={{ pathLength: 0 }}
+                initial={reduceMotion ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.4, delay: 1.1, ease: "easeInOut" }}
+                transition={{ duration: 0.14, delay: 0.3, ease: "easeInOut" }}
               />
 
-              {/* Gold quill feather — the "writing" element */}
+              {/* Gold quill feather */}
               <motion.path
                 d="M24 12C22 14 20.5 16.5 20 19.5C21.5 18.5 23 17.5 24 16C25 17.5 26.5 18.5 28 19.5C27.5 16.5 26 14 24 12Z"
                 fill="#C5A059"
@@ -155,9 +175,9 @@ export function LoadingScreen() {
                 stroke="#C5A059"
                 strokeWidth="0.5"
                 strokeLinejoin="round"
-                initial={{ scale: 0, opacity: 0 }}
+                initial={reduceMotion ? false : { scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.18, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: "24px 16px" }}
               />
 
@@ -167,44 +187,57 @@ export function LoadingScreen() {
                 cy="24"
                 r="1.8"
                 fill="#C5A059"
-                initial={{ scale: 0 }}
+                initial={reduceMotion ? false : { scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ duration: 0.3, delay: 1.7 }}
+                transition={{ duration: 0.12, delay: 0.42 }}
               />
             </svg>
 
-            {/* Wordmark — fades in letter by letter */}
-            <div className="flex flex-col items-center gap-1">
+            {/* Wordmark — left-to-right mask reveal */}
+            <div className="relative overflow-hidden">
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 1.2 }}
-                className="font-display text-2xl font-semibold tracking-tight text-foreground"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, delay: 0.18 }}
+                className="font-display text-xl font-semibold tracking-tight text-foreground"
               >
                 Claude{" "}
                 <span className="text-gradient-gold italic">Publishing</span>
               </motion.div>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 1.5 }}
-                className="eyebrow text-[0.6rem] text-muted-foreground"
-                style={{ letterSpacing: "0.34em" }}
-              >
-                Est. 1923 · Heritage · Intelligence
-              </motion.div>
+              {/* Left-to-right reveal sweep — moves across the wordmark */}
+              {!reduceMotion && (
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-background"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "100%" }}
+                  transition={{ duration: 0.42, delay: 0.12, ease: "easeInOut" }}
+                />
+              )}
             </div>
 
-            {/* Writing rule — gold line that "writes" across */}
-            <div className="relative h-px w-48 bg-border/60 overflow-hidden">
+            {/* Hairline rule — writes across quickly */}
+            <div className="relative h-px w-32 bg-border/60 overflow-hidden" aria-hidden="true">
               <motion.div
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-gold via-gold to-transparent"
-                initial={{ width: 0 }}
+                initial={reduceMotion ? false : { width: 0 }}
                 animate={{ width: "100%" }}
-                transition={{ duration: 1.8, delay: 0.4, ease: "easeInOut" }}
+                transition={{ duration: 0.36, delay: 0.16, ease: "easeInOut" }}
+                style={reduceMotion ? { width: "100%" } : undefined}
               />
             </div>
           </div>
+
+          {/* Skip button — small, bottom-right */}
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="absolute bottom-5 right-5 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1.5 text-xs font-medium text-foreground/70 hover:text-foreground hover:bg-secondary hover:border-gold/40 transition-colors"
+            aria-label="Skip intro animation"
+          >
+            Skip
+            <span aria-hidden="true">→</span>
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

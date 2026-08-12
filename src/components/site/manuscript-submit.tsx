@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,9 +15,6 @@ import {
   User,
   X,
   Sparkles,
-  BarChart3,
-  BookOpen,
-  Layers,
   type LucideIcon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -36,15 +33,15 @@ import { GENRES, type Genre } from "@/lib/books";
 import { useToast } from "@/hooks/use-toast";
 
 /**
- * Manuscript Submission — multi-step editorial intake form.
+ * Manuscript Submission — three-step editorial intake form.
  *
- * A three-step wizard: Upload → Details → AI Analysis + Review & Submit.
- * On submit the card collapses into a success state with a generated
- * tracking ID.
+ * Steps: Manuscript (optional file) → Author & details → Review & submit.
+ * On submit the form POSTs to /api/submit with type "manuscript" and
+ * collapses into a success state showing a tracking ID.
  *
- * All state lives in `useState` — no API calls, no external stores.
- * Built to feel like the start of a serious editorial intake
- * conversation rather than a marketing form.
+ * Form state is persisted to localStorage so a refresh doesn't lose
+ * the user's progress. The file input is optional — we ask for the
+ * manuscript after the first read, once an editor is assigned.
  */
 
 // ---------------------------------------------------------------------------
@@ -99,6 +96,7 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const ACCEPTED_EXT = [".pdf", ".doc", ".docx", ".txt", ".epub"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WORDS_PER_PAGE = 250;
+const STORAGE_KEY = "cp-manuscript-submit";
 
 const INITIAL_STATE: FormState = {
   name: "",
@@ -117,6 +115,72 @@ const INITIAL_STATE: FormState = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** Fields we persist to localStorage. `file` is intentionally excluded —
+ *  it can't be safely serialised and we don't want to store uploads locally. */
+type PersistedFormState = Omit<FormState, "file">;
+
+function loadPersistedState(): PersistedFormState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PersistedFormState>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      email: typeof parsed.email === "string" ? parsed.email : "",
+      role:
+        parsed.role === "author" ||
+        parsed.role === "agent" ||
+        parsed.role === "editor"
+          ? parsed.role
+          : "",
+      organization:
+        typeof parsed.organization === "string" ? parsed.organization : "",
+      workingTitle:
+        typeof parsed.workingTitle === "string" ? parsed.workingTitle : "",
+      genre:
+        parsed.genre && (GENRES as readonly string[]).includes(parsed.genre as Genre)
+          ? (parsed.genre as Genre)
+          : "",
+      wordCount: typeof parsed.wordCount === "string" ? parsed.wordCount : "",
+      pitch: typeof parsed.pitch === "string" ? parsed.pitch : "",
+      synopsis: typeof parsed.synopsis === "string" ? parsed.synopsis : "",
+      referral:
+        parsed.referral === "agency" ||
+        parsed.referral === "author-referral" ||
+        parsed.referral === "press" ||
+        parsed.referral === "search" ||
+        parsed.referral === "other"
+          ? parsed.referral
+          : "",
+      confirmRights: parsed.confirmRights === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function persistState(state: FormState) {
+  if (typeof window === "undefined") return;
+  try {
+    const { file: _file, ...rest } = state;
+    void _file;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
+  } catch {
+    // localStorage may be unavailable (private mode, quota). Non-blocking.
+  }
+}
+
+function clearPersistedState() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Non-blocking.
+  }
+}
+
 const stepVariants = {
   enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 28 : -28 }),
   center: { opacity: 1, x: 0 },
@@ -124,19 +188,23 @@ const stepVariants = {
 };
 
 // ---------------------------------------------------------------------------
-// AI Analysis — simulated data
+// What happens next — honest preview of the editorial review
 // ---------------------------------------------------------------------------
 
-const AI_ANALYSIS = {
-  voiceScore: 94.2,
-  structuralRating: "A+",
-  estimatedWords: 82400,
-  comparableTitles: [
-    "The Midnight Library — Matt Haig",
-    "Circe — Madeline Miller",
-    "The Goldfinch — Donna Tartt",
-  ],
-} as const;
+const NEXT_STEPS: { title: string; body: string }[] = [
+  {
+    title: "An editor reads it",
+    body: "A senior editor reads the manuscript end to end and writes up structural notes — pacing, argument, where the book is strong and where it isn't.",
+  },
+  {
+    title: "AI-assisted analysis runs alongside",
+    body: "Models handle comp-title research, readability scoring, and a first pass at metadata. Every output is reviewed by an editor before it goes anywhere near the manuscript.",
+  },
+  {
+    title: "We send a formal quote",
+    body: "You get a response within two business days with the structural notes, the recommended tier, and a formal quote. No obligation.",
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -206,6 +274,8 @@ const selectTriggerClass =
 // ---------------------------------------------------------------------------
 
 export function ManuscriptSubmit() {
+  const [mounted, setMounted] = React.useState(false);
+  const reduceMotion = useReducedMotion();
   const [activeStep, setActiveStep] = React.useState(1);
   const [direction, setDirection] = React.useState(1);
   const [form, setForm] = React.useState<FormState>(INITIAL_STATE);
@@ -214,9 +284,23 @@ export function ManuscriptSubmit() {
   const [isDragActive, setIsDragActive] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [trackingId, setTrackingId] = React.useState("");
-  const [aiPhase, setAiPhase] = React.useState<"idle" | "analysing" | "done">("idle");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Restore from localStorage on first mount (client-only).
+  React.useEffect(() => {
+    setMounted(true);
+    const persisted = loadPersistedState();
+    if (persisted) {
+      setForm((prev) => ({ ...prev, ...persisted, file: prev.file }));
+    }
+  }, []);
+
+  // Persist whenever form changes (after mount).
+  React.useEffect(() => {
+    if (!mounted) return;
+    persistState(form);
+  }, [form, mounted]);
 
   // -- state helpers -------------------------------------------------------
 
@@ -237,9 +321,10 @@ export function ManuscriptSubmit() {
   const validateStep = React.useCallback(
     (step: number): boolean => {
       const next: Record<string, string> = {};
+      // Step 1 (manuscript) — file is optional. Only surface an error
+      // if the user previously attempted to attach an invalid file.
       if (step === 1) {
-        if (!form.file)
-          next.file = fileError || "Please attach your manuscript file.";
+        if (fileError) next.file = fileError;
       } else if (step === 2) {
         if (!form.name.trim()) next.name = "Please enter your name.";
         if (!form.email.trim()) next.email = "Please enter your email address.";
@@ -325,6 +410,7 @@ export function ManuscriptSubmit() {
       } catch {
         // Non-blocking — the UI already shows the success state
       }
+      clearPersistedState();
     },
     [validateStep, form]
   );
@@ -337,7 +423,7 @@ export function ManuscriptSubmit() {
     setActiveStep(1);
     setSubmitted(false);
     setTrackingId("");
-    setAiPhase("idle");
+    clearPersistedState();
   }, []);
 
   // -- file handling -------------------------------------------------------
@@ -393,19 +479,6 @@ export function ManuscriptSubmit() {
     },
     [openFilePicker]
   );
-
-  // -- AI analysis simulation -----------------------------------------------
-
-  React.useEffect(() => {
-    if (activeStep === 3 && aiPhase === "idle" && form.file) {
-      setAiPhase("analysing");
-      const timer = setTimeout(() => setAiPhase("done"), 2200);
-      return () => clearTimeout(timer);
-    }
-    if (activeStep !== 3 && aiPhase !== "idle") {
-      setAiPhase("idle");
-    }
-  }, [activeStep, aiPhase, form.file]);
 
   // -- enter-to-continue on last text input of each step ------------------
 
@@ -485,40 +558,40 @@ export function ManuscriptSubmit() {
         {/* Section header */}
         <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-14">
           <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={mounted && !reduceMotion ? { opacity: 0, y: 10 } : false}
+            whileInView={mounted && !reduceMotion ? { opacity: 1, y: 0 } : undefined}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6 }}
             className="eyebrow text-gold"
           >
-            Manuscript Submission
+            Submit a manuscript
           </motion.span>
           <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={mounted && !reduceMotion ? { opacity: 0, y: 16 } : false}
+            whileInView={mounted && !reduceMotion ? { opacity: 1, y: 0 } : undefined}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, delay: 0.05 }}
             className="mt-4 font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
           >
-            Begin your editorial{" "}
-            <span className="text-gradient-gold italic">intake.</span>
+            Tell us about your book.
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={mounted && !reduceMotion ? { opacity: 0, y: 16 } : false}
+            whileInView={mounted && !reduceMotion ? { opacity: 1, y: 0 } : undefined}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
           >
-            Two minutes, three steps. Every submission is read by a senior
-            editor — never by a queue.
+            Three short steps. We read every submission and respond within
+            two business days. You can attach the manuscript now if you
+            like, or wait — we&apos;ll request it after the first read.
           </motion.p>
         </div>
 
         {/* Form card */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={mounted && !reduceMotion ? { opacity: 0, y: 24 } : false}
+          whileInView={mounted && !reduceMotion ? { opacity: 1, y: 0 } : undefined}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, delay: 0.15 }}
           className="relative max-w-3xl mx-auto rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-[0_30px_80px_-50px_rgba(27,27,27,0.25)]"
@@ -587,7 +660,6 @@ export function ManuscriptSubmit() {
                         approxPages={approxPages}
                         update={update}
                         onEdit={jumpTo}
-                        aiPhase={aiPhase}
                       />
                     )}
                   </motion.div>
@@ -802,8 +874,8 @@ function StepFileUpload({
     <div className="space-y-5">
       <StepHeading
         eyebrow="Step 01"
-        title="Upload Manuscript"
-        sub="Drop your manuscript below. We accept PDF, DOCX, and EPUB formats up to 25 MB."
+        title="Manuscript (optional)"
+        sub="Attach the manuscript now if you like, or skip this step — we'll request it after the first read, once an editor is assigned. We accept PDF, DOC, DOCX, TXT, and EPUB up to 25 MB."
       />
 
       {/* Hidden file input */}
@@ -821,7 +893,9 @@ function StepFileUpload({
       <div className="space-y-1.5">
         <Label className="text-sm font-medium text-foreground">
           Manuscript file
-          <span className="text-gold ml-0.5">*</span>
+          <span className="text-muted-foreground ml-1 font-normal">
+            (optional for now — we&apos;ll request it after initial review)
+          </span>
         </Label>
         <motion.div
           role="button"
@@ -981,8 +1055,8 @@ function StepAuthorDetails({
     <div className="space-y-5">
       <StepHeading
         eyebrow="Step 02"
-        title="Author & Details"
-        sub="Tell us who you are and describe your manuscript."
+        title="About you &amp; the book"
+        sub="Your contact details and a one-line pitch. The synopsis is optional but useful — spoilers welcome."
       />
 
       <div className="grid sm:grid-cols-2 gap-4">
@@ -1289,7 +1363,7 @@ function StepAuthorDetails({
 }
 
 // ---------------------------------------------------------------------------
-// Step 3 — AI Analysis Preview + Review & Submit
+// Step 3 — What happens next + Review & submit
 // ---------------------------------------------------------------------------
 
 function StepAnalysisReview({
@@ -1300,7 +1374,6 @@ function StepAnalysisReview({
   approxPages,
   update,
   onEdit,
-  aiPhase,
 }: {
   form: FormState;
   errors: Record<string, string>;
@@ -1309,197 +1382,62 @@ function StepAnalysisReview({
   approxPages: number | null;
   update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
   onEdit: (step: number) => void;
-  aiPhase: "idle" | "analysing" | "done";
 }) {
   return (
     <div className="space-y-5">
       <StepHeading
         eyebrow="Step 03"
-        title="AI Analysis & Review"
-        sub="Our editorial AI has analysed your manuscript. Review the results and confirm below."
+        title="Review &amp; submit"
+        sub="Here's what happens once you submit. We read every submission and respond within two business days."
       />
 
-      {/* AI Analysis Preview Card */}
+      {/* What happens next — honest preview, no fabricated metrics */}
       <div className="rounded-xl border border-gold/25 bg-gold/[0.03] overflow-hidden">
-        {aiPhase === "analysing" && (
-          <div className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold">
-                <Sparkles className="size-4" />
-              </div>
-              <div>
-                <div className="font-display text-sm font-medium text-foreground">
-                  Analysing manuscript…
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Voice · Structure · Market positioning
-                </div>
-              </div>
+        <div className="p-6 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/20">
+              <Sparkles className="size-4" aria-hidden />
             </div>
-            {/* Progress bar */}
-            <div className="h-2 w-full rounded-full bg-border overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-gold via-gold to-mauve rounded-full"
-                initial={{ width: "0%" }}
-                animate={{ width: "92%" }}
-                transition={{ duration: 2, ease: "easeInOut" }}
-              />
+            <div>
+              <div className="font-display text-sm font-medium text-foreground">
+                What happens next
+              </div>
+              <div className="text-xs text-muted-foreground">
+                After you submit, an editor picks it up — not a queue.
+              </div>
             </div>
           </div>
-        )}
 
-        {aiPhase === "done" && (
-          <div className="p-6 space-y-5">
-            {/* Header */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="flex items-center gap-3"
-            >
-              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/20">
-                <Sparkles className="size-4" />
-              </div>
-              <div>
-                <div className="font-display text-sm font-medium text-foreground">
-                  Editorial AI Analysis
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Preliminary scan complete
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Metrics grid */}
-            <div className="grid sm:grid-cols-2 gap-3">
-              {/* Voice Consistency Score */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="rounded-lg border border-border bg-background p-4"
+          <ol className="space-y-3 list-none p-0">
+            {NEXT_STEPS.map((step, i) => (
+              <li
+                key={step.title}
+                className="flex items-start gap-3 rounded-lg border border-border bg-background p-4"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <BarChart3 className="size-3.5 text-gold" />
-                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
-                    Voice Consistency
-                  </span>
+                <span
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold font-display text-xs font-semibold tabular-nums"
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="font-medium text-sm text-foreground">
+                    {step.title}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 leading-relaxed text-pretty">
+                    {step.body}
+                  </div>
                 </div>
-                <div className="font-display text-2xl font-medium text-gold tabular-nums">
-                  {AI_ANALYSIS.voiceScore}%
-                </div>
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-gold/10 overflow-hidden">
-                  <motion.div
-                    className="h-full bg-gold rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${AI_ANALYSIS.voiceScore}%` }}
-                    transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
-                  />
-                </div>
-              </motion.div>
-
-              {/* Structural Rating */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-                className="rounded-lg border border-border bg-background p-4"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Layers className="size-3.5 text-mauve" />
-                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
-                    Structural Rating
-                  </span>
-                </div>
-                <div className="font-display text-2xl font-medium text-mauve tabular-nums">
-                  {AI_ANALYSIS.structuralRating}
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Exceptional narrative architecture
-                </div>
-              </motion.div>
-
-              {/* Estimated Word Count */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.3 }}
-                className="rounded-lg border border-border bg-background p-4"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <BookOpen className="size-3.5 text-sage" />
-                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
-                    Est. Word Count
-                  </span>
-                </div>
-                <div className="font-display text-2xl font-medium text-sage tabular-nums">
-                  {AI_ANALYSIS.estimatedWords.toLocaleString()}
-                </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  ≈ {Math.round(AI_ANALYSIS.estimatedWords / 250).toLocaleString()} pages
-                </div>
-              </motion.div>
-
-              {/* Comparable Titles */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.4 }}
-                className="rounded-lg border border-border bg-background p-4"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className="size-3.5 text-gold" />
-                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
-                    Comparable Titles
-                  </span>
-                </div>
-                <ul className="space-y-1">
-                  {AI_ANALYSIS.comparableTitles.map((title, i) => (
-                    <li
-                      key={i}
-                      className="text-xs text-foreground/80 truncate"
-                    >
-                      <span className="text-gold mr-1 font-medium">{i + 1}.</span>
-                      {title}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            </div>
-
-            {/* CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.55 }}
-            >
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold/10 border border-gold/30 px-5 py-2.5 text-sm font-medium text-gold hover:bg-gold/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
-                onClick={() => {
-                  /* placeholder — in production this would request a full dossier */
-                }}
-              >
-                <Sparkles className="size-3.5" />
-                Request Full Editorial Dossier
-              </button>
-            </motion.div>
-          </div>
-        )}
-
-        {aiPhase === "idle" && (
-          <div className="p-6 text-center">
-            <div className="text-sm text-muted-foreground">
-              Analysis will begin once you reach this step.
-            </div>
-          </div>
-        )}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
 
       {/* Review summary */}
       <div className="space-y-3">
         <SummaryGroup
-          title="Author & Agency"
+          title="Author &amp; agency"
           onEdit={() => onEdit(2)}
         >
           <SummaryRow label="Name" value={form.name} />
@@ -1509,7 +1447,7 @@ function StepAnalysisReview({
         </SummaryGroup>
 
         <SummaryGroup
-          title="Manuscript Details"
+          title="Manuscript details"
           onEdit={() => onEdit(2)}
         >
           <SummaryRow label="Title" value={form.workingTitle} />
@@ -1530,7 +1468,7 @@ function StepAnalysisReview({
         </SummaryGroup>
 
         <SummaryGroup
-          title="File & Notes"
+          title="File &amp; notes"
           onEdit={() => onEdit(1)}
         >
           <SummaryRow
@@ -1538,7 +1476,7 @@ function StepAnalysisReview({
             value={
               form.file
                 ? `${form.file.name} · ${formatFileSize(form.file.size)}`
-                : ""
+                : "Will be requested after the first read"
             }
           />
           <SummaryRow

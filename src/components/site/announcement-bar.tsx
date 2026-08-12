@@ -1,71 +1,44 @@
 "use client";
 
-import { useState, useSyncExternalStore, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
 
-const STORAGE_KEY = "claude-announcement-dismissed";
-
-const ANNOUNCEMENTS = [
-  "New: The Vitality Protocol debuts at #1 Amazon Wellness",
-  "Open: Agency portal applications for Q3 2025",
-  "Event: Editorial Intelligence Summit — September 14, New York",
-  "Report: 81% of 2024 launches achieved Top-3 placement",
-];
-
-const DIAMOND = "◆";
+const STORAGE_KEY = "cp-announcement-dismissed";
 
 /**
- * Read localStorage dismissal state via useSyncExternalStore
- * to avoid SSR hydration mismatch and the lint rule against
- * calling setState inside useEffect.
- */
-function useIsDismissed() {
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => {
-      const handler = (e: StorageEvent) => {
-        if (e.key === STORAGE_KEY) onStoreChange();
-      };
-      window.addEventListener("storage", handler);
-      return () => window.removeEventListener("storage", handler);
-    },
-    []
-  );
-
-  const getSnapshot = useCallback(() => {
-    return localStorage.getItem(STORAGE_KEY) === "true";
-  }, []);
-
-  const getServerSnapshot = useCallback(() => true, []);
-
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
-
-/**
- * Announcement / Ticker Bar — a slim notification bar that sits
- * just below the header, showing rotating announcements in a
- * marquee-style scroll with gold diamond dividers.
+ * AnnouncementBar — a slim, normal-flow banner showing a single honest
+ * message. Sits below the fixed header (cleared via `mt-16 sm:mt-20`)
+ * and scrolls away with the page content, so it never permanently
+ * overlaps the hero the way the previous fixed variant did.
+ *
+ *  - One honest line. No fabricated "#1 Amazon" claims, no fake awards.
+ *  - Diamond separators are aria-hidden (decorative).
+ *  - Container carries an `aria-label` so screen readers announce it
+ *    as a distinct region.
+ *  - Dismissible via the small ✕ on the right; the choice persists to
+ *    localStorage so it stays dismissed for returning visitors.
+ *  - No marquee, so there's nothing to disable for prefers-reduced-motion.
  */
 export function AnnouncementBar() {
-  const isDismissed = useIsDismissed();
-  const [dismissed, setDismissed] = useState(isDismissed);
+  const [dismissed, setDismissed] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  // Sync local state when the external snapshot changes (e.g. another tab)
-  if (isDismissed !== dismissed && isDismissed) {
-    setDismissed(true);
-  }
+  // Read the persisted dismissal after mount to avoid SSR mismatch.
+  useEffect(() => {
+    setMounted(true);
+    setDismissed(localStorage.getItem(STORAGE_KEY) === "true");
+  }, []);
 
   const handleDismiss = () => {
     setDismissed(true);
-    localStorage.setItem(STORAGE_KEY, "true");
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch {
+      /* storage may be unavailable (private mode) — fail quietly */
+    }
   };
 
-  // Build the marquee content — repeat announcements 3× for seamless scroll
-  const marqueeText = Array.from({ length: 3 })
-    .map(() =>
-      ANNOUNCEMENTS.map((a) => a).join(` ${DIAMOND} `)
-    )
-    .join(` ${DIAMOND} `);
+  if (mounted && dismissed) return null;
 
   return (
     <AnimatePresence>
@@ -75,30 +48,41 @@ export function AnnouncementBar() {
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 top-16 sm:top-20 z-[45] overflow-hidden border-b border-gold/15 bg-gold/[0.06]"
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-16 sm:mt-20 overflow-hidden border-b border-gold/15 bg-gold/[0.06]"
+          role="region"
+          aria-label="Site announcement"
         >
-          <div className="relative flex items-center py-1.5">
-            {/* Marquee container */}
-            <div className="flex-1 overflow-hidden">
-              <div className="animate-marquee-fast flex whitespace-nowrap">
-                <span className="mr-8 inline-block text-[0.7rem] font-medium tracking-wide text-gold/80">
-                  {marqueeText}
-                </span>
-                {/* Duplicate for seamless loop */}
-                <span className="mr-8 inline-block text-[0.7rem] font-medium tracking-wide text-gold/80">
-                  {marqueeText}
-                </span>
-              </div>
-            </div>
-
-            {/* Dismiss button */}
+          <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-5 sm:px-8 py-2">
+            <span aria-hidden="true" className="text-gold text-[0.6rem]">
+              ◆
+            </span>
+            <p className="text-xs sm:text-[0.8rem] font-medium tracking-wide text-foreground/80 text-center">
+              Now accepting manuscripts for our Spring 2025 catalogue.
+            </p>
+            <span aria-hidden="true" className="text-gold text-[0.6rem]">
+              ◆
+            </span>
             <button
+              type="button"
               onClick={handleDismiss}
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-full p-0.5 text-gold/50 transition-colors hover:text-gold hover:bg-gold/10"
+              className="ml-2 inline-flex size-5 items-center justify-center rounded-full text-foreground/40 transition-colors hover:text-foreground hover:bg-foreground/5"
               aria-label="Dismiss announcement"
             >
-              <X className="size-3" />
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 1l8 8M9 1l-8 8"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           </div>
         </motion.div>

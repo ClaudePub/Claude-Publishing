@@ -102,19 +102,21 @@
   --sidebar-ring: #C5A059;
 }
 
-/* Dark / "Heritage Hero" ink mode — used for the commanding hero + footer */
+/* Dark / "Heritage Hero" ink mode — used for the commanding hero + footer.
+   Background uses the canonical brand ink #1B1B1B (Anthropic Deep Blue/Black)
+   per the brand palette. */
 .dark {
-  --background: #141414;
+  --background: #1B1B1B;
   --foreground: #FCF7F1;
-  --card: #1C1C1C;
+  --card: #161616;
   --card-foreground: #FCF7F1;
-  --popover: #1C1C1C;
+  --popover: #161616;
   --popover-foreground: #FCF7F1;
   --primary: #FCF7F1;
   --primary-foreground: #1B1B1B;
-  --secondary: #262626;
+  --secondary: #242424;
   --secondary-foreground: #FCF7F1;
-  --muted: #262626;
+  --muted: #242424;
   --muted-foreground: #A89F92;
   --accent: #A89ACD;
   --accent-foreground: #FCF7F1;
@@ -127,11 +129,11 @@
   --chart-3: #93A897;
   --chart-4: #FCF7F1;
   --chart-5: #E0655A;
-  --sidebar: #1C1C1C;
+  --sidebar: #161616;
   --sidebar-foreground: #FCF7F1;
   --sidebar-primary: #FCF7F1;
   --sidebar-primary-foreground: #1B1B1B;
-  --sidebar-accent: #262626;
+  --sidebar-accent: #242424;
   --sidebar-accent-foreground: #FCF7F1;
   --sidebar-border: rgba(252, 247, 241, 0.10);
   --sidebar-ring: #C5A059;
@@ -1272,3 +1274,25 @@
   }
 }
 
+/* ───────────────────────────────────────────────────────────────────
+   Reduced motion — global override (top-level, outside @layer so it
+   wins over any layered animation rule). Disables all animations and
+   transitions site-wide, including smooth scroll, and disables
+   keyframe-based infinite loops. A complementary in-layer block
+   above does the same for utility-class animations.
+   ─────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

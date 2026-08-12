@@ -6,21 +6,14 @@ import {
   UploadCloud,
   FileText,
   CheckCircle2,
-  Clock,
-  PenLine,
-  Sparkles,
-  Rocket,
-  BookOpen,
-  DollarSign,
-  ArrowRight,
-  ArrowUpRight,
-  LifeBuoy,
-  TrendingUp,
-  CheckCircle,
-  Circle,
   X,
   Loader2,
+  ArrowRight,
+  ArrowUpRight,
+  Inbox,
+  Clock,
   Feather,
+  LifeBuoy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,136 +26,69 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { ClaudeLogo } from "@/components/site/claude-logo";
 import { useToast } from "@/hooks/use-toast";
 import { GENRES, type Genre } from "@/lib/books";
 import { cn } from "@/lib/utils";
 
 /**
- * Dashboard — the author & agency portal.
+ * Dashboard — the manuscript workspace for Claude Publishing.
  *
  * Gated by a one-time editorial intake form: if the user hasn't
  * completed intake (signalled by `localStorage["cp-intake-completed"]`),
- * a prominent intake form is shown first. On submit it POSTs to
- * `/api/submit` with `type: "dashboard"`, persists the completion
- * flag, then reveals the dashboard.
+ * a simple intake form (name + email + book name) is shown first.
+ * On submit it POSTs to `/api/submit` with `type: "popup"`, persists
+ * the completion flag, then reveals the workspace.
  *
- * The dashboard itself is a fantasised ebook-submission workspace:
- *  - Manuscript upload dropzone (visual only)
- *  - 5-stage pipeline status (Submitted → In Review → Editorial →
- *    AI Analysis → KDP Launch), with "Submitted" active
- *  - "Your Book" summary card (title / genre / word count)
- *  - Royalty projection widget (decorative bar chart)
- *  - "Recommended Next Steps" checklist (decorative checkboxes)
- *  - Sidebar of quick links
+ * The workspace itself is an honest submission workspace — no
+ * fabricated royalty projections, fake pipeline data, or invented
+ * metrics. It contains:
+ *  - A manuscript submission form (title, author, genre, word count,
+ *    synopsis, upload area — visual only).
+ *  - A "Your submissions" list, persisted in localStorage. Each entry
+ *    shows the title, genre, word count, and a "Submitted" timestamp.
+ *  - An honest, copy-driven explanation of what happens next.
+ *
+ * Submissions POST to `/api/submit` with `type: "manuscript"`.
  */
 
 const INTAKE_COMPLETED_KEY = "cp-intake-completed";
 const INTAKE_CACHE_KEY = "cp-intake-cache";
+const SUBMISSIONS_KEY = "cp-manuscripts";
+
+/* ─── Types ──────────────────────────────────────────── */
 
 interface IntakeRecord {
   name: string;
   email: string;
   bookTitle: string;
-  genre: Genre;
-  wordCount: string;
-  synopsis: string;
-  message?: string;
-  trackingId?: string;
-  submittedAt?: string;
 }
 
-/* ─── Pipeline definition ─────────────────────────────── */
+interface ManuscriptSubmission {
+  id: string;
+  title: string;
+  author: string;
+  genre: string;
+  wordCount: string;
+  synopsis: string;
+  fileName?: string;
+  trackingId?: string;
+  submittedAt: string; // ISO timestamp
+}
 
-const PIPELINE = [
-  {
-    key: "submitted",
-    label: "Submitted",
-    description: "Manuscript & metadata received.",
-    icon: CheckCircle2,
-    accent: "gold" as const,
-  },
-  {
-    key: "review",
-    label: "In Review",
-    description: "Editorial desk reviewing structure & voice.",
-    icon: Clock,
-    accent: "mauve" as const,
-  },
-  {
-    key: "editorial",
-    label: "Editorial",
-    description: "Three-pass editorial revision underway.",
-    icon: PenLine,
-    accent: "mauve" as const,
-  },
-  {
-    key: "ai",
-    label: "AI Analysis",
-    description: "Structural analysis & SEO description engine.",
-    icon: Sparkles,
-    accent: "sage" as const,
-  },
-  {
-    key: "kdp",
-    label: "KDP Launch",
-    description: "Metadata seeded, Amazon KDP launch.",
-    icon: Rocket,
-    accent: "gold" as const,
-  },
-];
+/* ─── Pipeline stages (visual reference, not a live status) ─── */
 
-const accentMap = {
-  gold: { text: "text-gold", bg: "bg-gold", soft: "bg-gold/10", border: "border-gold/40" },
-  mauve: { text: "text-mauve", bg: "bg-mauve", soft: "bg-mauve/10", border: "border-mauve/40" },
-  sage: { text: "text-sage", bg: "bg-sage", soft: "bg-sage/10", border: "border-sage/40" },
-} as const;
+const PIPELINE_STAGES = [
+  { key: "draft", label: "Draft" },
+  { key: "submitted", label: "Submitted" },
+  { key: "review", label: "In Review" },
+  { key: "editorial", label: "Editorial" },
+  { key: "published", label: "Published" },
+] as const;
 
-/* ─── Decorative royalty projection ───────────────────── */
+const SUBMITTED_INDEX = 1; // After a manuscript is submitted it sits at "Submitted" — no further state is fabricated.
 
-const ROYALTY_PROJECTION = [
-  { month: "M1", value: 38, est: "$1,420" },
-  { month: "M2", value: 52, est: "$1,980" },
-  { month: "M3", value: 64, est: "$2,430" },
-  { month: "M4", value: 78, est: "$2,960" },
-  { month: "M5", value: 92, est: "$3,490" },
-  { month: "M6", value: 100, est: "$3,790" },
-];
-
-const NEXT_STEPS = [
-  {
-    id: "upload",
-    title: "Upload your final manuscript",
-    detail: "PDF, DOC, DOCX, TXT or EPUB — up to 25MB.",
-    done: false,
-  },
-  {
-    id: "synopsis",
-    title: "Confirm your synopsis",
-    detail: "Locked-in summary used for the SEO description engine.",
-    done: false,
-  },
-  {
-    id: "categories",
-    title: "Review KDP category tree",
-    detail: "Three categories selected for algorithmic placement.",
-    done: false,
-  },
-  {
-    id: "kickoff",
-    title: "Schedule your editorial kickoff call",
-    detail: "30-minute call with your assigned editor.",
-    done: false,
-  },
-];
-
-const SIDEBAR_LINKS = [
-  { label: "Editorial Guidelines", icon: Feather, href: "#editorial-guidelines" },
-  { label: "Royalty Reports", icon: DollarSign, href: "#royalty-reports" },
-  { label: "KDP Status", icon: Rocket, href: "#kdp-status" },
-  { label: "Support", icon: LifeBuoy, href: "#support" },
-];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* ═══════════════════════════════════════════════════════ */
 
@@ -214,7 +140,7 @@ export function Dashboard() {
       <div className="min-h-[60svh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
           <Loader2 className="size-6 animate-spin text-gold" />
-          <span className="eyebrow text-[0.6rem]">Preparing your dashboard</span>
+          <span className="eyebrow text-[0.6rem]">Preparing your workspace</span>
         </div>
       </div>
     );
@@ -230,22 +156,16 @@ export function Dashboard() {
 export default Dashboard;
 
 /* ═══════════════════════════════════════════════════════
-   Intake Gate — shown when the user hasn't completed intake
+   Intake Gate — simple 3-field intake form (name + email + book name)
    ═══════════════════════════════════════════════════════ */
 
 type IntakeForm = {
   name: string;
   email: string;
   bookTitle: string;
-  genre: Genre | "";
-  wordCount: string;
-  synopsis: string;
-  message: string;
 };
 
 type IntakeErrors = Partial<Record<keyof IntakeForm, string>>;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function IntakeGate({
   onComplete,
@@ -257,10 +177,6 @@ function IntakeGate({
     name: "",
     email: "",
     bookTitle: "",
-    genre: "",
-    wordCount: "",
-    synopsis: "",
-    message: "",
   });
   const [errors, setErrors] = useState<IntakeErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -273,18 +189,7 @@ function IntakeGate({
     } else if (!EMAIL_RE.test(state.email.trim())) {
       errs.email = "Please enter a valid email address.";
     }
-    if (!state.bookTitle.trim()) errs.bookTitle = "Please enter a book title.";
-    if (!state.genre) errs.genre = "Please select a genre.";
-    if (!state.wordCount.trim()) {
-      errs.wordCount = "Please enter an approximate word count.";
-    } else if (!/^\d[\d,\s]*$/.test(state.wordCount.trim())) {
-      errs.wordCount = "Word count must be a number.";
-    }
-    if (!state.synopsis.trim()) {
-      errs.synopsis = "Please write a short synopsis.";
-    } else if (state.synopsis.trim().length < 20) {
-      errs.synopsis = "Synopsis should be at least 20 characters.";
-    }
+    if (!state.bookTitle.trim()) errs.bookTitle = "Please enter a book name.";
     return errs;
   }, []);
 
@@ -309,14 +214,10 @@ function IntakeGate({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            type: "dashboard",
+            type: "popup",
             name: form.name.trim(),
             email: form.email.trim(),
             bookTitle: form.bookTitle.trim(),
-            message: form.message.trim() || undefined,
-            genre: form.genre,
-            wordCount: form.wordCount.trim(),
-            synopsis: form.synopsis.trim(),
           }),
         });
         const data = (await res.json().catch(() => null)) as
@@ -335,12 +236,6 @@ function IntakeGate({
           name: form.name.trim(),
           email: form.email.trim(),
           bookTitle: form.bookTitle.trim(),
-          genre: form.genre as Genre,
-          wordCount: form.wordCount.trim(),
-          synopsis: form.synopsis.trim(),
-          message: form.message.trim() || undefined,
-          trackingId: data.trackingId,
-          submittedAt: new Date().toISOString(),
         };
 
         try {
@@ -351,8 +246,8 @@ function IntakeGate({
         }
 
         toast({
-          title: "Welcome to your dashboard",
-          description: "Your intake has been received by our editorial desk.",
+          title: "Intake received",
+          description: "Your manuscript workspace is now open.",
         });
 
         onComplete(record);
@@ -370,18 +265,12 @@ function IntakeGate({
     [form, validate, onComplete, toast]
   );
 
-  // Genres list (excluding "All")
-  const genreOptions = useMemo(
-    () => GENRES.filter((g): g is Genre => g !== "All"),
-    []
-  );
-
   return (
     <section
       aria-labelledby="intake-gate-heading"
       className="relative py-16 sm:py-24 px-5 sm:px-8"
     >
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-2xl">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -392,17 +281,17 @@ function IntakeGate({
           <div className="flex justify-center mb-4">
             <ClaudeLogo variant="dark" size={40} showWordmark={false} />
           </div>
-          <span className="eyebrow text-gold">Author Dashboard · Intake</span>
+          <span className="eyebrow text-gold">Manuscript Workspace</span>
           <h1
             id="intake-gate-heading"
             className="mt-3 font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance"
           >
-            Begin your <span className="text-gradient-gold italic">editorial intake.</span>
+            Tell us about your <span className="text-gradient-gold italic">book.</span>
           </h1>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty max-w-xl mx-auto">
-            Tell us about your manuscript. Once submitted, you&apos;ll unlock
-            your author dashboard — pipeline status, royalty projections,
-            and your editorial next steps.
+            We read every submission. Share your name, email, and what
+            you&apos;re working on — we&apos;ll get back to you within two
+            business days.
           </p>
         </motion.div>
 
@@ -421,7 +310,7 @@ function IntakeGate({
             aria-hidden
           />
 
-          <div className="relative grid sm:grid-cols-2 gap-5">
+          <div className="relative space-y-5">
             {/* Name */}
             <Field
               id="intake-gate-name"
@@ -483,98 +372,6 @@ function IntakeGate({
                 className="bg-background/60"
               />
             </Field>
-
-            {/* Genre */}
-            <Field
-              id="intake-gate-genre"
-              label="Genre"
-              required
-              error={errors.genre}
-            >
-              <Select
-                value={form.genre}
-                onValueChange={(v) => update("genre", v)}
-              >
-                <SelectTrigger
-                  id="intake-gate-genre"
-                  className="w-full bg-background/60"
-                  aria-label="Genre"
-                  aria-invalid={!!errors.genre}
-                  aria-describedby={errors.genre ? "intake-gate-genre-error" : undefined}
-                >
-                  <SelectValue placeholder="Select a genre" />
-                </SelectTrigger>
-                <SelectContent>
-                  {genreOptions.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {g}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
-            {/* Word count */}
-            <Field
-              id="intake-gate-words"
-              label="Word Count"
-              required
-              error={errors.wordCount}
-            >
-              <Input
-                id="intake-gate-words"
-                name="wordCount"
-                type="text"
-                inputMode="numeric"
-                value={form.wordCount}
-                onChange={(e) => update("wordCount", e.target.value)}
-                placeholder="e.g. 82,400"
-                aria-invalid={!!errors.wordCount}
-                aria-describedby={errors.wordCount ? "intake-gate-words-error" : undefined}
-                className="bg-background/60"
-              />
-            </Field>
-
-            {/* Synopsis */}
-            <div className="sm:col-span-2">
-              <Field
-                id="intake-gate-synopsis"
-                label="Synopsis"
-                required
-                error={errors.synopsis}
-              >
-                <Textarea
-                  id="intake-gate-synopsis"
-                  name="synopsis"
-                  rows={4}
-                  value={form.synopsis}
-                  onChange={(e) => update("synopsis", e.target.value)}
-                  placeholder="Two or three sentences on the heart of your book."
-                  aria-invalid={!!errors.synopsis}
-                  aria-describedby={errors.synopsis ? "intake-gate-synopsis-error" : undefined}
-                  className="bg-background/60 resize-none"
-                />
-              </Field>
-            </div>
-
-            {/* Message */}
-            <div className="sm:col-span-2">
-              <Field
-                id="intake-gate-message"
-                label="Message"
-                optional
-              >
-                <Textarea
-                  id="intake-gate-message"
-                  name="message"
-                  rows={3}
-                  value={form.message}
-                  onChange={(e) => update("message", e.target.value)}
-                  placeholder="Anything else our editorial desk should know?"
-                  className="bg-background/60 resize-none"
-                />
-              </Field>
-            </div>
           </div>
 
           {/* Submit */}
@@ -660,12 +457,7 @@ function Field({
 function DashboardWorkspace({ intake }: { intake: IntakeRecord | null }) {
   const firstName = useMemo(() => {
     const n = intake?.name?.trim() ?? "";
-    return n ? n.split(/\s+/)[0] : "Author";
-  }, [intake]);
-
-  const wordCountDisplay = useMemo(() => {
-    const w = intake?.wordCount ?? "—";
-    return w;
+    return n ? n.split(/\s+/)[0] : "there";
   }, [intake]);
 
   return (
@@ -681,59 +473,27 @@ function DashboardWorkspace({ intake }: { intake: IntakeRecord | null }) {
           transition={{ duration: 0.6 }}
           className="mb-8 sm:mb-10"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="eyebrow text-gold">Author Dashboard</span>
-              <h1
-                id="dashboard-welcome-heading"
-                className="mt-2 font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-foreground"
-              >
-                Welcome to Your Author Dashboard,
-                <span className="text-gradient-gold italic"> {firstName}.</span>
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {intake?.trackingId ? (
-                  <>
-                    Tracking ID{" "}
-                    <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono text-foreground">
-                      {intake.trackingId}
-                    </code>
-                  </>
-                ) : (
-                  "Your editorial pipeline at a glance."
-                )}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 rounded-full border border-gold/30 bg-gold/5 px-3.5 py-1.5 text-xs text-foreground/80">
-              <span className="size-1.5 rounded-full bg-gold animate-pulse-glow" />
-              <span className="eyebrow text-[0.6rem]">Live · Editorial Active</span>
-            </div>
-          </div>
+          <span className="eyebrow text-gold">Manuscript Workspace</span>
+          <h1
+            id="dashboard-welcome-heading"
+            className="mt-2 font-display text-3xl sm:text-4xl font-medium leading-tight tracking-tight text-foreground text-balance"
+          >
+            Manuscript workspace,
+            <span className="text-gradient-gold italic"> {firstName}.</span>
+          </h1>
+          <p className="mt-3 text-sm sm:text-base leading-relaxed text-muted-foreground text-pretty max-w-2xl">
+            Submit your manuscript for editorial review. We&apos;ll assess
+            structure, voice, and market fit, then respond within two
+            business days.
+          </p>
         </motion.header>
 
         {/* ─── Layout: main + sidebar ────────────────── */}
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Main column */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Manuscript upload */}
-            <ManuscriptUpload />
-
-            {/* Pipeline status */}
-            <PipelineStatus />
-
-            {/* Your book summary */}
-            <YourBookCard
-              title={intake?.bookTitle ?? "Untitled"}
-              genre={intake?.genre ?? "—"}
-              wordCount={wordCountDisplay}
-              synopsis={intake?.synopsis ?? ""}
-            />
-
-            {/* Royalty projection */}
-            <RoyaltyProjection />
-
-            {/* Recommended next steps */}
-            <NextSteps />
+            <ManuscriptForm intake={intake} />
+            <SubmissionsList />
           </div>
 
           {/* Sidebar */}
@@ -747,12 +507,164 @@ function DashboardWorkspace({ intake }: { intake: IntakeRecord | null }) {
   );
 }
 
-/* ─── Manuscript upload (visual dropzone) ─────────────── */
+/* ─── Manuscript submission form ─────────────────────── */
 
-function ManuscriptUpload() {
-  const [dragging, setDragging] = useState(false);
+type ManuscriptFormState = {
+  title: string;
+  author: string;
+  genre: Genre | "";
+  wordCount: string;
+  synopsis: string;
+};
+
+type ManuscriptFormErrors = Partial<Record<keyof ManuscriptFormState, string>>;
+
+function ManuscriptForm({ intake }: { intake: IntakeRecord | null }) {
+  const { toast } = useToast();
+  const [form, setForm] = useState<ManuscriptFormState>({
+    title: "",
+    author: intake?.name ?? "",
+    genre: "",
+    wordCount: "",
+    synopsis: "",
+  });
+  const [errors, setErrors] = useState<ManuscriptFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync author from intake if it loads after first render
+  useEffect(() => {
+    if (intake?.name && !form.author) {
+      setForm((s) => ({ ...s, author: intake.name }));
+    }
+  }, [intake, form.author]);
+
+  const genreOptions = useMemo(
+    () => GENRES.filter((g): g is Genre => g !== "All"),
+    []
+  );
+
+  const validate = useCallback((state: ManuscriptFormState): ManuscriptFormErrors => {
+    const errs: ManuscriptFormErrors = {};
+    if (!state.title.trim()) errs.title = "Please enter a title.";
+    if (!state.author.trim()) errs.author = "Please enter the author name.";
+    if (!state.genre) errs.genre = "Please select a genre.";
+    if (!state.wordCount.trim()) {
+      errs.wordCount = "Please enter an approximate word count.";
+    } else if (!/^\d[\d,\s]*$/.test(state.wordCount.trim())) {
+      errs.wordCount = "Word count must be a number.";
+    }
+    if (!state.synopsis.trim()) {
+      errs.synopsis = "Please write a short synopsis.";
+    } else if (state.synopsis.trim().length < 20) {
+      errs.synopsis = "Synopsis should be at least 20 characters.";
+    }
+    return errs;
+  }, []);
+
+  const update = useCallback(
+    (key: keyof ManuscriptFormState, value: string) => {
+      setForm((s) => ({ ...s, [key]: value }));
+      if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    },
+    [errors]
+  );
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const errs = validate(form);
+      setErrors(errs);
+      if (Object.keys(errs).length > 0) return;
+
+      setSubmitting(true);
+      try {
+        const res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "manuscript",
+            name: form.author.trim(),
+            email: intake?.email ?? "",
+            bookTitle: form.title.trim(),
+            genre: form.genre,
+            wordCount: form.wordCount.trim(),
+            synopsis: form.synopsis.trim(),
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as
+          | { ok: true; trackingId?: string }
+          | { ok: false; error?: string }
+          | null;
+
+        if (!res.ok || !data || data.ok !== true) {
+          const msg =
+            (data && "error" in data && data.error) ||
+            "Submission failed. Please try again.";
+          throw new Error(msg);
+        }
+
+        const submission: ManuscriptSubmission = {
+          id:
+            (typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : `sub-${Date.now()}-${Math.random().toString(36).slice(2)}`),
+          title: form.title.trim(),
+          author: form.author.trim(),
+          genre: form.genre,
+          wordCount: form.wordCount.trim(),
+          synopsis: form.synopsis.trim(),
+          fileName: fileName ?? undefined,
+          trackingId: data.trackingId,
+          submittedAt: new Date().toISOString(),
+        };
+
+        // Persist to localStorage so the user can see their submissions list
+        try {
+          const existing = localStorage.getItem(SUBMISSIONS_KEY);
+          const list: ManuscriptSubmission[] = existing
+            ? (JSON.parse(existing) as ManuscriptSubmission[])
+            : [];
+          list.unshift(submission);
+          localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(list));
+        } catch {
+          /* ignore */
+        }
+
+        // Notify the submissions list to refresh (storage event doesn't
+        // fire on the same tab, so we dispatch a custom event).
+        window.dispatchEvent(new CustomEvent("cp-submissions-updated"));
+
+        toast({
+          title: "Manuscript submitted",
+          description: "We'll respond within two business days.",
+        });
+
+        // Reset the form
+        setForm({
+          title: "",
+          author: intake?.name ?? "",
+          genre: "",
+          wordCount: "",
+          synopsis: "",
+        });
+        setFileName(null);
+        setErrors({});
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Unknown error submitting form.";
+        toast({
+          title: "Submission failed",
+          description: message,
+        });
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [form, validate, intake, fileName, toast]
+  );
 
   return (
     <motion.article
@@ -761,106 +673,293 @@ function ManuscriptUpload() {
       transition={{ duration: 0.5 }}
       className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 editorial-card"
     >
-      <header className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-full bg-gold/10 text-gold">
-            <FileText className="size-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-lg font-medium text-foreground">
-              Manuscript Upload
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              PDF · DOC · DOCX · TXT · EPUB · up to 25 MB
-            </p>
-          </div>
+      <header className="flex items-center gap-2.5 mb-6">
+        <span className="flex size-9 items-center justify-center rounded-full bg-gold/10 text-gold">
+          <FileText className="size-4" />
+        </span>
+        <div>
+          <h2 className="font-display text-lg font-medium text-foreground">
+            Submit a manuscript
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            We&apos;ll assess structure, voice, and market fit, then respond
+            within two business days.
+          </p>
         </div>
-        {fileName && (
-          <button
-            type="button"
-            onClick={() => setFileName(null)}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-            aria-label="Clear selected file"
-          >
-            <X className="size-3" />
-            Clear
-          </button>
-        )}
       </header>
 
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const f = e.dataTransfer.files?.[0];
-          if (f) setFileName(f.name);
-        }}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-label="Upload manuscript — drag and drop or click to browse"
-        className={cn(
-          "group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 sm:p-10 cursor-pointer transition-all",
-          dragging
-            ? "border-gold bg-gold/5"
-            : "border-border hover:border-gold/40 hover:bg-secondary/40"
-        )}
-      >
-        <span
-          className={cn(
-            "flex size-12 items-center justify-center rounded-full transition-colors",
-            dragging ? "bg-gold/15 text-gold" : "bg-secondary text-muted-foreground group-hover:text-gold"
-          )}
-        >
-          <UploadCloud className="size-6" />
-        </span>
-        <div className="text-center">
-          <p className="text-sm font-medium text-foreground">
-            {fileName ? (
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-sage" />
-                {fileName}
-              </span>
-            ) : dragging ? (
-              "Drop your manuscript here"
-            ) : (
-              "Drag & drop your manuscript"
-            )}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {fileName ? "Click to replace" : "or click to browse — purely visual"}
-          </p>
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <div className="grid sm:grid-cols-2 gap-5">
+          {/* Title */}
+          <Field
+            id="ms-title"
+            label="Title"
+            required
+            error={errors.title}
+          >
+            <Input
+              id="ms-title"
+              name="title"
+              type="text"
+              value={form.title}
+              onChange={(e) => update("title", e.target.value)}
+              placeholder="e.g. The Infinite Return"
+              aria-invalid={!!errors.title}
+              aria-describedby={errors.title ? "ms-title-error" : undefined}
+              className="bg-background/60"
+            />
+          </Field>
+
+          {/* Author */}
+          <Field
+            id="ms-author"
+            label="Author Name"
+            required
+            error={errors.author}
+          >
+            <Input
+              id="ms-author"
+              name="author"
+              type="text"
+              autoComplete="name"
+              value={form.author}
+              onChange={(e) => update("author", e.target.value)}
+              placeholder="Pen name or legal name"
+              aria-invalid={!!errors.author}
+              aria-describedby={errors.author ? "ms-author-error" : undefined}
+              className="bg-background/60"
+            />
+          </Field>
+
+          {/* Genre */}
+          <Field
+            id="ms-genre"
+            label="Genre"
+            required
+            error={errors.genre}
+          >
+            <Select
+              value={form.genre}
+              onValueChange={(v) => update("genre", v)}
+            >
+              <SelectTrigger
+                id="ms-genre"
+                className="w-full bg-background/60"
+                aria-label="Genre"
+                aria-invalid={!!errors.genre}
+                aria-describedby={errors.genre ? "ms-genre-error" : undefined}
+              >
+                <SelectValue placeholder="Select a genre" />
+              </SelectTrigger>
+              <SelectContent>
+                {genreOptions.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {g}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
+          {/* Word count */}
+          <Field
+            id="ms-words"
+            label="Word Count"
+            required
+            error={errors.wordCount}
+          >
+            <Input
+              id="ms-words"
+              name="wordCount"
+              type="text"
+              inputMode="numeric"
+              value={form.wordCount}
+              onChange={(e) => update("wordCount", e.target.value)}
+              placeholder="e.g. 82,400"
+              aria-invalid={!!errors.wordCount}
+              aria-describedby={errors.wordCount ? "ms-words-error" : undefined}
+              className="bg-background/60"
+            />
+          </Field>
         </div>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.doc,.docx,.txt,.epub"
-          className="sr-only"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) setFileName(f.name);
-          }}
-        />
-      </div>
+
+        {/* Synopsis */}
+        <Field
+          id="ms-synopsis"
+          label="Synopsis"
+          required
+          error={errors.synopsis}
+        >
+          <Textarea
+            id="ms-synopsis"
+            name="synopsis"
+            rows={4}
+            value={form.synopsis}
+            onChange={(e) => update("synopsis", e.target.value)}
+            placeholder="Two or three sentences on the heart of your book."
+            aria-invalid={!!errors.synopsis}
+            aria-describedby={errors.synopsis ? "ms-synopsis-error" : undefined}
+            className="bg-background/60 resize-none"
+          />
+        </Field>
+
+        {/* Upload area (visual only — no file is uploaded) */}
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="ms-file"
+            className="text-xs uppercase tracking-wider text-muted-foreground"
+          >
+            Manuscript file{" "}
+            <span className="ml-2 text-[0.6rem] normal-case tracking-normal text-muted-foreground/60">
+              (optional · visual only)
+            </span>
+          </Label>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f) setFileName(f.name);
+            }}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Attach manuscript — drag and drop or click to browse (visual only)"
+            className={cn(
+              "group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-6 sm:p-8 cursor-pointer transition-all min-h-[120px]",
+              dragging
+                ? "border-gold bg-gold/5"
+                : "border-border hover:border-gold/40 hover:bg-secondary/40"
+            )}
+          >
+            <span
+              className={cn(
+                "flex size-10 items-center justify-center rounded-full transition-colors",
+                dragging
+                  ? "bg-gold/15 text-gold"
+                  : "bg-secondary text-muted-foreground group-hover:text-gold"
+              )}
+            >
+              <UploadCloud className="size-5" />
+            </span>
+            <div className="text-center">
+              <p className="text-sm font-medium text-foreground">
+                {fileName ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="size-4 text-sage" />
+                    {fileName}
+                  </span>
+                ) : dragging ? (
+                  "Drop your manuscript here"
+                ) : (
+                  "Drag & drop your manuscript"
+                )}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {fileName ? "Click to replace" : "PDF · DOC · DOCX · TXT · EPUB — visual only"}
+              </p>
+            </div>
+            <input
+              ref={fileInputRef}
+              id="ms-file"
+              type="file"
+              accept=".pdf,.doc,.docx,.txt,.epub"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setFileName(f.name);
+              }}
+            />
+            {fileName && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFileName(null);
+                  if (fileInputRef.current) fileInputRef.current.value = "";
+                }}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                aria-label="Clear selected file"
+              >
+                <X className="size-3" />
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Submit */}
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="w-full sm:w-auto h-11 px-7 rounded-full bg-gold text-ink hover:bg-gold/90 font-medium tracking-wide disabled:opacity-70"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Submitting…
+              </>
+            ) : (
+              <>
+                Submit manuscript
+                <ArrowRight className="size-4" />
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
     </motion.article>
   );
 }
 
-/* ─── Pipeline status (5 stages) ──────────────────────── */
+/* ─── Submissions list (localStorage-backed) ──────────── */
 
-function PipelineStatus() {
-  const activeIndex = 0; // "Submitted" is active
+function SubmissionsList() {
+  const [submissions, setSubmissions] = useState<ManuscriptSubmission[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  const refresh = useCallback(() => {
+    try {
+      const raw = localStorage.getItem(SUBMISSIONS_KEY);
+      if (raw) {
+        const list = JSON.parse(raw) as ManuscriptSubmission[];
+        if (Array.isArray(list)) {
+          setSubmissions(list);
+          setHydrated(true);
+          return;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+    setSubmissions([]);
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    // Cross-component notification (same-tab updates don't fire the
+    // native `storage` event).
+    window.addEventListener("cp-submissions-updated", refresh as EventListener);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("cp-submissions-updated", refresh as EventListener);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [refresh]);
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
@@ -868,287 +967,163 @@ function PipelineStatus() {
       transition={{ duration: 0.5, delay: 0.05 }}
       className="rounded-2xl border border-border bg-card p-6 sm:p-8"
     >
-      <header className="flex items-center justify-between gap-3 mb-6">
-        <div>
-          <h2 className="font-display text-lg font-medium text-foreground">
-            Pipeline Status
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Stage 1 of 5 · Editorial intake received
-          </p>
+      <header className="flex items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-9 items-center justify-center rounded-full bg-mauve/10 text-mauve">
+            <Inbox className="size-4" />
+          </span>
+          <div>
+            <h2 className="font-display text-lg font-medium text-foreground">
+              Your submissions
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Stored on this device only — no account required.
+            </p>
+          </div>
         </div>
-        <span className="rounded-full border border-gold/30 bg-gold/5 px-3 py-1 text-[0.7rem] eyebrow text-gold">
-          Active
-        </span>
+        {submissions.length > 0 && (
+          <span className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-[0.7rem] text-muted-foreground tabular-nums">
+            {submissions.length}{" "}
+            {submissions.length === 1 ? "entry" : "entries"}
+          </span>
+        )}
       </header>
 
-      <ol className="relative space-y-5" aria-label="Editorial pipeline stages">
-        {PIPELINE.map((stage, i) => {
-          const a = accentMap[stage.accent];
-          const isActive = i === activeIndex;
-          const isDone = i < activeIndex;
-          const Icon = stage.icon;
+      {!hydrated ? (
+        <div className="flex items-center justify-center py-10">
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+        </div>
+      ) : submissions.length === 0 ? (
+        <div className="flex flex-col items-center justify-center text-center gap-2 py-10">
+          <span className="flex size-12 items-center justify-center rounded-full bg-secondary/60 text-muted-foreground">
+            <Inbox className="size-5" />
+          </span>
+          <p className="text-sm font-medium text-foreground">
+            You haven&apos;t submitted any manuscripts yet.
+          </p>
+          <p className="text-xs text-muted-foreground max-w-xs">
+            Use the form above to submit your first manuscript. Your
+            submissions will appear here.
+          </p>
+        </div>
+      ) : (
+        <ul className="space-y-3 max-h-[28rem] overflow-y-auto cp-scroll">
+          {submissions.map((s) => (
+            <SubmissionRow key={s.id} submission={s} />
+          ))}
+        </ul>
+      )}
+    </motion.article>
+  );
+}
+
+function SubmissionRow({ submission }: { submission: ManuscriptSubmission }) {
+  const submittedDate = useMemo(() => {
+    try {
+      const d = new Date(submission.submittedAt);
+      return d.toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return submission.submittedAt;
+    }
+  }, [submission.submittedAt]);
+
+  return (
+    <li className="rounded-xl border border-border bg-background/40 p-4 transition-colors hover:border-gold/30">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-base font-medium text-foreground truncate">
+            {submission.title}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            by {submission.author} · {submission.genre} ·{" "}
+            <span className="tabular-nums">{submission.wordCount}</span> words
+          </p>
+          {submission.synopsis && (
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-2 text-pretty">
+              {submission.synopsis}
+            </p>
+          )}
+          {submission.fileName && (
+            <p className="mt-1.5 inline-flex items-center gap-1 text-[0.7rem] text-muted-foreground/80">
+              <FileText className="size-3" />
+              {submission.fileName}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/5 px-2.5 py-0.5 text-[0.65rem] eyebrow text-gold">
+            <span className="size-1.5 rounded-full bg-gold" />
+            Submitted
+          </span>
+          <span className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground">
+            <Clock className="size-3" />
+            {submittedDate}
+          </span>
+          {submission.trackingId && (
+            <code className="text-[0.6rem] font-mono text-muted-foreground/80">
+              {submission.trackingId}
+            </code>
+          )}
+        </div>
+      </div>
+
+      {/* Honest progress tracker — only "Submitted" is shown with real data.
+          Future stages are listed but marked as pending (no fabricated dates). */}
+      <ol
+        className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-t border-border pt-3"
+        aria-label="Submission progress"
+      >
+        {PIPELINE_STAGES.map((stage, i) => {
+          const isDone = i < SUBMITTED_INDEX;
+          const isCurrent = i === SUBMITTED_INDEX;
           return (
-            <li key={stage.key} className="relative flex items-start gap-4">
-              {/* Node */}
-              <div className="relative flex flex-col items-center">
-                <div
-                  className={cn(
-                    "flex size-10 items-center justify-center rounded-full border-2 transition-all",
-                    isActive
-                      ? cn(a.border, a.soft, a.text, "shadow-[0_0_20px_-4px_rgba(197,160,89,0.4)]")
-                      : isDone
-                      ? "border-sage/40 bg-sage/10 text-sage"
-                      : "border-border bg-secondary text-muted-foreground"
-                  )}
-                >
-                  <Icon className="size-4" />
-                </div>
-                {/* Connector */}
-                {i < PIPELINE.length - 1 && (
-                  <div
-                    className={cn(
-                      "absolute top-10 left-1/2 -translate-x-1/2 w-px h-[calc(100%+0.5rem)]",
-                      isDone ? "bg-sage/40" : "bg-border"
-                    )}
-                    aria-hidden
-                  />
+            <li
+              key={stage.key}
+              className="flex items-center gap-1.5"
+              aria-current={isCurrent ? "step" : undefined}
+            >
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6rem] eyebrow",
+                  isDone && "bg-sage/10 text-sage",
+                  isCurrent && "bg-gold/15 text-gold",
+                  !isDone && !isCurrent && "bg-secondary/60 text-muted-foreground/60"
                 )}
-              </div>
-              {/* Label */}
-              <div className="flex-1 pt-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-display text-sm font-medium text-foreground">
-                    {stage.label}
-                  </h3>
-                  {isActive && (
-                    <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[0.6rem] eyebrow text-gold">
-                      Now
-                    </span>
-                  )}
-                  {isDone && (
-                    <CheckCircle className="size-3.5 text-sage" aria-label="Completed" />
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">{stage.description}</p>
-              </div>
+              >
+                {isDone && <CheckCircle2 className="size-2.5" />}
+                {stage.label}
+              </span>
+              {i < PIPELINE_STAGES.length - 1 && (
+                <span
+                  className="text-muted-foreground/40 text-[0.6rem]"
+                  aria-hidden
+                >
+                  →
+                </span>
+              )}
             </li>
           );
         })}
       </ol>
-    </motion.article>
-  );
-}
-
-/* ─── Your book summary card ──────────────────────────── */
-
-function YourBookCard({
-  title,
-  genre,
-  wordCount,
-  synopsis,
-}: {
-  title: string;
-  genre: string;
-  wordCount: string;
-  synopsis: string;
-}) {
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
-      className="rounded-2xl border border-border bg-card p-6 sm:p-8 editorial-card"
-    >
-      <header className="flex items-center gap-2.5 mb-5">
-        <span className="flex size-9 items-center justify-center rounded-full bg-mauve/10 text-mauve">
-          <BookOpen className="size-4" />
-        </span>
-        <h2 className="font-display text-lg font-medium text-foreground">Your Book</h2>
-      </header>
-
-      <div className="grid sm:grid-cols-3 gap-4">
-        <div className="sm:col-span-3">
-          <span className="eyebrow text-muted-foreground">Working Title</span>
-          <p className="mt-1 font-display text-2xl font-medium text-foreground">
-            {title}
-          </p>
-        </div>
-        <div>
-          <span className="eyebrow text-muted-foreground">Genre</span>
-          <p className="mt-1 text-sm font-medium text-foreground">{genre}</p>
-        </div>
-        <div>
-          <span className="eyebrow text-muted-foreground">Word Count</span>
-          <p className="mt-1 text-sm font-medium text-foreground tabular-nums">{wordCount}</p>
-        </div>
-        <div>
-          <span className="eyebrow text-muted-foreground">Imprint</span>
-          <p className="mt-1 text-sm font-medium text-foreground">Claude Publishing</p>
-        </div>
-        {synopsis && (
-          <div className="sm:col-span-3 mt-1 border-t border-border pt-4">
-            <span className="eyebrow text-muted-foreground">Synopsis</span>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground text-pretty">
-              {synopsis}
-            </p>
-          </div>
-        )}
-      </div>
-    </motion.article>
-  );
-}
-
-/* ─── Royalty projection (decorative) ────────────────── */
-
-function RoyaltyProjection() {
-  const peak = ROYALTY_PROJECTION[ROYALTY_PROJECTION.length - 1];
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.15 }}
-      className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8"
-    >
-      <div
-        className="absolute -top-16 -right-16 size-40 rounded-full bg-gold/10 blur-3xl pointer-events-none"
-        aria-hidden
-      />
-      <header className="flex items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-full bg-sage/10 text-sage">
-            <TrendingUp className="size-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-lg font-medium text-foreground">
-              Royalty Projection
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Projected · 6-month forward estimate
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full bg-gold/10 px-3 py-1 text-xs font-display font-medium text-gold">
-          {peak.est}
-          <span className="ml-1 text-[0.6rem] text-muted-foreground font-body">/mo</span>
-        </span>
-      </header>
-
-      {/* Bar chart (decorative — built with divs) */}
-      <div
-        className="flex items-end justify-between gap-2 sm:gap-3 h-40 mt-6"
-        role="img"
-        aria-label="Six-month projected royalty chart, climbing from $1,420 to $3,790 per month"
-      >
-        {ROYALTY_PROJECTION.map((bar, i) => (
-          <div key={bar.month} className="flex-1 flex flex-col items-center gap-2">
-            <div className="relative w-full h-full flex items-end">
-              <motion.div
-                initial={{ height: 0 }}
-                animate={{ height: `${bar.value}%` }}
-                transition={{
-                  duration: 0.8,
-                  delay: 0.2 + i * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={cn(
-                  "w-full rounded-t-md",
-                  i === ROYALTY_PROJECTION.length - 1
-                    ? "bg-gradient-to-t from-gold to-gold/60"
-                    : "bg-gradient-to-t from-mauve/50 to-mauve/30"
-                )}
-              />
-            </div>
-            <div className="text-center">
-              <div className="text-[0.65rem] eyebrow text-muted-foreground">{bar.month}</div>
-              <div className="text-[0.6rem] text-foreground/60 tabular-nums">{bar.est}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-4 text-[0.7rem] text-muted-foreground/80">
-        Projection is illustrative only, derived from comparable titles in the
-        {` ${ROYALTY_PROJECTION.length}-month `} post-launch window. Actual
-        royalties depend on KDP category placement and editorial velocity.
+      <p className="mt-2 text-[0.65rem] text-muted-foreground/70">
+        Progress is updated by our editorial team — you&apos;ll hear from us
+        within two business days of submission.
       </p>
-    </motion.article>
-  );
-}
-
-/* ─── Recommended next steps (decorative checklist) ──── */
-
-function NextSteps() {
-  const [steps, setSteps] = useState(
-    NEXT_STEPS.map((s) => ({ ...s, done: false }))
-  );
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.2 }}
-      className="rounded-2xl border border-border bg-card p-6 sm:p-8"
-    >
-      <header className="flex items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-full bg-gold/10 text-gold">
-            <CheckCircle className="size-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-lg font-medium text-foreground">
-              Recommended Next Steps
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {steps.filter((s) => s.done).length} of {steps.length} complete
-            </p>
-          </div>
-        </div>
-      </header>
-
-      <ul className="space-y-3">
-        {steps.map((step, i) => (
-          <li key={step.id}>
-            <label
-              className={cn(
-                "group flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-all",
-                step.done
-                  ? "border-sage/30 bg-sage/5"
-                  : "border-border bg-background/40 hover:border-gold/30"
-              )}
-            >
-              <Checkbox
-                checked={step.done}
-                onCheckedChange={(checked) =>
-                  setSteps((prev) =>
-                    prev.map((s, idx) =>
-                      idx === i ? { ...s, done: checked === true } : s
-                    )
-                  )
-                }
-                className="mt-0.5 data-[state=checked]:bg-sage data-[state=checked]:border-sage"
-                aria-label={`Mark "${step.title}" as complete`}
-              />
-              <div className="flex-1 min-w-0">
-                <div
-                  className={cn(
-                    "text-sm font-medium",
-                    step.done ? "text-muted-foreground line-through" : "text-foreground"
-                  )}
-                >
-                  {step.title}
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">{step.detail}</div>
-              </div>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </motion.article>
+    </li>
   );
 }
 
 /* ─── Sidebar: quick links ────────────────────────────── */
+
+const SIDEBAR_LINKS = [
+  { label: "Submission Guidelines", icon: Feather, href: "#submit-manuscript" },
+  { label: "FAQ", icon: ArrowUpRight, href: "/#faq" },
+  { label: "Pricing", icon: ArrowUpRight, href: "/#pricing" },
+  { label: "Support", icon: LifeBuoy, href: "mailto:editorial@claudepublishing.com" },
+];
 
 function SidebarQuickLinks() {
   return (
@@ -1161,7 +1136,7 @@ function SidebarQuickLinks() {
       <h2 className="font-display text-base font-medium text-foreground mb-4">
         Quick Links
       </h2>
-      <nav aria-label="Dashboard quick links">
+      <nav aria-label="Workspace quick links">
         <ul className="space-y-1.5">
           {SIDEBAR_LINKS.map(({ label, icon: Icon, href }) => (
             <li key={label}>
@@ -1197,17 +1172,16 @@ function EditorialContactCard() {
       />
       <div className="relative">
         <div className="flex items-center gap-2 mb-3">
-          <span className="size-1.5 rounded-full bg-gold animate-pulse-glow" />
-          <span className="eyebrow text-gold text-[0.6rem]">Your Editor</span>
+          <span className="size-1.5 rounded-full bg-gold" />
+          <span className="eyebrow text-gold text-[0.6rem]">Editorial Desk</span>
         </div>
         <p className="font-display text-lg font-medium">
-          Tucker Peterson
+          Questions about your submission?
         </p>
-        <p className="text-xs text-parchment/60 mt-0.5">Lead Writer · Editorial Voice of the House</p>
-
-        <p className="mt-4 text-xs leading-relaxed text-parchment/70 text-pretty">
-          Your manuscript has been assigned to our editorial desk. Tucker
-          will personally oversee the voice consistency pass.
+        <p className="mt-3 text-xs leading-relaxed text-parchment/70 text-pretty">
+          We read every submission. If you have a question about the
+          editorial process, your manuscript&apos;s status, or our
+          partnership tiers, write to us directly.
         </p>
 
         <Button
@@ -1216,7 +1190,7 @@ function EditorialContactCard() {
         >
           <a href="mailto:editorial@claudepublishing.com">
             <LifeBuoy className="size-4" />
-            Contact Editorial
+            Email Editorial
           </a>
         </Button>
       </div>
