@@ -1,4 +1,5 @@
 import { MotionProvider } from "@/components/site/motion-provider";
+import { ScrollProgress } from "@/components/site/scroll-progress";
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
 import { PartnershipsMarquee } from "@/components/site/marquee";
@@ -9,7 +10,10 @@ import { Distribution } from "@/components/site/distribution";
 import { Technology } from "@/components/site/technology";
 import { Stats } from "@/components/site/stats";
 import { BookShowcase } from "@/components/site/book-showcase";
+import { EditorsLetter } from "@/components/site/editors-letter";
 import { Journal } from "@/components/site/journal";
+import { AwardsPress } from "@/components/site/awards-press";
+import { CaseStudies } from "@/components/site/case-studies";
 import { Pricing } from "@/components/site/pricing";
 import { FAQ } from "@/components/site/faq";
 import { Newsletter } from "@/components/site/newsletter";
@@ -19,6 +23,7 @@ export default function Home() {
   return (
     <MotionProvider>
       <div className="relative min-h-screen flex flex-col bg-background text-foreground">
+        <ScrollProgress />
         <Header />
         <main className="flex-1">
           <Hero />
@@ -30,7 +35,10 @@ export default function Home() {
           <Technology />
           <Stats />
           <BookShowcase />
+          <EditorsLetter />
           <Journal />
+          <AwardsPress />
+          <CaseStudies />
           <Pricing />
           <FAQ />
           <Newsletter />

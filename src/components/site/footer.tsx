@@ -12,6 +12,7 @@ const COLUMNS = [
       { label: "Leadership", href: "#leadership" },
       { label: "How We Work", href: "#process" },
       { label: "The Catalogue", href: "#catalogue" },
+      { label: "Editor's Letter", href: "#editors-letter" },
       { label: "Distribution", href: "#distribution" },
     ],
   },
@@ -19,10 +20,10 @@ const COLUMNS = [
     title: "Programme",
     links: [
       { label: "Editorial Insights", href: "#journal" },
+      { label: "Awards & Press", href: "#awards" },
+      { label: "Case Studies", href: "#case-studies" },
       { label: "Partnership Tiers", href: "#pricing" },
       { label: "Technology", href: "#technology" },
-      { label: "Frequently Asked", href: "#faq" },
-      { label: "Newsletter", href: "#newsletter" },
     ],
   },
   {

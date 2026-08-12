@@ -18,6 +18,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://claudepublishing.com"),
   title: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
   description:
     "Claude Publishing is an elite digital publishing firm. Exclusive Amazon KDP distribution, proprietary AI editorial technology, and a global syndicate of 200+ institutional partners.",
@@ -42,12 +43,21 @@ export const metadata: Metadata = {
       "A century-old publishing house ethos, powered by cutting-edge AI. Exclusive Amazon KDP distribution and a proprietary author-first dashboard.",
     siteName: "Claude Publishing",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1344,
+        height: 768,
+        alt: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Claude Publishing",
     description:
       "A century of literary excellence. Powered by tomorrow's intelligence.",
+    images: ["/og-image.png"],
   },
 };
 
