@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionIndex } from "@/components/site/section-index";
 
 interface Testimonial {
   quote: string;
@@ -97,6 +98,11 @@ export function Testimonials() {
     >
       {/* Faint decorative gold line at the top of the section */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+
+      {/* Editorial section index */}
+      <div className="absolute top-28 right-5 sm:right-8 hidden sm:flex">
+        <SectionIndex index={3} label="Testimonials" />
+      </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header */}

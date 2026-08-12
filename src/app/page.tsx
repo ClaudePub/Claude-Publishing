@@ -16,6 +16,7 @@ import { Technology } from "@/components/site/technology";
 import { Stats } from "@/components/site/stats";
 import { GlobalReach } from "@/components/site/global-reach";
 import { BookShowcase } from "@/components/site/book-showcase";
+import { RecommendationQuiz } from "@/components/site/recommendation-quiz";
 import { AuthorSpotlight } from "@/components/site/author-spotlight";
 import { EditorsLetter } from "@/components/site/editors-letter";
 import { Journal } from "@/components/site/journal";
@@ -29,13 +30,14 @@ import { Newsletter } from "@/components/site/newsletter";
 import { Footer } from "@/components/site/footer";
 import { Fleuron } from "@/components/site/fleuron";
 import { BackToTop } from "@/components/site/back-to-top";
+import { EditorialConcierge } from "@/components/site/editorial-concierge";
 import { LazySection } from "@/components/site/lazy-section";
 
 export default function Home() {
   return (
     <MotionProvider>
       <ReadingListProvider>
-        <div className="relative min-h-screen flex flex-col bg-background text-foreground">
+        <div className="relative min-h-screen flex flex-col bg-background text-foreground paper-grain">
           <CursorGlow />
           <a
             href="#main-content"
@@ -63,6 +65,7 @@ export default function Home() {
             <Fleuron variant="dot" />
             <GlobalReach />
             <BookShowcase />
+            <RecommendationQuiz />
             <AuthorSpotlight />
             <Fleuron variant="ornate" />
             <EditorsLetter />
@@ -93,6 +96,7 @@ export default function Home() {
           </main>
           <Footer />
           <BackToTop />
+          <EditorialConcierge />
         </div>
       </ReadingListProvider>
     </MotionProvider>

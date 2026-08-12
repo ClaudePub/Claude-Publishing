@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionIndex } from "@/components/site/section-index";
 
 /**
  * Case Studies — quantified agency outcomes.
@@ -209,6 +210,11 @@ export function CaseStudies() {
       aria-label="Case studies"
       className="relative bg-background py-24 sm:py-32 section-reveal-top parchment-grain overflow-hidden"
     >
+      {/* Editorial section index */}
+      <div className="absolute top-28 right-5 sm:right-8 hidden sm:flex">
+        <SectionIndex index={17} label="Case Studies" />
+      </div>
+
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Section header */}
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-end mb-14 sm:mb-20">

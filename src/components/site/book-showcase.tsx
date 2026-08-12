@@ -19,6 +19,7 @@ import type { ShowcaseBook, Genre } from "@/lib/books";
 import { GENRES } from "@/lib/books";
 import { cn } from "@/lib/utils";
 import { BookmarkButton } from "@/components/site/reading-list";
+import { BookSampleReader } from "@/components/site/book-sample-reader";
 
 type Gen = Genre | "All";
 
@@ -54,6 +55,7 @@ export function BookShowcase() {
   const [loaded, setLoaded] = useState<Gen>("All");
   const [books, setBooks] = useState<ShowcaseBook[]>([]);
   const [selectedBook, setSelectedBook] = useState<ShowcaseBook | null>(null);
+  const [sampleBook, setSampleBook] = useState<ShowcaseBook | null>(null);
   const loading = active !== loaded;
 
   /* ── Comparison mode ── */
@@ -359,9 +361,23 @@ export function BookShowcase() {
       {/* Book Detail Modal */}
       <AnimatePresence>
         {selectedBook && (
-          <BookModal book={selectedBook} onClose={closeModal} />
+          <BookModal
+            book={selectedBook}
+            onClose={closeModal}
+            onReadSample={(b) => {
+              setSampleBook(b);
+              closeModal();
+            }}
+          />
         )}
       </AnimatePresence>
+
+      {/* Book Sample Reader (immersive) — keyed so state resets per book */}
+      <BookSampleReader
+        key={sampleBook?.id ?? "none"}
+        book={sampleBook}
+        onClose={() => setSampleBook(null)}
+      />
 
       {/* Comparison Panel */}
       <AnimatePresence>
@@ -760,7 +776,15 @@ function ComparisonPanel({
 /* ──────────────────────────────────────────
    Book Detail Modal
    ────────────────────────────────────────── */
-function BookModal({ book, onClose }: { book: ShowcaseBook; onClose: () => void }) {
+function BookModal({
+  book,
+  onClose,
+  onReadSample,
+}: {
+  book: ShowcaseBook;
+  onClose: () => void;
+  onReadSample: (book: ShowcaseBook) => void;
+}) {
   const a = accentText[book.accent];
   const abg = accentBg[book.accent];
   const abd = accentBorder[book.accent];
@@ -904,15 +928,27 @@ function BookModal({ book, onClose }: { book: ShowcaseBook; onClose: () => void 
             </div>
 
             {/* CTA */}
-            <div className="mt-auto pt-2">
+            <div className="mt-auto pt-2 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => onReadSample(book)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all",
+                  "bg-gold text-ink hover:bg-gold/85 hover:shadow-[0_8px_24px_-8px_rgba(197,160,89,0.5)]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                )}
+              >
+                <BookOpen className="size-3.5" />
+                Read a sample chapter
+              </button>
               <a
                 href="#dashboard"
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors",
-                  "bg-ink text-parchment hover:bg-ink/90"
+                  "border border-border bg-secondary/40 text-foreground hover:bg-secondary hover:border-gold/30"
                 )}
               >
-                Request editorial dossier
+                Request dossier
                 <ArrowUpRight className="size-3.5" />
               </a>
             </div>

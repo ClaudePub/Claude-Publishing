@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "#leadership", label: "Leadership" },
   { href: "#process", label: "Process" },
   { href: "#catalogue", label: "Catalogue" },
+  { href: "#recommendations", label: "Compass" },
   { href: "#case-studies", label: "Case Studies" },
   { href: "#awards", label: "Awards" },
   { href: "#pricing", label: "Tiers" },

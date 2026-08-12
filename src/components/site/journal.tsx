@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, Clock, BookMarked } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionIndex } from "@/components/site/section-index";
 
 interface Article {
   id: number;
@@ -88,6 +89,11 @@ export function Journal() {
             "radial-gradient(900px 500px at 85% 15%, rgba(147,168,151,0.07), transparent 60%), radial-gradient(700px 500px at 10% 90%, rgba(197,160,89,0.06), transparent 60%)",
         }}
       />
+
+      {/* Editorial section index */}
+      <div className="absolute top-28 right-5 sm:right-8 hidden sm:flex">
+        <SectionIndex index={15} label="Journal" />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header */}
