@@ -1482,3 +1482,276 @@ Design:
 3. **Mobile UX audit** — Test all interactive features on touch devices
 4. **Analytics integration** — Add page view tracking, scroll depth, interaction events
 5. **PWA support** — Add service worker for offline access, install prompt
+
+---
+
+## Task 4+7 — Enhance Case Studies & Editor's Letter (Completed)
+
+### Task A: Case Studies Enhancements
+
+**File**: `src/components/site/case-studies.tsx`
+
+1. **Interactive Before/After Metric Comparison**
+   - Added `BeforeAfterMetric` interface with `before`, `after`, `beforePercent`, `afterPercent` fields
+   - Each case study now has 4 before/after metrics: Amazon Rank, Monthly Revenue, Review Count, Category Position
+   - Dual animated progress bars using Framer Motion `whileInView` — before bar in muted/dimmed, after bar in accent color
+   - Before values shown with strikethrough; after values in accent color
+   - Legend at bottom: "Before" vs "After Claude Publishing"
+
+2. **Expandable Detail Cards**
+   - Added `useState` toggle + `AnimatePresence` from Framer Motion
+   - "View full details" button expands to show: Timeline, Key Decisions (bulleted list), Results Summary
+   - Smooth height animation with `height: auto` animate and 0 exit
+   - ChevronDown icon rotates 180° when expanded
+   - "Show less" collapses with same smooth animation
+
+3. **Testimonial Quote from the Author**
+   - Each case study now has `authorQuote`, `authorName`, `authorTitle`
+   - Large gold accent opening/closing quotation marks (font-display text-4xl)
+   - Italic font-display text for the quote body
+   - Author name and title below in muted styling
+
+### Task B: Editor's Letter Enhancements
+
+**File**: `src/components/site/editors-letter.tsx`
+
+1. **Drop Cap Styling**
+   - First paragraph now uses the existing `.drop-cap` CSS class from globals.css
+   - Removed the old inline drop-cap implementation (float-left span)
+   - Drop cap renders as large decorative gold italic Playfair Display initial
+
+2. **Ornamental Border Frame**
+   - Thin gold border (`border-gold/25`) wrapping the entire letter body
+   - Corner ornaments: L-shaped gold borders at each corner (`border-t-2 border-l-2` etc.)
+   - Corner gold dots at each corner (`bg-gold/40` circles)
+   - Inner padding with `paper-grain-bg` class for subtle paper texture
+
+3. **Signature Block**
+   - Thin gold hairline divider above signature (`hairline-gold`)
+   - Tucker Peterson name in font-display italic (existing style preserved)
+   - "Lead Writer & Editorial Voice" as a separate title line
+   - "Claude Publishing" in eyebrow style with gold text
+   - Wax seal preserved
+
+4. **Pull Quote Sidebar**
+   - Desktop-only (hidden on mobile/tablet, visible on lg+)
+   - Key quote: "We will never flatten your voice to fit a template..."
+   - Vertical gold left border (`border-l-2 border-gold/50`)
+   - Large font-display italic gold text
+   - Opening quotation mark in large gold font-display
+   - Absolutely positioned to the right of the letter content
+
+---
+
+## Task 2+3 — Enhance Reading List + Manuscript Submit (Glassmorphism & AI Analysis)
+
+**Agent**: Main Dev Agent
+**Date**: $(date -u +"%Y-%m-%d %H:%M UTC")
+
+### Task A: Reading List — Glassmorphism Side Panel
+
+#### Changes to `src/components/site/reading-list.tsx`:
+
+1. **Glassmorphism Drawer Panel**
+   - Panel: `bg-parchment/80 backdrop-blur-2xl border-parchment/10` — semi-transparent parchment with heavy blur
+   - Header: `border-parchment/10` divider, gold badge with ring-1 ring-gold/20, ink text colours
+   - Close button: ink/40 idle → ink on hover with ink/10 bg
+   - Shadow upgraded: `shadow-[0_0_80px_-20px_rgba(27,27,27,0.3)]`
+
+2. **Glassmorphism Book Items**
+   - Items: `bg-white/60 backdrop-blur-md border-ink/6` — frosted glass cards
+   - Cover thumbnails enlarged to `size-[4.5rem]` with rounded-lg + ring border
+   - **Genre badge pill**: coloured per accent (gold/mauve/sage) with `bg-{accent}/12 text-{accent} ring-1 ring-{accent}/20`
+   - Alt text improved: `alt={book.title + " cover"}`
+
+3. **Glassmorphism Footer & Email Form**
+   - Footer: `bg-white/30 backdrop-blur-md border-parchment/10`
+   - Email form: `bg-gold/[0.06] backdrop-blur-md border-gold/25`
+
+4. **Empty State & Email Success**
+   - Empty state: backdrop-blur-sm on gold ring, CTA button with `shadow-[0_6px_20px_-4px_rgba(27,27,27,0.3)]`
+   - Email success: backdrop-blur-sm on check circle
+
+5. **Enhanced BookmarkButton**
+   - Changed from `<button>` to `<motion.button>` for Framer Motion scale animation
+   - `justToggled` state triggers `scale: [1, 1.3, 1]` (overlay) or `scale: [1, 1.25, 1]` (default) on click
+   - Animation duration: 350ms easeInOut
+   - Toast confirmation retained (existing behaviour preserved)
+
+### Task B: Manuscript Submit — Drag-and-Drop + AI Analysis + 3-Step Form
+
+#### Changes to `src/components/site/manuscript-submit.tsx`:
+
+1. **Restructured from 4 steps to 3 steps**
+   - Step 1: **Upload** — Enhanced drag-and-drop file zone
+   - Step 2: **Details** — Combined author + manuscript details (name, email, role, org, title, genre, word count, pitch, synopsis, referral)
+   - Step 3: **Analysis** — AI analysis preview card + review summary + rights confirmation + submit
+   - `TOTAL_STEPS = 3`, `STEP_LABELS = ["Upload", "Details", "Analysis"]`
+   - Subtitle updated: "Two minutes, three steps"
+
+2. **Enhanced Drag-and-Drop Zone (Step 1)**
+   - `<motion.div>` wrapper with scale animation on drag: `scale: 1.01` + gold border colour
+   - Gold glow ring: `shadow-[0_0_40px_-8px_rgba(197,160,89,0.35)]` + `ring-2 ring-gold/30` on drag-active
+   - AnimatePresence for glow ring appear/disappear
+   - Upload cloud icon animates up (`y: -4`) on drag
+   - File type badges: `.pdf`, `.docx`, `.epub` shown as styled pills
+   - "click to browse" link text in gold
+   - Larger drop zone: `min-h-[180px]`, `p-8 sm:p-10`
+   - File selected state: larger icon (`size-12`), name + size, remove button
+
+3. **AI Analysis Preview Card (Step 3)**
+   - Three phases: `idle` → `analysing` → `done`
+   - **Analysing phase**: Sparkles icon + "Analysing manuscript…" + progress bar (`from-gold via-gold to-mauve`, 2s animation to 92%)
+   - **Done phase**: Staggered animation revealing 4 metric cards:
+     - Voice Consistency Score: 94.2% with gold progress bar (BarChart3 icon, gold colour)
+     - Structural Rating: A+ with mauve accent (Layers icon)
+     - Estimated Word Count: 82,400 with sage accent (BookOpen icon, page calc)
+     - Comparable Titles: 3 suggestions with numbered gold list (Sparkles icon)
+   - Each metric card: `rounded-lg border border-border bg-background p-4` with staggered delays (0.1s–0.4s)
+   - **CTA button**: "Request Full Editorial Dossier" with Sparkles icon, gold-on-glass styling
+   - AI analysis triggered automatically when step 3 is reached (2.2s simulated delay)
+
+4. **All existing functionality preserved**
+   - All form fields retained (name, email, role, organization, working title, genre, word count, pitch, synopsis, referral, confirm rights)
+   - Validation logic updated for 3-step structure
+   - Success state, tracking ID, copy-to-clipboard all preserved
+   - Enter-to-continue and Ctrl+Enter-to-continue keyboard shortcuts preserved
+
+### Lint & Build
+- ESLint: clean (0 errors, 0 warnings)
+- Dev server: compiles successfully
+
+---
+
+## Task 8 — Performance Optimization: Lazy-Load Below-Fold Sections
+
+### LazySection Wrapper Component
+- Created `/src/components/site/lazy-section.tsx`
+- Uses `IntersectionObserver` with configurable `rootMargin` (default 400px) to trigger rendering before user scrolls to the section
+- Falls back to always-visible when `IntersectionObserver` is unsupported (SSR-safe)
+- Props: `children`, `rootMargin`, `minHeight` (prevents layout shift), `className`
+- `minHeight` placeholder is removed once content becomes visible
+
+### Applied LazySection to Below-Fold Sections in page.tsx
+Wrapped the following sections with `LazySection` (all well below the first viewport):
+- `<Journal />` — minHeight="400px"
+- `<AwardsPress />` — minHeight="300px"
+- `<CaseStudies />` — minHeight="400px"
+- `<ManuscriptSubmit />` — minHeight="300px"
+- `<Pricing />` — minHeight="400px"
+- `<FAQ />` — minHeight="300px"
+- `<Newsletter />` — minHeight="400px"
+
+Sections left unwrapped (likely in/near first viewport): Hero, PartnershipsMarquee, Testimonials, Leadership, HeritageTimeline, Process, FounderQuote, Distribution, Technology, Stats, GlobalReach, BookShowcase, AuthorSpotlight, EditorsLetter
+
+### Enhanced BookShowcase Loading State
+- Replaced spinner (`Loader2` + "Loading the imprint…" text) with skeleton card grid
+- 8 skeleton cards matching the `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4` layout
+- Each skeleton: `aspect-[3/4]` image placeholder + title line + subtitle line, all with `animate-pulse`
+- Removed unused `Loader2` import from lucide-react
+
+### Lint
+- ESLint: clean (0 errors, 0 warnings)
+- Dev server: compiles successfully
+
+---
+
+## Task 5+6 — Enhance Testimonials + Add Fleuron Dividers
+
+**Agent**: main
+**Date**: 2025-07-24
+
+### Task A: Enhanced Testimonials with Decorative Cards
+Modified `src/components/site/testimonials.tsx`:
+1. **Decorative Quote Card Borders** — Added 3px gold left-side border (`absolute` positioned div), subtle `bg-gradient-to-r from-gold/[0.03] to-transparent` gradient background, large decorative opening quotation mark (`&ldquo;`) in gold at top-left (5–7rem, 20% opacity).
+2. **Avatar/Initials with Agency Badge** — Circular avatar with initials already existed; restructured attribution to separate name, role, and org. Added agency badge as a small inline pill (`bg-gold/8 text-gold/80`) below the role.
+3. **Verified Badge** — Added `CheckCircle` icon from lucide-react with "Verified Partner" text in a gold pill badge next to the author name.
+4. **Enhanced Star Rating** — Increased star size from `size-4.5` to `size-5`, enhanced gold glow to `drop-shadow-[0_1px_6px_rgba(197,160,89,0.6)]`, added "5.0" text in gold next to stars.
+5. **Background Texture** — Added faint decorative gold line at the top of the section (`h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent`). The `parchment-grain` class was already present.
+
+### Task B: Decorative Section Dividers
+Modified `src/components/site/fleuron.tsx`:
+1. **New `variant="dot"`** — A centered gold dot with thin lines (`fleuron-rule`) extending left and right.
+2. **New `variant="ornate"`** — A more decorative pattern: short rule → small dot → short rule → diamond → short rule → small dot → short rule.
+
+Modified `src/app/page.tsx` — Added fleuron dividers between key sections:
+- Between Stats and GlobalReach: `<Fleuron variant="dot" />`
+- Between AuthorSpotlight and EditorsLetter: `<Fleuron variant="ornate" />`
+- Between AwardsPress and CaseStudies: `<Fleuron variant="dot" />`
+- Between ManuscriptSubmit and Pricing: `<Fleuron variant="ornate" />`
+
+### Lint
+`bun run lint` — passed with zero errors.
+
+---
+
+## Session: 2025-08-12 (Round 3) — Bug Fix, Interactive Features, Styling Polish, Performance
+
+### Project Status Assessment
+- **Overall**: STABLE — all pages return 200, lint clean
+- **Bug fixed**: Hero scroll indicator `pathLength` animation was passing MotionValue object instead of number — fixed by using `style={{ pathLength: heroProgress }}` instead of `animate={{ pathLength: heroProgress }}`
+- **Console warning**: Minor framer-motion scroll container positioning warning (non-blocking)
+
+### Completed Modifications
+
+#### Bug Fixes
+1. **Hero pathLength animation bug** — `motion.circle` was passing `heroProgress` (MotionValue) as `animate` prop value, causing "[object Object] is not animatable" warning. Fixed by moving `pathLength` to the `style` prop where MotionValues are properly handled.
+
+#### New Features Added
+1. **Reading List Glassmorphism Side Panel** — Enhanced reading-list.tsx:
+   - Slide-in drawer from right with Framer Motion animation
+   - Glassmorphism styling (bg-parchment/80, backdrop-blur-2xl)
+   - Frosted glass book cards with larger cover thumbnails
+   - Genre badge pills per accent color
+   - Enhanced BookmarkButton with scale animation on toggle
+
+2. **Manuscript Submit Multi-Step Form** — Enhanced manuscript-submit.tsx:
+   - 3-step form: Upload → Details → AI Analysis
+   - Step indicators at top showing progress
+   - Drag-and-drop file upload with gold glow on drag-over
+   - File type badge pills (.pdf, .docx, .epub)
+   - AI Analysis Preview: analysing → done phases with staggered reveal
+   - Voice Consistency (94.2%), Structural Rating (A+), Word Count (82,400), Comparable Titles
+   - "Request Full Editorial Dossier" CTA
+
+3. **LazySection Component** (`lazy-section.tsx`) — IntersectionObserver-based lazy rendering:
+   - 400px rootMargin for pre-loading before scroll
+   - Configurable minHeight placeholder to prevent layout shift
+   - SSR-safe fallback when IntersectionObserver unavailable
+   - Applied to 7 below-fold sections (Journal, AwardsPress, CaseStudies, ManuscriptSubmit, Pricing, FAQ, Newsletter)
+
+4. **Decorative Section Dividers** — Enhanced fleuron.tsx with new variants:
+   - `variant="dot"` — centered gold dot with lines extending left/right
+   - `variant="ornate"` — decorative pattern: rule→dot→rule→diamond→rule→dot→rule
+   - Added between Stats↔GlobalReach, AuthorSpotlight↔EditorsLetter, AwardsPress↔CaseStudies, ManuscriptSubmit↔Pricing
+
+#### Styling Enhancements
+1. **Case Studies** — Interactive before/after metric comparison with animated progress bars, expandable detail cards with Framer Motion, author testimonial quotes with gold marks
+2. **Editor's Letter** — Drop cap using `.drop-cap` class, ornamental border frame with corner gold dots, signature block (Tucker Peterson, Lead Writer), desktop pull quote sidebar
+3. **Testimonials** — 3px gold left border, gradient background, decorative quote marks, agency badges, "Verified Partner" badges with CheckCircle, enhanced star ratings (size-5, glow, "5.0" text), section top gold line
+4. **Book Showcase** — Skeleton loading grid (8 cards with pulse animation) replacing spinner
+
+### Verification Results
+- **Lint**: ✅ Clean — 0 errors, 0 warnings
+- **Dev Server**: ✅ All 200 responses
+- **agent-browser QA**: ✅ No errors, page loads correctly, pathLength warning resolved
+- **Console**: Only minor framer-motion scroll container warning (non-blocking)
+
+### Performance Improvements
+- 7 below-fold sections now lazy-loaded via LazySection wrapper
+- Book showcase uses skeleton grid instead of spinner during API fetch
+- Lazy loading triggered 400px before viewport entry for smooth UX
+
+### Current Page Section Count: 27+ sections with 4 additional decorative dividers
+
+### Unresolved Issues / Risks
+- Framer-motion scroll container warning (cosmetic, non-blocking)
+- Many animations may impact low-end device performance
+- Lazy sections have fixed minHeight placeholders that may not perfectly match actual content height
+
+### Priority Recommendations for Next Phase
+1. **Animation performance audit** — Test on mobile devices, consider reducing particle counts
+2. **Image optimization** — WebP/AVIF conversion for book covers, proper srcset/sizes
+3. **Mobile touch UX** — Test drag-and-drop, carousel, comparison mode on touch devices
+4. **Analytics/events** — Add scroll depth tracking, interaction event logging
+5. **Color contrast audit** — Verify WCAG AA compliance for all text/background combinations

@@ -456,15 +456,10 @@ export function Hero() {
             stroke="rgba(197,160,89,0.7)"
             strokeWidth="1.5"
             strokeLinecap="round"
-            pathLength={1}
             style={{
               rotate: -90,
-              x: 0,
-              y: 0,
+              pathLength: heroProgress,
             }}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: heroProgress }}
-            transition={{ duration: 0.15, ease: "linear" }}
           />
         </svg>
       </motion.div>

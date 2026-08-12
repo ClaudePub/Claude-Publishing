@@ -14,6 +14,10 @@ import {
   UploadCloud,
   User,
   X,
+  Sparkles,
+  BarChart3,
+  BookOpen,
+  Layers,
   type LucideIcon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -34,9 +38,9 @@ import { useToast } from "@/hooks/use-toast";
 /**
  * Manuscript Submission — multi-step editorial intake form.
  *
- * A four-step wizard rendered inside a single parchment card: Author &
- * Agency → Manuscript Details → File → Review & Submit. On submit the
- * card collapses into a success state with a generated tracking ID.
+ * A three-step wizard: Upload → Details → AI Analysis + Review & Submit.
+ * On submit the card collapses into a success state with a generated
+ * tracking ID.
  *
  * All state lives in `useState` — no API calls, no external stores.
  * Built to feel like the start of a serious editorial intake
@@ -69,8 +73,8 @@ interface FormState {
 // Constants
 // ---------------------------------------------------------------------------
 
-const TOTAL_STEPS = 4;
-const STEP_LABELS = ["Author", "Manuscript", "File", "Review"] as const;
+const TOTAL_STEPS = 3;
+const STEP_LABELS = ["Upload", "Details", "Analysis"] as const;
 
 const ROLES: {
   value: Role;
@@ -118,6 +122,21 @@ const stepVariants = {
   center: { opacity: 1, x: 0 },
   exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -28 : 28 }),
 };
+
+// ---------------------------------------------------------------------------
+// AI Analysis — simulated data
+// ---------------------------------------------------------------------------
+
+const AI_ANALYSIS = {
+  voiceScore: 94.2,
+  structuralRating: "A+",
+  estimatedWords: 82400,
+  comparableTitles: [
+    "The Midnight Library — Matt Haig",
+    "Circe — Madeline Miller",
+    "The Goldfinch — Donna Tartt",
+  ],
+} as const;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -195,6 +214,7 @@ export function ManuscriptSubmit() {
   const [isDragActive, setIsDragActive] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [trackingId, setTrackingId] = React.useState("");
+  const [aiPhase, setAiPhase] = React.useState<"idle" | "analysing" | "done">("idle");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -218,12 +238,14 @@ export function ManuscriptSubmit() {
     (step: number): boolean => {
       const next: Record<string, string> = {};
       if (step === 1) {
+        if (!form.file)
+          next.file = fileError || "Please attach your manuscript file.";
+      } else if (step === 2) {
         if (!form.name.trim()) next.name = "Please enter your name.";
         if (!form.email.trim()) next.email = "Please enter your email address.";
         else if (!EMAIL_RE.test(form.email.trim()))
           next.email = "Please enter a valid email address.";
         if (!form.role) next.role = "Please select one.";
-      } else if (step === 2) {
         if (!form.workingTitle.trim())
           next.workingTitle = "Please enter a working title.";
         if (!form.genre) next.genre = "Please select a genre.";
@@ -235,12 +257,9 @@ export function ManuscriptSubmit() {
         if (!form.pitch.trim()) next.pitch = "Please add a one-line pitch.";
         else if (form.pitch.length > 280)
           next.pitch = "Pitch must be 280 characters or fewer.";
-      } else if (step === 3) {
-        if (!form.file)
-          next.file = fileError || "Please attach your manuscript file.";
         if (form.synopsis.length > 1000)
           next.synopsis = "Synopsis must be 1,000 characters or fewer.";
-      } else if (step === 4) {
+      } else if (step === 3) {
         if (!form.confirmRights)
           next.confirmRights =
             "Please confirm you hold the rights to this manuscript.";
@@ -293,6 +312,7 @@ export function ManuscriptSubmit() {
     setActiveStep(1);
     setSubmitted(false);
     setTrackingId("");
+    setAiPhase("idle");
   }, []);
 
   // -- file handling -------------------------------------------------------
@@ -349,12 +369,24 @@ export function ManuscriptSubmit() {
     [openFilePicker]
   );
 
+  // -- AI analysis simulation -----------------------------------------------
+
+  React.useEffect(() => {
+    if (activeStep === 3 && aiPhase === "idle" && form.file) {
+      setAiPhase("analysing");
+      const timer = setTimeout(() => setAiPhase("done"), 2200);
+      return () => clearTimeout(timer);
+    }
+    if (activeStep !== 3 && aiPhase !== "idle") {
+      setAiPhase("idle");
+    }
+  }, [activeStep, aiPhase, form.file]);
+
   // -- enter-to-continue on last text input of each step ------------------
 
   const enterToContinue = React.useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key !== "Enter") return;
-      // Plain Enter (no modifiers) on a single-line input advances.
       if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
       goNext();
@@ -453,7 +485,7 @@ export function ManuscriptSubmit() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground text-pretty"
           >
-            Three minutes, four steps. Every submission is read by a senior
+            Two minutes, three steps. Every submission is read by a senior
             editor — never by a queue.
           </motion.p>
         </div>
@@ -497,25 +529,7 @@ export function ManuscriptSubmit() {
                     transition={{ duration: 0.35, ease: EASE }}
                   >
                     {activeStep === 1 && (
-                      <StepAuthorAgency
-                        form={form}
-                        errors={errors}
-                        update={update}
-                        onEnterNext={enterToContinue}
-                      />
-                    )}
-                    {activeStep === 2 && (
-                      <StepManuscriptDetails
-                        form={form}
-                        errors={errors}
-                        update={update}
-                        approxPages={approxPages}
-                        onEnterNext={enterToContinue}
-                        onCtrlEnterNext={ctrlEnterToContinue}
-                      />
-                    )}
-                    {activeStep === 3 && (
-                      <StepManuscriptFile
+                      <StepFileUpload
                         form={form}
                         errors={errors}
                         fileError={fileError}
@@ -527,11 +541,20 @@ export function ManuscriptSubmit() {
                         fileInputRef={fileInputRef}
                         openFilePicker={openFilePicker}
                         onKeyDown={handleDropZoneKeyDown}
+                      />
+                    )}
+                    {activeStep === 2 && (
+                      <StepAuthorDetails
+                        form={form}
+                        errors={errors}
+                        update={update}
+                        approxPages={approxPages}
+                        onEnterNext={enterToContinue}
                         onCtrlEnterNext={ctrlEnterToContinue}
                       />
                     )}
-                    {activeStep === 4 && (
-                      <StepReview
+                    {activeStep === 3 && (
+                      <StepAnalysisReview
                         form={form}
                         errors={errors}
                         roleLabel={roleLabel}
@@ -539,6 +562,7 @@ export function ManuscriptSubmit() {
                         approxPages={approxPages}
                         update={update}
                         onEdit={jumpTo}
+                        aiPhase={aiPhase}
                       />
                     )}
                   </motion.div>
@@ -573,12 +597,12 @@ function ProgressIndicator({
 
   return (
     <>
-      {/* Desktop: 4-circle horizontal indicator */}
+      {/* Desktop: 3-circle horizontal indicator */}
       <ol
         aria-label="Submission progress"
         className="hidden sm:grid max-w-2xl mx-auto items-start"
         style={{
-          gridTemplateColumns: "auto 1fr auto 1fr auto 1fr auto",
+          gridTemplateColumns: "auto 1fr auto 1fr auto",
         }}
       >
         {STEP_LABELS.flatMap((label, i) => {
@@ -646,7 +670,7 @@ function ProgressIndicator({
         })}
       </ol>
 
-      {/* Mobile: Step X of 4 + thin gold progress bar */}
+      {/* Mobile: Step X of 3 + thin gold progress bar */}
       <div className="sm:hidden">
         <div className="flex items-center justify-between mb-2">
           <span className="eyebrow text-gold">
@@ -719,26 +743,221 @@ function FieldShell({
 }
 
 // ---------------------------------------------------------------------------
-// Step 1 — Author & Agency
+// Step 1 — File Upload (enhanced drag-and-drop with gold glow)
 // ---------------------------------------------------------------------------
 
-function StepAuthorAgency({
+function StepFileUpload({
   form,
   errors,
+  fileError,
   update,
-  onEnterNext,
+  handleFile,
+  handleDrop,
+  isDragActive,
+  setIsDragActive,
+  fileInputRef,
+  openFilePicker,
+  onKeyDown,
 }: {
   form: FormState;
   errors: Record<string, string>;
+  fileError: string;
   update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
-  onEnterNext: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  handleFile: (file: File | null) => void;
+  handleDrop: (e: React.DragEvent<HTMLDivElement>) => void;
+  isDragActive: boolean;
+  setIsDragActive: (v: boolean) => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  openFilePicker: () => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
 }) {
+  const showError = fileError || errors.file;
+
   return (
     <div className="space-y-5">
       <StepHeading
         eyebrow="Step 01"
-        title="Author & Agency"
-        sub="Tell us who you are and how we should address your submission."
+        title="Upload Manuscript"
+        sub="Drop your manuscript below. We accept PDF, DOCX, and EPUB formats up to 25 MB."
+      />
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ACCEPTED_EXT.join(",")}
+        onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+        className="sr-only"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+
+      {/* Enhanced drop zone with gold glow */}
+      <div className="space-y-1.5">
+        <Label className="text-sm font-medium text-foreground">
+          Manuscript file
+          <span className="text-gold ml-0.5">*</span>
+        </Label>
+        <motion.div
+          role="button"
+          tabIndex={0}
+          onClick={openFilePicker}
+          onKeyDown={onKeyDown}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setIsDragActive(true);
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!isDragActive) setIsDragActive(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            setIsDragActive(false);
+          }}
+          onDrop={handleDrop}
+          aria-label={
+            form.file
+              ? `Selected file: ${form.file.name}, ${formatFileSize(
+                  form.file.size
+                )}. Click to replace.`
+              : "Drop your manuscript here or click to browse"
+          }
+          aria-describedby={showError ? "ms-file-error" : undefined}
+          animate={
+            isDragActive
+              ? { scale: 1.01, borderColor: "rgba(197,160,89,0.7)" }
+              : { scale: 1 }
+          }
+          transition={{ duration: 0.2 }}
+          className={cn(
+            "relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 sm:p-10 cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background min-h-[180px]",
+            isDragActive
+              ? "border-gold bg-gold/8 shadow-[0_0_40px_-8px_rgba(197,160,89,0.35)]"
+              : form.file
+              ? "border-gold/40 bg-gold/5"
+              : "border-border bg-background hover:border-gold/40 hover:bg-gold/[0.03]"
+          )}
+        >
+          {/* Gold glow ring on drag */}
+          <AnimatePresence>
+            {isDragActive && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="absolute inset-0 rounded-xl ring-2 ring-gold/30 pointer-events-none"
+                aria-hidden
+              />
+            )}
+          </AnimatePresence>
+
+          {form.file ? (
+            <>
+              <div className="flex size-12 items-center justify-center rounded-lg bg-gold/15 text-gold ring-1 ring-gold/20">
+                <FileText className="size-6" />
+              </div>
+              <div className="text-center">
+                <div className="font-medium text-sm text-foreground">
+                  {form.file.name}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {formatFileSize(form.file.size)} · Click or drop to replace
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFile(null);
+                  if (fileInputRef.current) fileInputRef.current.value = "";
+                }}
+                className="inline-flex items-center gap-1 text-xs font-medium text-destructive hover:text-destructive/80 transition-colors rounded-full px-3 py-1.5 hover:bg-destructive/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/30"
+                aria-label={`Remove ${form.file.name}`}
+              >
+                <X className="size-3.5" />
+                Remove file
+              </button>
+            </>
+          ) : (
+            <>
+              <motion.div
+                animate={isDragActive ? { y: -4 } : { y: 0 }}
+                transition={{ duration: 0.2 }}
+                className={cn(
+                  "flex size-14 items-center justify-center rounded-xl transition-colors",
+                  isDragActive
+                    ? "bg-gold/20 text-gold"
+                    : "bg-muted text-muted-foreground"
+                )}
+              >
+                <UploadCloud className="size-6" />
+              </motion.div>
+              <div className="text-center">
+                <div className="font-medium text-sm text-foreground">
+                  {isDragActive
+                    ? "Drop your manuscript to upload"
+                    : "Drag & drop your manuscript here"}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  or <span className="text-gold font-medium">click to browse</span> your files
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                {[".pdf", ".docx", ".epub"].map((ext) => (
+                  <span
+                    key={ext}
+                    className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground"
+                  >
+                    {ext}
+                  </span>
+                ))}
+                <span className="text-[0.65rem] text-muted-foreground">
+                  up to 25 MB
+                </span>
+              </div>
+            </>
+          )}
+        </motion.div>
+        {showError ? (
+          <p
+            id="ms-file-error"
+            role="alert"
+            className="text-xs text-destructive font-medium"
+          >
+            {showError}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 2 — Author & Manuscript Details (combined)
+// ---------------------------------------------------------------------------
+
+function StepAuthorDetails({
+  form,
+  errors,
+  update,
+  approxPages,
+  onEnterNext,
+  onCtrlEnterNext,
+}: {
+  form: FormState;
+  errors: Record<string, string>;
+  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
+  approxPages: number | null;
+  onEnterNext: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onCtrlEnterNext: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+}) {
+  return (
+    <div className="space-y-5">
+      <StepHeading
+        eyebrow="Step 02"
+        title="Author & Details"
+        sub="Tell us who you are and describe your manuscript."
       />
 
       <div className="grid sm:grid-cols-2 gap-4">
@@ -865,36 +1084,6 @@ function StepAuthorAgency({
           onKeyDown={onEnterNext}
         />
       </FieldShell>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Step 2 — Manuscript Details
-// ---------------------------------------------------------------------------
-
-function StepManuscriptDetails({
-  form,
-  errors,
-  update,
-  approxPages,
-  onEnterNext,
-  onCtrlEnterNext,
-}: {
-  form: FormState;
-  errors: Record<string, string>;
-  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
-  approxPages: number | null;
-  onEnterNext: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  onCtrlEnterNext: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-}) {
-  return (
-    <div className="space-y-5">
-      <StepHeading
-        eyebrow="Step 02"
-        title="Manuscript Details"
-        sub="A working title, a genre, and a single line that earns the next page."
-      />
 
       <FieldShell
         id="ms-working-title"
@@ -1010,169 +1199,10 @@ function StepManuscriptDetails({
           onKeyDown={onCtrlEnterNext}
         />
       </FieldShell>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Step 3 — Manuscript File
-// ---------------------------------------------------------------------------
-
-function StepManuscriptFile({
-  form,
-  errors,
-  fileError,
-  update,
-  handleFile,
-  handleDrop,
-  isDragActive,
-  setIsDragActive,
-  fileInputRef,
-  openFilePicker,
-  onKeyDown,
-  onCtrlEnterNext,
-}: {
-  form: FormState;
-  errors: Record<string, string>;
-  fileError: string;
-  update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
-  handleFile: (file: File | null) => void;
-  handleDrop: (e: React.DragEvent<HTMLDivElement>) => void;
-  isDragActive: boolean;
-  setIsDragActive: (v: boolean) => void;
-  fileInputRef: React.RefObject<HTMLInputElement | null>;
-  openFilePicker: () => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
-  onCtrlEnterNext: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-}) {
-  const showError = fileError || errors.file;
-
-  return (
-    <div className="space-y-5">
-      <StepHeading
-        eyebrow="Step 03"
-        title="Manuscript File"
-        sub="Upload your manuscript and share a brief synopsis for the editorial board."
-      />
-
-      {/* Hidden file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept={ACCEPTED_EXT.join(",")}
-        onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-        className="sr-only"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-
-      {/* Drop zone */}
-      <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-foreground">
-          Manuscript file
-          <span className="text-gold ml-0.5">*</span>
-        </Label>
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={openFilePicker}
-          onKeyDown={onKeyDown}
-          onDragEnter={(e) => {
-            e.preventDefault();
-            setIsDragActive(true);
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!isDragActive) setIsDragActive(true);
-          }}
-          onDragLeave={(e) => {
-            e.preventDefault();
-            setIsDragActive(false);
-          }}
-          onDrop={handleDrop}
-          aria-label={
-            form.file
-              ? `Selected file: ${form.file.name}, ${formatFileSize(
-                  form.file.size
-                )}. Click to replace.`
-              : "Drop your manuscript here or click to browse"
-          }
-          aria-describedby={showError ? "ms-file-error" : undefined}
-          className={cn(
-            "flex items-center gap-3 rounded-lg border-2 border-dashed p-5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            isDragActive
-              ? "border-gold bg-gold/10"
-              : form.file
-              ? "border-gold/40 bg-gold/5"
-              : "border-border bg-background hover:border-gold/40 hover:bg-gold/[0.03]"
-          )}
-        >
-          {form.file ? (
-            <>
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-gold/15 text-gold">
-                <FileText className="size-5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm text-foreground truncate">
-                  {form.file.name}
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  {formatFileSize(form.file.size)} · Click to replace
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleFile(null);
-                  if (fileInputRef.current) fileInputRef.current.value = "";
-                }}
-                className="inline-flex items-center gap-1 text-xs font-medium text-destructive hover:text-destructive/80 transition-colors rounded-full px-2 py-1 hover:bg-destructive/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/30"
-                aria-label={`Remove ${form.file.name}`}
-              >
-                <X className="size-3.5" />
-                Remove
-              </button>
-            </>
-          ) : (
-            <>
-              <div
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-md transition-colors",
-                  isDragActive
-                    ? "bg-gold/20 text-gold"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                <UploadCloud className="size-5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm text-foreground">
-                  {isDragActive
-                    ? "Drop your manuscript to upload"
-                    : "Drop your manuscript here or click to browse"}
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  PDF, DOC, DOCX, TXT, or EPUB · up to 25 MB
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-        {showError ? (
-          <p
-            id="ms-file-error"
-            role="alert"
-            className="text-xs text-destructive font-medium"
-          >
-            {showError}
-          </p>
-        ) : null}
-      </div>
 
       <FieldShell
         id="ms-synopsis"
-        label="Synopsis"
+        label="Synopsis (optional)"
         hint={
           <span
             className={cn(
@@ -1234,10 +1264,10 @@ function StepManuscriptFile({
 }
 
 // ---------------------------------------------------------------------------
-// Step 4 — Review & Submit
+// Step 3 — AI Analysis Preview + Review & Submit
 // ---------------------------------------------------------------------------
 
-function StepReview({
+function StepAnalysisReview({
   form,
   errors,
   roleLabel,
@@ -1245,6 +1275,7 @@ function StepReview({
   approxPages,
   update,
   onEdit,
+  aiPhase,
 }: {
   form: FormState;
   errors: Record<string, string>;
@@ -1253,19 +1284,198 @@ function StepReview({
   approxPages: number | null;
   update: <K extends keyof FormState>(field: K, value: FormState[K]) => void;
   onEdit: (step: number) => void;
+  aiPhase: "idle" | "analysing" | "done";
 }) {
   return (
     <div className="space-y-5">
       <StepHeading
-        eyebrow="Step 04"
-        title="Review & Submit"
-        sub="Confirm the details below. You can edit any section before sending."
+        eyebrow="Step 03"
+        title="AI Analysis & Review"
+        sub="Our editorial AI has analysed your manuscript. Review the results and confirm below."
       />
 
+      {/* AI Analysis Preview Card */}
+      <div className="rounded-xl border border-gold/25 bg-gold/[0.03] overflow-hidden">
+        {aiPhase === "analysing" && (
+          <div className="p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold">
+                <Sparkles className="size-4" />
+              </div>
+              <div>
+                <div className="font-display text-sm font-medium text-foreground">
+                  Analysing manuscript…
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Voice · Structure · Market positioning
+                </div>
+              </div>
+            </div>
+            {/* Progress bar */}
+            <div className="h-2 w-full rounded-full bg-border overflow-hidden">
+              <motion.div
+                className="h-full bg-gradient-to-r from-gold via-gold to-mauve rounded-full"
+                initial={{ width: "0%" }}
+                animate={{ width: "92%" }}
+                transition={{ duration: 2, ease: "easeInOut" }}
+              />
+            </div>
+          </div>
+        )}
+
+        {aiPhase === "done" && (
+          <div className="p-6 space-y-5">
+            {/* Header */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex items-center gap-3"
+            >
+              <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/20">
+                <Sparkles className="size-4" />
+              </div>
+              <div>
+                <div className="font-display text-sm font-medium text-foreground">
+                  Editorial AI Analysis
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Preliminary scan complete
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Metrics grid */}
+            <div className="grid sm:grid-cols-2 gap-3">
+              {/* Voice Consistency Score */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                className="rounded-lg border border-border bg-background p-4"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <BarChart3 className="size-3.5 text-gold" />
+                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+                    Voice Consistency
+                  </span>
+                </div>
+                <div className="font-display text-2xl font-medium text-gold tabular-nums">
+                  {AI_ANALYSIS.voiceScore}%
+                </div>
+                <div className="mt-1.5 h-1.5 w-full rounded-full bg-gold/10 overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gold rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${AI_ANALYSIS.voiceScore}%` }}
+                    transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+                  />
+                </div>
+              </motion.div>
+
+              {/* Structural Rating */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.2 }}
+                className="rounded-lg border border-border bg-background p-4"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Layers className="size-3.5 text-mauve" />
+                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+                    Structural Rating
+                  </span>
+                </div>
+                <div className="font-display text-2xl font-medium text-mauve tabular-nums">
+                  {AI_ANALYSIS.structuralRating}
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground">
+                  Exceptional narrative architecture
+                </div>
+              </motion.div>
+
+              {/* Estimated Word Count */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.3 }}
+                className="rounded-lg border border-border bg-background p-4"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <BookOpen className="size-3.5 text-sage" />
+                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+                    Est. Word Count
+                  </span>
+                </div>
+                <div className="font-display text-2xl font-medium text-sage tabular-nums">
+                  {AI_ANALYSIS.estimatedWords.toLocaleString()}
+                </div>
+                <div className="mt-2 text-xs text-muted-foreground">
+                  ≈ {Math.round(AI_ANALYSIS.estimatedWords / 250).toLocaleString()} pages
+                </div>
+              </motion.div>
+
+              {/* Comparable Titles */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.4 }}
+                className="rounded-lg border border-border bg-background p-4"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="size-3.5 text-gold" />
+                  <span className="text-[0.65rem] uppercase tracking-wider font-medium text-muted-foreground">
+                    Comparable Titles
+                  </span>
+                </div>
+                <ul className="space-y-1">
+                  {AI_ANALYSIS.comparableTitles.map((title, i) => (
+                    <li
+                      key={i}
+                      className="text-xs text-foreground/80 truncate"
+                    >
+                      <span className="text-gold mr-1 font-medium">{i + 1}.</span>
+                      {title}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </div>
+
+            {/* CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.55 }}
+            >
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold/10 border border-gold/30 px-5 py-2.5 text-sm font-medium text-gold hover:bg-gold/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full sm:w-auto"
+                onClick={() => {
+                  /* placeholder — in production this would request a full dossier */
+                }}
+              >
+                <Sparkles className="size-3.5" />
+                Request Full Editorial Dossier
+              </button>
+            </motion.div>
+          </div>
+        )}
+
+        {aiPhase === "idle" && (
+          <div className="p-6 text-center">
+            <div className="text-sm text-muted-foreground">
+              Analysis will begin once you reach this step.
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Review summary */}
       <div className="space-y-3">
         <SummaryGroup
           title="Author & Agency"
-          onEdit={() => onEdit(1)}
+          onEdit={() => onEdit(2)}
         >
           <SummaryRow label="Name" value={form.name} />
           <SummaryRow label="Email" value={form.email} />
@@ -1296,7 +1506,7 @@ function StepReview({
 
         <SummaryGroup
           title="File & Notes"
-          onEdit={() => onEdit(3)}
+          onEdit={() => onEdit(1)}
         >
           <SummaryRow
             label="Manuscript"

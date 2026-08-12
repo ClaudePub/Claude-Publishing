@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Award,
   ArrowUpRight,
-  Loader2,
   X,
   BookOpen,
   Building2,
@@ -279,10 +278,15 @@ export function BookShowcase() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex items-center justify-center py-24 text-muted-foreground"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7"
               >
-                <Loader2 className="size-5 animate-spin text-gold" />
-                <span className="ml-3 text-sm">Loading the imprint…</span>
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="space-y-3">
+                    <div className="aspect-[3/4] rounded-lg bg-muted animate-pulse" />
+                    <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
+                  </div>
+                ))}
               </motion.div>
             ) : viewMode === "grid" ? (
               <motion.div

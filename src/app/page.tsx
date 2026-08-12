@@ -29,6 +29,7 @@ import { Newsletter } from "@/components/site/newsletter";
 import { Footer } from "@/components/site/footer";
 import { Fleuron } from "@/components/site/fleuron";
 import { BackToTop } from "@/components/site/back-to-top";
+import { LazySection } from "@/components/site/lazy-section";
 
 export default function Home() {
   return (
@@ -59,18 +60,36 @@ export default function Home() {
             <Distribution />
             <Technology />
             <Stats />
+            <Fleuron variant="dot" />
             <GlobalReach />
             <BookShowcase />
             <AuthorSpotlight />
+            <Fleuron variant="ornate" />
             <EditorsLetter />
-            <Journal />
-            <AwardsPress />
-            <CaseStudies />
+            <LazySection minHeight="400px">
+              <Journal />
+            </LazySection>
+            <LazySection minHeight="300px">
+              <AwardsPress />
+            </LazySection>
+            <Fleuron variant="dot" />
+            <LazySection minHeight="400px">
+              <CaseStudies />
+            </LazySection>
             <Fleuron variant="rule" />
-            <ManuscriptSubmit />
-            <Pricing />
-            <FAQ />
-            <Newsletter />
+            <LazySection minHeight="300px">
+              <ManuscriptSubmit />
+            </LazySection>
+            <Fleuron variant="ornate" />
+            <LazySection minHeight="400px">
+              <Pricing />
+            </LazySection>
+            <LazySection minHeight="300px">
+              <FAQ />
+            </LazySection>
+            <LazySection minHeight="400px">
+              <Newsletter />
+            </LazySection>
           </main>
           <Footer />
           <BackToTop />

@@ -5,6 +5,10 @@ import { Feather, Quote, PenLine, Award } from "lucide-react";
 import { LEADERS } from "@/lib/books";
 import { cn } from "@/lib/utils";
 
+/** Key sentence extracted for the pull-quote sidebar. */
+const PULL_QUOTE =
+  "We will never flatten your voice to fit a template, and we will never publish a book we would not ourselves read.";
+
 /**
  * Editor's Letter — a personalized editorial letter from Tucker Peterson,
  * Lead Writer. Conveys the human, literary, heritage side of the brand.
@@ -143,6 +147,21 @@ export function EditorsLetter() {
 
           {/* Right — the letter */}
           <div className="lg:col-span-8">
+            {/* Desktop pull-quote sidebar — absolutely positioned to the right */}
+            <motion.aside
+              {...fadeUp}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="hidden lg:block absolute right-0 top-[18rem] w-56 xl:w-64"
+              aria-label="Pull quote"
+            >
+              <div className="border-l-2 border-gold/50 pl-5">
+                <span className="font-display text-5xl leading-none text-gold block -mb-2 -ml-1" aria-hidden>&lsquo;</span>
+                <p className="font-display text-lg sm:text-xl leading-snug italic text-gold text-pretty">
+                  {PULL_QUOTE}
+                </p>
+              </div>
+            </motion.aside>
+
             <motion.h2
               {...fadeUp}
               transition={{ duration: 0.7, delay: 0.05 }}
@@ -152,64 +171,85 @@ export function EditorsLetter() {
               <span className="text-gradient-gold italic">our imprint.</span>
             </motion.h2>
 
-            {/* Letter body */}
-            <div className="mt-8 sm:mt-10 space-y-5 text-[15px] sm:text-base leading-[1.85] text-foreground/85 text-pretty">
-              {LETTER_PARAGRAPHS.map((p, i) => {
-                const t: Transition = { duration: 0.6, delay: 0.1 + i * 0.08 };
-                return (
-                  <motion.p key={i} {...fadeUp} transition={t}>
-                    {i === 0 ? (
-                      <>
-                        <span
-                          aria-hidden
-                          className="float-left font-display text-6xl leading-[0.8] mr-2 mt-1 text-gold italic"
-                        >
-                          {p.charAt(0)}
-                        </span>
-                        {p.slice(1)}
-                      </>
-                    ) : (
-                      p
-                    )}
-                  </motion.p>
-                );
-              })}
-            </div>
+            {/* Ornamental border frame around letter content */}
+            <motion.div
+              {...fadeUp}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="relative mt-8 sm:mt-10"
+            >
+              {/* Outer gold border with corner ornaments */}
+              <div className="absolute inset-0 rounded-sm border border-gold/25 pointer-events-none" aria-hidden />
+              {/* Corner ornaments — small gold L-shapes */}
+              <span className="absolute top-0 left-0 size-4 border-t-2 border-l-2 border-gold/50 rounded-tl-sm pointer-events-none" aria-hidden />
+              <span className="absolute top-0 right-0 size-4 border-t-2 border-r-2 border-gold/50 rounded-tr-sm pointer-events-none" aria-hidden />
+              <span className="absolute bottom-0 left-0 size-4 border-b-2 border-l-2 border-gold/50 rounded-bl-sm pointer-events-none" aria-hidden />
+              <span className="absolute bottom-0 right-0 size-4 border-b-2 border-r-2 border-gold/50 rounded-br-sm pointer-events-none" aria-hidden />
+              {/* Corner gold dots */}
+              <span className="absolute -top-1 -left-1 size-2 rounded-full bg-gold/40 pointer-events-none" aria-hidden />
+              <span className="absolute -top-1 -right-1 size-2 rounded-full bg-gold/40 pointer-events-none" aria-hidden />
+              <span className="absolute -bottom-1 -left-1 size-2 rounded-full bg-gold/40 pointer-events-none" aria-hidden />
+              <span className="absolute -bottom-1 -right-1 size-2 rounded-full bg-gold/40 pointer-events-none" aria-hidden />
 
-            {/* Signature */}
+              {/* Inner content with paper grain and padding */}
+              <div className="relative p-5 sm:p-7 paper-grain-bg rounded-sm">
+                {/* Letter body with drop cap on first paragraph */}
+                <div className="space-y-5 text-[15px] sm:text-base leading-[1.85] text-foreground/85 text-pretty">
+                  {LETTER_PARAGRAPHS.map((p, i) => {
+                    const t: Transition = { duration: 0.6, delay: 0.1 + i * 0.08 };
+                    return (
+                      <motion.p key={i} {...fadeUp} transition={t} className={i === 0 ? "drop-cap" : undefined}>
+                        {p}
+                      </motion.p>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Signature block with formal styling */}
             <motion.div
               {...fadeUp}
               transition={{ duration: 0.7, delay: 0.5 }}
-              className="mt-10 sm:mt-12 flex items-end justify-between gap-6 border-t border-border pt-8"
+              className="mt-10 sm:mt-12"
             >
-              <div className="min-w-0">
-                <p className="text-sm text-muted-foreground italic mb-3">
-                  Yours in the craft,
-                </p>
-                <p className="font-display italic text-3xl sm:text-4xl tracking-tight text-foreground">
-                  Tucker Peterson
-                </p>
-                <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
-                  Lead Writer, Claude Publishing
-                </p>
-              </div>
+              {/* Thin gold line above signature */}
+              <div className="h-px hairline-gold mb-8" />
 
-              {/* Wax seal — circular gold border + CP monogram */}
-              <div className="shrink-0 flex flex-col items-center gap-2">
-                <div className="relative flex size-16 sm:size-20 items-center justify-center rounded-full border-2 border-gold/70 bg-gold/[0.06] shadow-[inset_0_0_12px_rgba(197,160,89,0.18)]">
-                  <span className="font-display text-lg sm:text-xl font-semibold text-gold">
-                    CP
-                  </span>
-                  {/* Inner hairline ring */}
-                  <span
-                    className="absolute inset-1.5 rounded-full border border-gold/30"
-                    aria-hidden
-                  />
+              <div className="flex items-end justify-between gap-6">
+                <div className="min-w-0">
+                  <p className="text-sm text-muted-foreground italic mb-3">
+                    Yours in the craft,
+                  </p>
+                  {/* Script-like font-display italic name */}
+                  <p className="font-display italic text-3xl sm:text-4xl tracking-tight text-foreground">
+                    Tucker Peterson
+                  </p>
+                  <p className="mt-1.5 text-sm text-foreground/70 font-medium">
+                    Lead Writer &amp; Editorial Voice
+                  </p>
+                  {/* Claude Publishing in eyebrow style */}
+                  <p className="mt-1 eyebrow text-gold">
+                    Claude Publishing
+                  </p>
                 </div>
-                <span className="eyebrow text-[0.55rem] text-muted-foreground inline-flex items-center gap-1">
-                  <PenLine className="size-2.5" aria-hidden />
-                  Imprint Seal
-                </span>
+
+                {/* Wax seal — circular gold border + CP monogram */}
+                <div className="shrink-0 flex flex-col items-center gap-2">
+                  <div className="relative flex size-16 sm:size-20 items-center justify-center rounded-full border-2 border-gold/70 bg-gold/[0.06] shadow-[inset_0_0_12px_rgba(197,160,89,0.18)]">
+                    <span className="font-display text-lg sm:text-xl font-semibold text-gold">
+                      CP
+                    </span>
+                    {/* Inner hairline ring */}
+                    <span
+                      className="absolute inset-1.5 rounded-full border border-gold/30"
+                      aria-hidden
+                    />
+                  </div>
+                  <span className="eyebrow text-[0.55rem] text-muted-foreground inline-flex items-center gap-1">
+                    <PenLine className="size-2.5" aria-hidden />
+                    Imprint Seal
+                  </span>
+                </div>
               </div>
             </motion.div>
           </div>

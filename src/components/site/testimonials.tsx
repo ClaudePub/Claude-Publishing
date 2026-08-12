@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { Quote, Star, ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Testimonial {
@@ -95,6 +95,9 @@ export function Testimonials() {
       aria-label="Testimonials"
       className="relative py-24 sm:py-32 parchment-grain overflow-hidden"
     >
+      {/* Faint decorative gold line at the top of the section */}
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header */}
         <div className="flex flex-col items-center text-center gap-3 mb-14">
@@ -128,32 +131,46 @@ export function Testimonials() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: direction * -40 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)]"
+              className="relative rounded-2xl border border-border bg-card p-8 sm:p-12 shadow-[0_20px_60px_-30px_rgba(27,27,27,0.15)] overflow-hidden"
             >
-              {/* Large faded quote mark decoration */}
+              {/* Thin gold border on left side */}
+              <div className="absolute top-0 left-0 bottom-0 w-[3px] bg-gold" />
+
+              {/* Subtle gradient background from gold/3% to transparent */}
+              <div className="absolute inset-0 bg-gradient-to-r from-gold/[0.03] to-transparent pointer-events-none" />
+
+              {/* Large decorative opening quotation mark in gold at top-left */}
+              <span
+                className="absolute top-3 left-5 sm:top-4 sm:left-7 text-gold/20 font-display text-[5rem] sm:text-[7rem] leading-none select-none pointer-events-none"
+                aria-hidden
+              >
+                &ldquo;
+              </span>
+
+              {/* Large faded quote mark decoration (right) */}
               <Quote
                 className={cn("absolute top-4 right-4 sm:top-6 sm:right-6 size-24 sm:size-32 opacity-[0.06]", a.text)}
                 aria-hidden
               />
-              {/* Small quote mark */}
-              <Quote
-                className={cn("absolute top-6 left-6 sm:top-8 sm:left-8 size-10 opacity-15", a.text)}
-                aria-hidden
-              />
 
-              {/* Stars — 5 gold stars */}
-              <div className="flex items-center gap-1 mb-5">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star
-                    key={i}
-                    className={cn(
-                      "size-4.5 transition-all duration-300",
-                      i < t.stars
-                        ? "fill-gold text-gold drop-shadow-[0_1px_3px_rgba(197,160,89,0.4)]"
-                        : "fill-transparent text-border"
-                    )}
-                  />
-                ))}
+              {/* Stars — 5 gold stars with glow and rating text */}
+              <div className="flex items-center gap-1.5 mb-5">
+                <div className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        "size-5 transition-all duration-300",
+                        i < t.stars
+                          ? "fill-gold text-gold drop-shadow-[0_1px_6px_rgba(197,160,89,0.6)]"
+                          : "fill-transparent text-border"
+                      )}
+                    />
+                  ))}
+                </div>
+                <span className="text-gold font-display text-sm font-semibold tracking-wide">
+                  5.0
+                </span>
               </div>
 
               {/* Quote */}
@@ -165,7 +182,7 @@ export function Testimonials() {
               <div className="mt-8 flex items-center gap-4">
                 <div
                   className={cn(
-                    "flex size-12 items-center justify-center rounded-full font-display text-lg font-semibold ring-2",
+                    "flex size-12 items-center justify-center rounded-full font-display text-lg font-semibold ring-2 shrink-0",
                     a.bg,
                     a.text,
                     a.border
@@ -176,11 +193,18 @@ export function Testimonials() {
                     .map((w) => w[0])
                     .join("")}
                 </div>
-                <div>
-                  <div className="font-medium text-foreground">{t.author}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {t.role}, {t.org}
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-foreground">{t.author}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-semibold text-gold uppercase tracking-wider">
+                      <CheckCircle className="size-3" />
+                      Verified Partner
+                    </span>
                   </div>
+                  <div className="text-sm text-muted-foreground">{t.role}</div>
+                  <span className="inline-flex items-center rounded-md bg-gold/8 px-2 py-0.5 text-[11px] font-medium text-gold/80 w-fit">
+                    {t.org}
+                  </span>
                 </div>
               </div>
             </motion.div>

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * Animates in via Framer Motion when scrolled into view.
  */
 
-type FleuronVariant = "rule" | "ornament" | "asterism";
+type FleuronVariant = "rule" | "ornament" | "asterism" | "dot" | "ornate";
 
 export function Fleuron({
   variant = "ornament",
@@ -42,6 +42,8 @@ export function Fleuron({
       {variant === "rule" && <RuleVariant />}
       {variant === "ornament" && <OrnamentVariant />}
       {variant === "asterism" && <AsterismVariant />}
+      {variant === "dot" && <DotVariant />}
+      {variant === "ornate" && <OrnateVariant />}
     </motion.div>
   );
 }
@@ -131,6 +133,32 @@ function Curl({ mirror = false }: { mirror?: boolean }) {
       />
       <circle cx="22" cy="10" r="1" fill="currentColor" fillOpacity="0.7" />
     </svg>
+  );
+}
+
+/* ── Dot — centered gold dot with thin lines extending left and right ── */
+function DotVariant() {
+  return (
+    <div className="flex w-full max-w-xs items-center gap-3">
+      <div className="fleuron-rule flex-1" />
+      <div className="size-2 rounded-full bg-gold/60" />
+      <div className="fleuron-rule flex-1" />
+    </div>
+  );
+}
+
+/* ── Ornate — decorative diamond + dots pattern ── */
+function OrnateVariant() {
+  return (
+    <div className="flex items-center gap-2 sm:gap-3">
+      <div className="fleuron-rule w-6 sm:w-10" />
+      <div className="size-1 rounded-full bg-gold/50" />
+      <div className="fleuron-rule w-4 sm:w-6" />
+      <Diamond />
+      <div className="fleuron-rule w-4 sm:w-6" />
+      <div className="size-1 rounded-full bg-gold/50" />
+      <div className="fleuron-rule w-6 sm:w-10" />
+    </div>
   );
 }
 

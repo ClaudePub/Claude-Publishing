@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp,
   Clock,
@@ -8,6 +9,7 @@ import {
   BookOpen,
   ArrowUpRight,
   Quote,
+  ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,15 @@ interface CaseMetric {
   icon: MetricIcon;
 }
 
+interface BeforeAfterMetric {
+  label: string;
+  before: string;
+  after: string;
+  /** 0–100 representing how much progress bar fills */
+  beforePercent: number;
+  afterPercent: number;
+}
+
 interface CaseStudy {
   agency: string;
   monogram: string;
@@ -40,6 +51,13 @@ interface CaseStudy {
   metrics: CaseMetric[];
   quote: string;
   quoteAttribution: string;
+  beforeAfter: BeforeAfterMetric[];
+  timeline: string;
+  keyDecisions: string[];
+  resultsSummary: string;
+  authorQuote: string;
+  authorName: string;
+  authorTitle: string;
 }
 
 const CASE_STUDIES: CaseStudy[] = [
@@ -60,6 +78,22 @@ const CASE_STUDIES: CaseStudy[] = [
     quote:
       "Claude Publishing didn't just accelerate our pipeline — they redefined what our agency could promise.",
     quoteAttribution: "Lena Marchetti, Director of Operations",
+    beforeAfter: [
+      { label: "Amazon Rank", before: "#847", after: "#23", beforePercent: 15, afterPercent: 88 },
+      { label: "Monthly Revenue", before: "$18K", after: "$142K", beforePercent: 18, afterPercent: 85 },
+      { label: "Review Count", before: "12", after: "384", beforePercent: 10, afterPercent: 92 },
+      { label: "Category Position", before: "#42", after: "#3", beforePercent: 20, afterPercent: 95 },
+    ],
+    timeline: "Weeks 1–2: Bulk intake onboarding. Weeks 3–6: SEO Engine deployment. Weeks 7–10: First A/B-seeded launches. Weeks 11–14: Full pipeline at 24 titles/quarter.",
+    keyDecisions: [
+      "Automated PDF editorial dossiers replaced manual reviews",
+      "Multi-model routing optimized per-manuscript editorial lanes",
+      "SEO Description Engine A/B tested every blurb against live KDP data",
+    ],
+    resultsSummary: "Pipeline velocity increased 312%, editorial cycle time dropped from 11 weeks to 3.5 weeks, and $2.4M in royalties generated in the first full quarter.",
+    authorQuote: "For the first time, our authors' placement was not left to chance — it was engineered.",
+    authorName: "Lena Marchetti",
+    authorTitle: "Director of Operations, Pacific Ghostwriting",
   },
   {
     agency: "Emerald Ghostwriting",
@@ -78,6 +112,22 @@ const CASE_STUDIES: CaseStudy[] = [
     quote:
       "The voice consistency scoring proved our authors' voices were preserved. That's the trust metric that matters.",
     quoteAttribution: "David Okonkwo, Senior Editor",
+    beforeAfter: [
+      { label: "Amazon Rank", before: "#312", after: "#18", beforePercent: 22, afterPercent: 90 },
+      { label: "Monthly Revenue", before: "$9K", after: "$67K", beforePercent: 14, afterPercent: 78 },
+      { label: "Review Count", before: "8", after: "256", beforePercent: 8, afterPercent: 85 },
+      { label: "Category Position", before: "#29", after: "#2", beforePercent: 25, afterPercent: 93 },
+    ],
+    timeline: "Weeks 1–3: Voice scoring calibration across 12 authors. Weeks 4–6: Multi-model routing implementation. Weeks 7–12: Three Top-3 KDP category debuts.",
+    keyDecisions: [
+      "Voice consistency scoring applied to every draft before editorial review",
+      "Multi-model routing separated structural from line editing",
+      "SEO Engine targeted niche technology categories for placement",
+    ],
+    resultsSummary: "Voice consistency score reached 94.2%, 40 hours saved per manuscript, and three titles debuted in the Top 3 of their KDP categories within 12 weeks.",
+    authorQuote: "Our authors' voices were not just preserved — they were measurably strengthened.",
+    authorName: "David Okonkwo",
+    authorTitle: "Senior Editor, Emerald Ghostwriting",
   },
   {
     agency: "Brooklyn Ghostwriting",
@@ -96,6 +146,22 @@ const CASE_STUDIES: CaseStudy[] = [
     quote:
       "Claude Publishing understood that exclusive distribution is a strategy, not a limitation. This team does.",
     quoteAttribution: "Rosa Alvarez, Agency Principal",
+    beforeAfter: [
+      { label: "Amazon Rank", before: "#526", after: "#41", beforePercent: 18, afterPercent: 82 },
+      { label: "Monthly Revenue", before: "$14K", after: "$98K", beforePercent: 16, afterPercent: 80 },
+      { label: "Review Count", before: "22", after: "410", beforePercent: 12, afterPercent: 88 },
+      { label: "Category Position", before: "#56", after: "#5", beforePercent: 15, afterPercent: 90 },
+    ],
+    timeline: "Weeks 1–4: Programme design and dedicated manager assignment. Weeks 5–8: KDP distribution routing and PDF dossiers. Weeks 9–16: Three prize longlists announced.",
+    keyDecisions: [
+      "Dedicated programme manager assigned for bespoke pipeline",
+      "Automated editorial dossiers replaced manual versioning",
+      "Exclusive KDP distribution treated as strategic advantage",
+    ],
+    resultsSummary: "Editorial throughput rose 184%, $890K in advance royalties secured, and three titles longlisted for major literary prizes — a first for the agency.",
+    authorQuote: "They turned our literary sensibility into our greatest commercial advantage.",
+    authorName: "Rosa Alvarez",
+    authorTitle: "Agency Principal, Brooklyn Ghostwriting",
   },
 ];
 
@@ -237,6 +303,7 @@ function CaseStudyCard({
   index: number;
 }) {
   const a = accentMap[study.accent];
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <motion.article
@@ -343,6 +410,56 @@ function CaseStudyCard({
         </div>
       </div>
 
+      {/* Before / After Metric Comparison */}
+      <div className="relative mt-6">
+        <div className="flex items-center gap-2 mb-3">
+          <span className={cn("size-1 rounded-full", a.bg)} />
+          <span className="eyebrow text-muted-foreground">Before &amp; After</span>
+        </div>
+        <div className="space-y-3">
+          {study.beforeAfter.map((ba) => (
+            <div key={ba.label} className="space-y-1.5">
+              <div className="flex items-baseline justify-between text-xs">
+                <span className="text-muted-foreground font-medium">{ba.label}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground/60 tabular-nums line-through decoration-muted-foreground/30">{ba.before}</span>
+                  <span className={cn("font-display font-semibold tabular-nums", a.text)}>{ba.after}</span>
+                </div>
+              </div>
+              {/* Dual progress bars */}
+              <div className="relative h-2 rounded-full bg-muted/50 overflow-hidden">
+                {/* Before bar — muted/dimmed */}
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${ba.beforePercent}%` }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+                  className="absolute inset-y-0 left-0 rounded-full bg-muted-foreground/20"
+                  aria-hidden
+                />
+                {/* After bar — accent/gold */}
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${ba.afterPercent}%` }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+                  className={cn("absolute inset-y-0 left-0 rounded-full", a.bg)}
+                  aria-hidden
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex items-center gap-4 text-[0.6rem] text-muted-foreground/70">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-muted-foreground/20" /> Before
+          </span>
+          <span className={cn("inline-flex items-center gap-1.5")}>
+            <span className={cn("size-2 rounded-full", a.bg)} /> After Claude Publishing
+          </span>
+        </div>
+      </div>
+
       {/* Pull-quote */}
       <div className="relative mt-6 border-t border-border pt-5">
         <Quote
@@ -356,6 +473,80 @@ function CaseStudyCard({
           — {study.quoteAttribution}
         </div>
       </div>
+
+      {/* Author testimonial quote */}
+      <div className="relative mt-5">
+        <span className={cn("font-display text-4xl leading-none", a.text)} aria-hidden>&ldquo;</span>
+        <blockquote className={cn("font-display text-base sm:text-lg leading-relaxed italic text-foreground/90 -mt-2 pl-2 text-pretty")}>
+          {study.authorQuote}
+        </blockquote>
+        <div className="mt-2 pl-2">
+          <span className={cn("font-display text-4xl leading-none", a.text)} aria-hidden>&rdquo;</span>
+        </div>
+        <div className="mt-2 text-sm font-medium text-foreground/80">{study.authorName}</div>
+        <div className="text-xs text-muted-foreground">{study.authorTitle}</div>
+      </div>
+
+      {/* Expand toggle */}
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className={cn(
+          "relative mt-5 flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition-colors duration-300 focus-ring-gold",
+          expanded ? cn(a.border, a.text, a.soft) : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/20"
+        )}
+        aria-expanded={expanded}
+      >
+        {expanded ? "Show less" : "View full details"}
+        <ChevronDown
+          className={cn("size-3.5 transition-transform duration-300", expanded && "rotate-180")}
+        />
+      </button>
+
+      {/* Expandable detail panel */}
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="detail-panel"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pt-5 space-y-5">
+              {/* Timeline */}
+              <div>
+                <span className={cn("eyebrow", a.text)}>Timeline</span>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/80 text-pretty">
+                  {study.timeline}
+                </p>
+              </div>
+
+              {/* Key Decisions */}
+              <div>
+                <span className={cn("eyebrow", a.text)}>Key Decisions</span>
+                <ul className="mt-2 space-y-2">
+                  {study.keyDecisions.map((d) => (
+                    <li key={d} className="flex items-start gap-2.5 text-sm text-foreground/80">
+                      <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", a.bg)} aria-hidden />
+                      <span className="leading-relaxed">{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Results Summary */}
+              <div className={cn("rounded-xl border p-4", a.border, a.soft)}>
+                <span className={cn("eyebrow", a.text)}>Results Summary</span>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/85 text-pretty">
+                  {study.resultsSummary}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Read full case study link */}
       <div className="relative mt-6 pt-1">

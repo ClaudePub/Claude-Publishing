@@ -233,11 +233,14 @@ export function BookmarkButton({
   const { isSaved, toggle } = useReadingList();
   const saved = isSaved(book.id);
   const { toast } = useToast();
+  const [justToggled, setJustToggled] = useState(false);
 
   const handle = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
     toggle(book);
+    setJustToggled(true);
+    setTimeout(() => setJustToggled(false), 400);
     toast({
       title: saved ? "Removed from reading list" : "Saved to reading list",
       description: saved
@@ -249,9 +252,11 @@ export function BookmarkButton({
   if (variant === "overlay") {
     // Translucent overlay button — sits on top of book cover
     return (
-      <button
+      <motion.button
         type="button"
         onClick={handle}
+        animate={justToggled ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
         aria-label={
           saved ? `Remove ${book.title} from reading list` : `Save ${book.title} to reading list`
         }
@@ -269,14 +274,16 @@ export function BookmarkButton({
         ) : (
           <Bookmark className="size-3.5" />
         )}
-      </button>
+      </motion.button>
     );
   }
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={handle}
+      animate={justToggled ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+      transition={{ duration: 0.35, ease: "easeInOut" }}
       aria-label={
         saved ? `Remove ${book.title} from reading list` : `Save ${book.title} to reading list`
       }
@@ -294,7 +301,7 @@ export function BookmarkButton({
       ) : (
         <Bookmark className="size-4" />
       )}
-    </button>
+    </motion.button>
   );
 }
 
@@ -395,25 +402,25 @@ function ReadingListDrawer() {
             onClick={close}
           />
 
-          {/* Panel */}
+          {/* Panel — glassmorphism */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 280 }}
-            className="absolute right-0 top-0 h-full w-full max-w-md bg-background border-l border-border shadow-[0_0_60px_-15px_rgba(27,27,27,0.4)] flex flex-col"
+            className="absolute right-0 top-0 h-full w-full max-w-md flex flex-col border-l border-parchment/10 bg-parchment/80 backdrop-blur-2xl shadow-[0_0_80px_-20px_rgba(27,27,27,0.3)]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 sm:px-6 h-16 border-b border-border">
+            {/* Header — glassmorphism */}
+            <div className="flex items-center justify-between px-5 sm:px-6 h-16 border-b border-parchment/10">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-full bg-gold/10 text-gold">
+                <div className="flex size-9 items-center justify-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/20">
                   <BookMarked className="size-4" />
                 </div>
                 <div>
-                  <div className="font-display text-base font-semibold text-foreground leading-none">
+                  <div className="font-display text-base font-semibold text-ink leading-none">
                     Reading List
                   </div>
-                  <div className="mt-0.5 text-[0.7rem] text-muted-foreground">
+                  <div className="mt-0.5 text-[0.7rem] text-ink/50">
                     {count === 0
                       ? "No titles saved yet"
                       : `${count} ${count === 1 ? "title" : "titles"} saved`}
@@ -425,7 +432,7 @@ function ReadingListDrawer() {
                 type="button"
                 onClick={close}
                 aria-label="Close reading list"
-                className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+                className="flex size-9 items-center justify-center rounded-full text-ink/40 hover:text-ink hover:bg-ink/10 transition-colors"
               >
                 <X className="size-4" />
               </button>
@@ -452,13 +459,13 @@ function ReadingListDrawer() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, x: 40, height: 0 }}
                         transition={{ duration: 0.25 }}
-                        className="group flex gap-3 rounded-xl border border-border bg-card p-3 hover:border-gold/30 transition-colors"
+                        className="group flex gap-3.5 rounded-xl border border-ink/6 bg-white/60 backdrop-blur-md p-3.5 hover:border-gold/30 hover:bg-white/80 transition-all duration-300"
                       >
                         {/* Cover thumb */}
-                        <div className="relative size-16 flex-shrink-0 overflow-hidden rounded-md bg-secondary shadow-sm">
+                        <div className="relative size-[4.5rem] flex-shrink-0 overflow-hidden rounded-lg bg-secondary shadow-sm ring-1 ring-ink/6">
                           <img
                             src={book.cover}
-                            alt=""
+                            alt={`${book.title} cover`}
                             className="absolute inset-0 h-full w-full object-cover"
                             loading="lazy"
                           />
@@ -466,26 +473,24 @@ function ReadingListDrawer() {
                         </div>
                         {/* Meta */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={cn(
-                                "size-1 rounded-full",
-                                book.accent === "gold" && "bg-gold",
-                                book.accent === "mauve" && "bg-mauve",
-                                book.accent === "sage" && "bg-sage",
-                              )}
-                            />
-                            <span className="text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground truncate">
-                              {book.genre}
-                            </span>
-                          </div>
-                          <h4 className="mt-0.5 font-display text-sm font-medium leading-snug text-foreground line-clamp-1">
+                          {/* Genre badge */}
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.14em] font-medium",
+                              book.accent === "gold" && "bg-gold/12 text-gold ring-1 ring-gold/20",
+                              book.accent === "mauve" && "bg-mauve/12 text-mauve ring-1 ring-mauve/20",
+                              book.accent === "sage" && "bg-sage/12 text-sage ring-1 ring-sage/20",
+                            )}
+                          >
+                            {book.genre}
+                          </span>
+                          <h4 className="mt-1 font-display text-sm font-medium leading-snug text-ink line-clamp-1">
                             {book.title}
                           </h4>
-                          <p className="text-xs italic text-muted-foreground line-clamp-1">
+                          <p className="text-xs italic text-ink/50 line-clamp-1">
                             {book.author}
                           </p>
-                          <div className="mt-1 text-[0.65rem] text-muted-foreground">
+                          <div className="mt-1.5 text-[0.65rem] text-ink/40">
                             {book.rank}
                           </div>
                         </div>
@@ -494,7 +499,7 @@ function ReadingListDrawer() {
                           type="button"
                           onClick={() => remove(book.id)}
                           aria-label={`Remove ${book.title} from reading list`}
-                          className="self-start flex size-7 items-center justify-center rounded-full text-muted-foreground/70 hover:text-red-700 hover:bg-red-50 transition-colors"
+                          className="self-start flex size-7 items-center justify-center rounded-full text-ink/25 hover:text-red-700 hover:bg-red-50/80 transition-colors"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -502,10 +507,10 @@ function ReadingListDrawer() {
                     ))}
                   </AnimatePresence>
 
-                  {/* Email-me-this-list form */}
+                  {/* Email-me-this-list form — glassmorphism */}
                   <form
                     onSubmit={handleEmailSubmit}
-                    className="mt-5 rounded-xl border border-gold/30 bg-gold/[0.04] p-4"
+                    className="mt-5 rounded-xl border border-gold/25 bg-gold/[0.06] backdrop-blur-md p-4"
                   >
                     <div className="flex items-center gap-2 text-foreground">
                       <Mail className="size-4 text-gold" />
@@ -565,9 +570,9 @@ function ReadingListDrawer() {
               )}
             </div>
 
-            {/* Footer */}
-            <div className="border-t border-border px-5 sm:px-6 py-4 bg-secondary/30">
-              <div className="flex items-center justify-between text-[0.7rem] text-muted-foreground">
+            {/* Footer — glassmorphism */}
+            <div className="border-t border-parchment/10 px-5 sm:px-6 py-4 bg-white/30 backdrop-blur-md">
+              <div className="flex items-center justify-between text-[0.7rem] text-ink/40">
                 <span className="eyebrow">Saved locally on this device</span>
                 <span className="font-mono">CP · RL · v1</span>
               </div>
@@ -586,21 +591,21 @@ function ReadingListDrawer() {
 function EmptyState({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center text-center px-8 py-20">
-      <div className="relative flex size-20 items-center justify-center rounded-full bg-gold/8 text-gold ring-1 ring-gold/20">
+      <div className="relative flex size-20 items-center justify-center rounded-full bg-gold/10 text-gold ring-1 ring-gold/25 backdrop-blur-sm">
         <BookMarked className="size-8" />
-        <div className="absolute inset-0 rounded-full ring-1 ring-gold/10 animate-pulse-glow" />
+        <div className="absolute inset-0 rounded-full ring-1 ring-gold/15 animate-pulse-glow" />
       </div>
-      <h3 className="mt-6 font-display text-xl font-medium text-foreground">
+      <h3 className="mt-6 font-display text-xl font-medium text-ink">
         Your shelf is empty.
       </h3>
-      <p className="mt-2 text-sm text-muted-foreground text-pretty max-w-xs">
+      <p className="mt-2 text-sm text-ink/50 text-pretty max-w-xs">
         Browse the catalogue and tap the bookmark icon on any title to save it
         here. Your list stays on this device for next time.
       </p>
       <a
         href="#catalogue"
         onClick={onClose}
-        className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-parchment hover:bg-ink/90 transition-colors"
+        className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-parchment hover:bg-ink/90 transition-colors shadow-[0_6px_20px_-4px_rgba(27,27,27,0.3)]"
       >
         Browse the catalogue
         <ArrowUpRight className="size-3.5" />
@@ -628,18 +633,18 @@ function EmailSuccess({
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 320, damping: 18 }}
-        className="flex size-20 items-center justify-center rounded-full bg-gold/12 text-gold ring-2 ring-gold/40 shadow-[0_10px_40px_-10px_rgba(197,160,89,0.4)]"
+        className="flex size-20 items-center justify-center rounded-full bg-gold/15 text-gold ring-2 ring-gold/40 shadow-[0_10px_40px_-10px_rgba(197,160,89,0.4)] backdrop-blur-sm"
       >
         <Check className="size-9" strokeWidth={2.5} />
       </motion.div>
-      <h3 className="mt-6 font-display text-2xl font-medium text-foreground">
+      <h3 className="mt-6 font-display text-2xl font-medium text-ink">
         List is on its way.
       </h3>
-      <p className="mt-2 text-sm text-muted-foreground text-pretty max-w-sm">
+      <p className="mt-2 text-sm text-ink/50 text-pretty max-w-sm">
         We&apos;ve queued a digest of{" "}
-        <span className="font-medium text-foreground">{count}</span>{" "}
+        <span className="font-medium text-ink">{count}</span>{" "}
         {count === 1 ? "title" : "titles"} to{" "}
-        <span className="font-mono text-foreground">{email}</span>. Look for an
+        <span className="font-mono text-ink">{email}</span>. Look for an
         email from{" "}
         <span className="font-mono">editorial@claudepublishing.com</span> within
         a few minutes.
