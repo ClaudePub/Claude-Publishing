@@ -1,11 +1,15 @@
+import { CursorGlow } from "@/components/site/cursor-glow";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { ReadingListProvider } from "@/components/site/reading-list";
+import { StructuredData } from "@/components/site/structured-data";
 import { ScrollProgress } from "@/components/site/scroll-progress";
 import { Header } from "@/components/site/header";
+import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Hero } from "@/components/site/hero";
 import { PartnershipsMarquee } from "@/components/site/marquee";
 import { Testimonials } from "@/components/site/testimonials";
 import { Leadership } from "@/components/site/leadership";
+import { HeritageTimeline } from "@/components/site/heritage-timeline";
 import { Process } from "@/components/site/process";
 import { Distribution } from "@/components/site/distribution";
 import { Technology } from "@/components/site/technology";
@@ -31,14 +35,25 @@ export default function Home() {
     <MotionProvider>
       <ReadingListProvider>
         <div className="relative min-h-screen flex flex-col bg-background text-foreground">
+          <CursorGlow />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-ink focus:font-medium focus:shadow-lg"
+          >
+            Skip to main content
+          </a>
+          <div aria-live="polite" aria-atomic="true" className="sr-only" />
+          <StructuredData />
           <ScrollProgress />
           <Header />
-          <main className="flex-1">
+          <AnnouncementBar />
+          <main id="main-content" className="flex-1">
             <Hero />
             <PartnershipsMarquee />
             <Fleuron variant="rule" />
             <Testimonials />
             <Leadership />
+            <HeritageTimeline />
             <Process />
             <FounderQuote />
             <Distribution />

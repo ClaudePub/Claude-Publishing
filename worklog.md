@@ -1166,5 +1166,319 @@ Used by the spine sheen div on hover for a subtle pulsing shimmer effect.
 1. **Performance audit** — Check bundle size with all Framer Motion animations
 2. **Accessibility audit** — Test keyboard navigation across all new interactive features
 3. **Mobile UX testing** — Verify touch interactions on carousel, comparison mode, command palette
-4. **SEO optimization** — Add structured data (JSON-LD) for Organization, Book, FAQ schemas
+4. ~~**SEO optimization** — Add structured data (JSON-LD) for Organization, Book, FAQ schemas~~ ✅ Done (Task 2)
 5. **Image optimization** — Consider WebP conversion for book covers
+
+---
+
+## Task 2 — JSON-LD Structured Data for SEO (Completed)
+
+### What was done
+1. **Created `/src/components/site/structured-data.tsx`** — Server component rendering four `<script type="application/ld+json">` tags:
+   - **Organization schema** — Full corporate entity: name, description, URL, logo, founding date, employee range, postal address (1 Rockefeller Plaza, NYC), contact point (editorial email + phone), sameAs social profiles (LinkedIn, Twitter, GitHub).
+   - **WebSite schema** — Site name, URL, and `SearchAction` potential action for sitelinks search box.
+   - **Book schema** — One `Book` entry per showcase title (12 books), each with title, author (Person), genre, description (pull quote), publisher (Claude Publishing Organization), format (EBook), language (en).
+   - **FAQPage schema** — 8 FAQ items matching the FAQ component, each as a Question + acceptedAnswer pair.
+2. **Updated `/src/app/page.tsx`** — Imported `StructuredData` and rendered it at the top of the page wrapper, before `ScrollProgress`.
+3. **Updated `/src/app/layout.tsx`** — Added `alternates.canonical: "https://claudepublishing.com"` to the metadata export for proper canonical URL. OpenGraph and Twitter card tags were already present.
+
+### Design decisions
+- Server component (no `"use client"`) — structured data is static and should be server-rendered for crawlers.
+- FAQ items defined inline to avoid coupling to the FAQ component's internal state; content is identical.
+- Books schema generated from `SHOWCASE_BOOKS` data source so it stays in sync automatically.
+- All schemas use `https://schema.org` context and standard types per Google's structured data guidelines.
+
+### Lint
+- `bun run lint` passes clean.
+
+---
+
+## Task 4 — Interactive Editorial Heritage Timeline (Completed)
+
+### What was done
+1. **Created `/src/components/site/heritage-timeline.tsx`** — Interactive vertical timeline showcasing a century of Claude Publishing's fictional editorial heritage milestones (1923–2025).
+
+   **Design:**
+   - Section ID: `heritage-timeline`
+   - Dark ink background (`bg-ink text-parchment`) for contrast with adjacent sections
+   - Gold hairline at top via `.hairline-gold` utility
+   - Eyebrow: "A Century of Heritage" in gold
+   - Headline: "The institutional memory behind every imprint." with `text-gradient-gold italic` accent on the second sentence
+   - Subhead: "From a single editorial desk to a global AI-powered publishing operation — the through-line is always the work." in muted parchment
+   - Subtle radial background glow (gold/mauve/sage) for atmospheric depth
+
+   **Timeline structure:**
+   - Vertical timeline with central spine line
+   - 8 milestone cards alternating left/right on desktop (zig-zag editorial rhythm)
+   - Each milestone has a circular node on the spine displaying the year
+   - Mobile: all cards stack on the right of a left-edge spine (same pattern as Process section)
+
+   **Scroll-linked animations:**
+   - Spine progress uses `useScroll` + `useTransform` from framer-motion — gold→mauve→sage gradient fills vertically as you scroll through the section
+   - Each card uses IntersectionObserver for entrance animation (fade + lift)
+   - Staggered delays per card (`index * 0.05`)
+   - Spine nodes pulse with their accent color when entering viewport (`animate-pulse-glow`), fading after 3 seconds
+
+   **Milestone cards:**
+   - Year in large `font-display` `editorial-number` with accent color (gold/mauve/sage)
+   - Title in `font-display` text
+   - Body text in muted parchment (`text-parchment/55`)
+   - Subtle accent glow in top-right corner (intensifies on hover)
+   - Hover lift effect (`hover:-translate-y-1`) with gold-tinted shadow
+   - Accent line at bottom of card in the milestone's accent color
+
+   **Ornamental divider:**
+   - Thin gold fleuron-rule lines with a small diamond fleuron in the center, animated in via `whileInView`
+
+   **Accent system:**
+   - Same `accentMap` pattern as Process section: gold, mauve, sage with text/bg/soft/border/glow variants
+   - 1923 gold, 1947 sage, 1962 mauve, 1985 gold, 2019 mauve, 2021 sage, 2023 gold, 2025 sage
+
+2. **Updated `/src/app/page.tsx`** — Added `HeritageTimeline` import and rendered it between `<Leadership />` and `<Process />`, making chronological sense (leaders → heritage → current process).
+
+### Lint
+- `bun run lint` passes clean (0 errors, 0 warnings).
+- Dev server running on port 3000, page renders successfully (200).
+
+---
+
+## Task 7+8: Micro-interactions, Refined Styling & Accessibility Improvements
+
+### Task A: Micro-interactions and Refined Styling
+
+1. **Created CursorGlow component** (`/src/components/site/cursor-glow.tsx`)
+   - Subtle gold radial gradient (300px diameter, opacity 0.06) follows mouse cursor
+   - Uses framer-motion `useMotionValue` + `useSpring` for smooth lag-following effect (damping: 30, stiffness: 200, mass: 0.5)
+   - Only active on desktop (`pointer: fine` media query check)
+   - Respects `prefers-reduced-motion` — disables if user prefers reduced motion
+   - Positioned `fixed`, `pointer-events-none`, `z-0` (behind all content)
+   - `aria-hidden="true"` for screen readers
+
+2. **Added section entrance CSS** (`.section-enter` / `.section-enter-active`) to `globals.css`
+   - Opt-in fade-up entrance animation (20px translateY, 0.8s cubic-bezier)
+   - Components can add `.section-enter` class, then `.section-enter-active` to trigger
+
+3. **Added content link hover CSS** (`.content-link`) to `globals.css`
+   - Refined gold underline reveal on hover via `::after` pseudo-element
+   - `scaleX(0)` → `scaleX(1)` transition with gold gradient background
+   - Color transitions to gold (#C5A059) on hover
+
+4. **Added CursorGlow to page.tsx** — renders at the top of the wrapper div
+
+### Task B: Accessibility Improvements
+
+1. **Skip-to-content link** added to `page.tsx`
+   - Visually hidden (`sr-only`), becomes visible on focus with `focus:not-sr-only`
+   - Styled with gold background, fixed position, z-100
+   - Links to `#main-content`
+
+2. **Added `id="main-content"`** to the `<main>` element in `page.tsx`
+
+3. **Added `aria-live="polite"` region** for dynamic content announcements
+   - Hidden `div` with `aria-live="polite"` and `aria-atomic="true"`
+   - Ready for toast-like notifications (e.g., reading list additions)
+
+4. **Focus management for Command Palette**
+   - When palette opens: stores `document.activeElement` as `triggerRef`, focuses input
+   - When palette closes: restores focus to trigger element via `triggerRef`
+   - Added `ref={panelRef}` and focus trap effect: Tab/Shift+Tab cycles through interactive elements within the panel
+   - Added `role="dialog"`, `aria-modal="true"`, `aria-label="Search palette"` to the panel
+
+5. **Enhanced keyboard navigation for Book Showcase**
+   - Genre filter container: added `role="tablist"` and `aria-label="Filter by genre"`
+   - Genre buttons: added `role="tab"` and `aria-selected={active === g}`
+   - Book cards already had `role="button"`, `tabIndex={0}`, and `onKeyDown` for Enter/Space — no changes needed
+
+### Files Modified
+- `/src/components/site/cursor-glow.tsx` (created)
+- `/src/app/globals.css` (added `.section-enter`, `.content-link` classes)
+- `/src/app/page.tsx` (CursorGlow, skip link, aria-live region, main id)
+- `/src/components/site/command-palette.tsx` (focus trap, focus return, dialog role)
+- `/src/components/site/book-showcase.tsx` (tablist/tab roles, aria-selected)
+
+### Lint
+- Pre-existing lint error in `announcement-bar.tsx` (unrelated to this task)
+- All new code compiles and serves correctly (HTTP 200)
+
+---
+
+## Task 5+6: Hero Parallax Depth + Announcement Ticker Bar
+
+### Task A — Hero Parallax Depth Layers
+
+**1. Parallax Depth Effect**
+- Added `useScroll` and `useTransform` from framer-motion to create parallax offsets
+- `distantY` (rate 0.15): very faint, very small dots canvas — moves slowest
+- `particleY` (rate 0.3): main particle canvas — moves slow
+- `gradientY` (rate 0.5): atmospheric gradient overlays — moves medium
+- Text content moves at normal speed (1.0)
+- Wrapped particle canvas in `motion.div` with `style={{ y: particleY }}`
+- Wrapped atmospheric gradients in `motion.div` with `style={{ y: gradientY }}`
+- Created new "distant particles" canvas (`distantCanvasRef`) with ~20 very faint, very small dots (opacity 0.05-0.23, radius 0.2-1.0) — wrapped in `motion.div` with `style={{ y: distantY }}`
+
+**2. Refined Typography**
+- Added `letterpress-dark` class to the main `<h1>` headline (text-shadow for letterpress effect)
+- Increased eyebrow letter-spacing inline to `0.32em` (up from global `0.28em`) via `style={{ letterSpacing: "0.32em" }}`
+- Added `fontOpticalSizing: "auto"` explicitly to the h1 via inline style
+
+**3. Scroll Indicator Progress**
+- Added a tiny circular SVG progress indicator below the scroll cue
+- Uses `heroProgress = useTransform(scrollY, [0, 800], [0, 1])` to fill as user scrolls through hero
+- Background track circle in parchment/15, progress arc in gold/70
+- 18×18px SVG with `pathLength` animation on a `motion.circle`
+
+**4. Enhanced CTAs**
+- Primary CTA (gold "Access the Dashboard"): Added shimmer/glow overlay using `motion.span` that sweeps `from-transparent via-white/20 to-transparent` across the button on a 2.5s loop with 3s delay between repeats. Button also gets `relative overflow-hidden` to clip the shimmer.
+- Secondary CTA (BookOpen icon): Wrapped in `motion.span` with subtle bounce `animate={{ y: [0, -3, 0] }}` on a 2s infinite loop
+
+### Task B — Announcement / Ticker Bar
+
+**Created** `/src/components/site/announcement-bar.tsx`
+
+Design:
+- Slim bar (py-1.5) with subtle gold-tinted background (`bg-gold/[0.06]`)
+- Marquee-style scrolling text with 4 announcements separated by gold diamond (◆) dividers
+- Very small text (`text-[0.7rem]`) with tracking-wide
+- Fixed position below header (`top-16 sm:top-20`, `z-[45]`)
+- Full width with `border-b border-gold/15`
+- Dismiss with X button — state persisted in localStorage (`claude-announcement-dismissed`)
+- Framer Motion collapse animation (`AnimatePresence` + height/opacity transition)
+- Used `useSyncExternalStore` for localStorage read to avoid hydration mismatch and lint errors
+- `getServerSnapshot` returns `true` (dismissed) to avoid SSR flash
+- Uses `animate-marquee-fast` (28s) for a news-ticker feel
+
+**Announcements:**
+- "New: The Vitality Protocol debuts at #1 Amazon Wellness"
+- "Open: Agency portal applications for Q3 2025"
+- "Event: Editorial Intelligence Summit — September 14, New York"
+- "Report: 81% of 2024 launches achieved Top-3 placement"
+
+**Integration:**
+- Added `AnnouncementBar` import and render in `page.tsx` right after `<Header />`
+- Added `animate-marquee-fast` CSS class in `globals.css` (28s duration variant)
+
+### Files Modified
+- `/src/components/site/hero.tsx` (parallax, distant canvas, typography, scroll progress, enhanced CTAs)
+- `/src/components/site/announcement-bar.tsx` (created)
+- `/src/app/page.tsx` (added AnnouncementBar after Header)
+- `/src/app/globals.css` (added `.animate-marquee-fast`)
+
+### Lint
+- All lint passes cleanly (0 errors, 0 warnings)
+- Compiles and serves correctly (HTTP 200)
+
+---
+
+## Session: 2025-08-12 (Round 2) — SEO, Heritage Timeline, Parallax, A11y & Micro-interactions
+
+### Project Status Assessment
+- **Overall**: STABLE — all pages return 200, lint clean, no runtime errors
+- **Previous session's socialProof bug**: Fixed (newsletter renders correctly with `socialProofRef`)
+- **QA with agent-browser**: All sections render, command palette works, genre filter works, theme toggle works, back-to-top visible, search functional
+
+### Completed Modifications
+
+#### New Features Added
+1. **JSON-LD Structured Data** (`structured-data.tsx`) — Server component rendering 4 schema types:
+   - Organization (name, address, contact, sameAs)
+   - WebSite (with SearchAction for Google sitelinks search)
+   - Book ×12 (auto-generated from SHOWCASE_BOOKS)
+   - FAQPage (8 Q&A pairs)
+   - Added canonical URL to layout.tsx metadata
+
+2. **Heritage Timeline** (`heritage-timeline.tsx`) — Interactive editorial timeline with:
+   - 8 milestones from 1923–2025 (The First Desk → Twelve Thousand Titles)
+   - Scroll-linked spine progress (gold→mauve→sage gradient)
+   - Alternating left/right cards on desktop, stacked on mobile
+   - Pulsing accent-colored spine nodes with viewport-triggered animation
+   - Staggered entrance animations, ornamental bottom divider
+
+3. **Announcement Ticker Bar** (`announcement-bar.tsx`) — Slim marquee notification bar:
+   - 4 rotating announcements with ◆ dividers
+   - Fixed position below header, dismissible with X button
+   - localStorage persistence for dismiss state
+   - Framer Motion collapse animation
+   - Added `animate-marquee-fast` (28s) CSS class
+
+4. **Cursor Glow Effect** (`cursor-glow.tsx`) — Subtle gold radial gradient (300px, 6% opacity) following mouse cursor with spring animation, desktop-only, respects reduced-motion
+
+#### Styling Enhancements
+1. **Hero Parallax Depth** — Three parallax layers using `useScroll` + `useTransform`:
+   - Distant particles (rate 0.15) — 20 very faint small dots
+   - Main particle canvas (rate 0.3)
+   - Atmospheric gradients (rate 0.5)
+   - Text at normal speed (1.0)
+
+2. **Hero Typography Refinement** — `letterpress-dark` on h1, `letterSpacing: 0.32em` on eyebrow, `fontOpticalSizing: auto`
+
+3. **Hero Scroll Indicator** — Tiny 18×18px circular SVG progress ring below scroll cue
+
+4. **Hero CTA Enhancements** — Shimmer/glow sweep on primary gold button, bounce animation on BookOpen icon
+
+5. **Section Entrance CSS** — `.section-enter` / `.section-enter-active` classes for opt-in fade-up animations
+
+6. **Content Link Hover** — `.content-link` class with gold underline reveal effect via `::after` pseudo-element
+
+#### Accessibility Improvements
+1. **Skip-to-content link** — Visually hidden, visible on focus with gold styling, links to `#main-content`
+2. **Main content ID** — Added `id="main-content"` to `<main>` element
+3. **aria-live region** — Hidden polite region for dynamic content announcements
+4. **Command Palette** — Focus trap (Tab/Shift+Tab cycling), focus return on close, `role="dialog"` + `aria-modal="true"`
+5. **Book Showcase** — Genre filter uses `role="tablist"` with `role="tab"` and `aria-selected`
+
+### Verification Results
+- **Lint**: ✅ Clean — 0 errors, 0 warnings
+- **Dev Server**: ✅ All 200 responses, no runtime errors
+- **agent-browser QA**: ✅ All sections visible, interactivity tested (search, genre filter, theme toggle, navigation)
+
+### Current Page Sections (27 total)
+1. Skip-to-content link
+2. Header (sticky, hero-aware, search button, theme toggle)
+3. Announcement Bar (dismissible ticker)
+4. Hero (parallax particles, typewriter, floating dots, gold line, shimmer CTAs)
+5. Partnerships Marquee (dual-row, opposite directions)
+6. Fleuron divider
+7. Testimonials (auto-advance, star ratings, directional slides)
+8. Leadership (parallax avatars, credential icons)
+9. Heritage Timeline (8 milestones, scroll-linked spine) ← NEW
+10. Process (scroll-linked timeline, zig-zag)
+11. Founder Quote
+12. Distribution (animated pipeline nodes)
+13. Technology (glassmorphism dashboard, animated model router, capability cards)
+14. Stats (count-up animation)
+15. Global Reach (SVG world map, region cards)
+16. Book Showcase (genre filter, grid/list toggle, comparison mode, 3D effects)
+17. Author Spotlight (rotating carousel)
+18. Editor's Letter
+19. Journal
+20. Awards & Press (shimmer badges, logo cloud)
+21. Case Studies
+22. Fleuron divider
+23. Manuscript Submit
+24. Pricing (Most Popular badge, glow border)
+25. FAQ (search filter, category badges)
+26. Newsletter (social proof counter, floating particles)
+27. Footer (fleuron, social links, animated badge)
+
+### Global UI Features
+- Cursor Glow (mouse-following spotlight)
+- Scroll Progress Bar (gradient + glow)
+- Back-to-Top Button (progress ring)
+- Command Palette (Cmd+K search, focus trap)
+- Reading List (bookmark system)
+- Dark/Light Theme Toggle
+- Structured Data (JSON-LD schemas)
+- Skip-to-content link
+- aria-live region
+
+### Unresolved Issues / Risks
+- None critical — all features functional and lint clean
+- Performance: many Framer Motion animations — should monitor bundle size
+- Mobile: announcement bar may overlap with hero on small viewports
+
+### Priority Recommendations for Next Phase
+1. **Performance optimization** — Lazy-load below-fold sections, code-split heavy components
+2. **Image optimization** — Convert book covers to WebP/AVIF, add proper srcset
+3. **Mobile UX audit** — Test all interactive features on touch devices
+4. **Analytics integration** — Add page view tracking, scroll depth, interaction events
+5. **PWA support** — Add service worker for offline access, install prompt

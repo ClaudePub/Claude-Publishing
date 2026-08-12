@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, BookOpen, Sparkles, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -31,7 +31,17 @@ const GOLD_PARTICLES = [
  */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const distantCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [phraseIndex, setPhraseIndex] = useState(0);
+
+  // Parallax depth offsets derived from scroll position
+  const { scrollY } = useScroll();
+  const particleY = useTransform(scrollY, [0, 1000], [0, 300]); // slow — rate 0.3
+  const gradientY = useTransform(scrollY, [0, 1000], [0, 500]); // medium — rate 0.5
+  const distantY = useTransform(scrollY, [0, 1000], [0, 150]); // very slow — rate 0.15
+
+  // Scroll progress for hero section (0 → 1 as user scrolls past hero)
+  const heroProgress = useTransform(scrollY, [0, 800], [0, 1]);
 
   // Rotate phrases every 2.5 seconds
   useEffect(() => {
@@ -117,6 +127,67 @@ export function Hero() {
     };
   }, []);
 
+  // Distant particles — very faint, very small dots for far-field depth
+  useEffect(() => {
+    const canvas = distantCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let raf = 0;
+    let w = 0;
+    let h = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    type P = { x: number; y: number; vx: number; vy: number; r: number; a: number };
+    let particles: P[] = [];
+
+    const resize = () => {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Only ~20 very faint distant dots
+      const count = Math.min(20, Math.floor((w * h) / 60000));
+      particles = Array.from({ length: Math.max(count, 8) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.06,
+        vy: (Math.random() - 0.5) * 0.06,
+        r: Math.random() * 0.8 + 0.2,
+        a: Math.random() * 0.18 + 0.05,
+      }));
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(197, 160, 89, ${p.a})`;
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
   const container = {
     hidden: {},
     show: {
@@ -137,21 +208,39 @@ export function Hero() {
       id="top"
       className="dark relative min-h-[100svh] w-full overflow-hidden bg-ink text-parchment"
     >
-      {/* Particle canvas */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full opacity-70"
-        aria-hidden="true"
-      />
-
-      {/* Atmospheric gradients */}
-      <div
+      {/* Distant particles — very faint far-field depth layer (rate 0.15) */}
+      <motion.div
         className="absolute inset-0 pointer-events-none"
+        style={{ y: distantY }}
         aria-hidden="true"
+      >
+        <canvas
+          ref={distantCanvasRef}
+          className="absolute inset-0 h-full w-full opacity-40"
+        />
+      </motion.div>
+
+      {/* Particle canvas (rate 0.3) */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{ y: particleY }}
+        aria-hidden="true"
+      >
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 h-full w-full opacity-70"
+        />
+      </motion.div>
+
+      {/* Atmospheric gradients (rate 0.5) */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
         style={{
+          y: gradientY,
           background:
             "radial-gradient(1200px 600px at 50% -10%, rgba(197,160,89,0.18), transparent 60%), radial-gradient(900px 500px at 85% 110%, rgba(168,154,205,0.14), transparent 60%), radial-gradient(700px 500px at 10% 90%, rgba(147,168,151,0.10), transparent 60%)",
         }}
+        aria-hidden="true"
       />
       {/* Gold-foil shimmer — slow moving highlight evoking gilt-edged pages */}
       <div
@@ -194,6 +283,7 @@ export function Hero() {
           <motion.div
             variants={item}
             className="inline-flex items-center gap-2.5 rounded-full border border-gold/30 bg-gold/5 px-4 py-1.5 text-gold eyebrow backdrop-blur-sm"
+            style={{ letterSpacing: "0.32em" }}
           >
             <Sparkles className="size-3.5" />
             Est. Heritage · Powered by Intelligence
@@ -202,8 +292,8 @@ export function Hero() {
           {/* Headline */}
           <motion.h1
             variants={item}
-            className="mt-7 font-display font-medium leading-[1.04] tracking-tight text-balance"
-            style={{ fontSize: "clamp(2.4rem, 6.5vw, 5.5rem)" }}
+            className="mt-7 font-display font-medium leading-[1.04] tracking-tight text-balance letterpress-dark"
+            style={{ fontSize: "clamp(2.4rem, 6.5vw, 5.5rem)", fontOpticalSizing: "auto" }}
           >
             A Century of Literary
             <br className="hidden sm:block" />{" "}
@@ -267,9 +357,17 @@ export function Hero() {
             <Button
               asChild
               size="lg"
-              className="group rounded-full bg-gold px-7 text-ink hover:bg-gold/90 font-medium shadow-[0_10px_40px_-12px_rgba(197,160,89,0.6)]"
+              className="group relative overflow-hidden rounded-full bg-gold px-7 text-ink hover:bg-gold/90 font-medium shadow-[0_10px_40px_-12px_rgba(197,160,89,0.6)]"
             >
               <a href="#dashboard">
+                {/* Shimmer / glow overlay */}
+                <span className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <motion.span
+                    className="absolute inset-y-0 -inset-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    animate={{ x: ["-100%", "100%"] }}
+                    transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                  />
+                </span>
                 Access the Dashboard
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </a>
@@ -281,7 +379,13 @@ export function Hero() {
               className="rounded-full border-parchment/25 bg-parchment/5 text-parchment hover:bg-parchment/10 hover:text-parchment backdrop-blur-sm font-medium"
             >
               <a href="#catalogue">
-                <BookOpen className="size-4" />
+                <motion.span
+                  className="inline-flex"
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <BookOpen className="size-4" />
+                </motion.span>
                 View the Catalogue
               </a>
             </Button>
@@ -312,7 +416,7 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue + circular progress indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -328,6 +432,41 @@ export function Hero() {
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           />
         </div>
+        {/* Circular scroll progress indicator */}
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          className="-mt-0.5"
+          aria-hidden="true"
+        >
+          <circle
+            cx="9"
+            cy="9"
+            r="7"
+            fill="none"
+            stroke="rgba(252,247,241,0.15)"
+            strokeWidth="1.5"
+          />
+          <motion.circle
+            cx="9"
+            cy="9"
+            r="7"
+            fill="none"
+            stroke="rgba(197,160,89,0.7)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            pathLength={1}
+            style={{
+              rotate: -90,
+              x: 0,
+              y: 0,
+            }}
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: heroProgress }}
+            transition={{ duration: 0.15, ease: "linear" }}
+          />
+        </svg>
       </motion.div>
     </section>
   );

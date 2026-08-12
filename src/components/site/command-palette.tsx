@@ -41,9 +41,13 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   // Open palette with reset state
   const doOpen = useCallback(() => {
+    // Store the currently focused element so we can restore focus on close
+    triggerRef.current = document.activeElement as HTMLElement;
     setQuery("");
     setActiveIndex(0);
     setOpen(true);
@@ -52,6 +56,8 @@ export function CommandPalette() {
 
   const doClose = useCallback(() => {
     setOpen(false);
+    // Return focus to the element that triggered the palette
+    setTimeout(() => triggerRef.current?.focus(), 50);
   }, []);
 
   // Register global open function
@@ -144,6 +150,36 @@ export function CommandPalette() {
     };
   }, [open]);
 
+  // Focus trap — Tab / Shift+Tab cycles through interactive elements within the panel
+  useEffect(() => {
+    if (!open) return;
+
+    const handleTabTrap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleTabTrap);
+    return () => window.removeEventListener("keydown", handleTabTrap);
+  }, [open]);
+
   const accentText: Record<string, string> = {
     gold: "text-gold",
     mauve: "text-mauve",
@@ -166,11 +202,15 @@ export function CommandPalette() {
 
           {/* Panel */}
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: -20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search palette"
             className="relative w-full max-w-lg rounded-2xl border border-border bg-card shadow-[0_40px_120px_-40px_rgba(27,27,27,0.5)] overflow-hidden"
           >
             {/* Search input */}

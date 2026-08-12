@@ -179,10 +179,12 @@ export function BookShowcase() {
 
         {/* Genre filter + controls row */}
         <div className="relative mb-10">
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div role="tablist" aria-label="Filter by genre" className="flex flex-wrap items-center justify-center gap-2">
             {GENRES.map((g) => (
               <button
                 key={g}
+                role="tab"
+                aria-selected={active === g}
                 onClick={() => setActive(g)}
                 className={cn(
                   "relative rounded-full px-4 py-2 text-sm font-medium transition-all duration-300",

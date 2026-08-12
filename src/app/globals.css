@@ -259,6 +259,9 @@
   .animate-marquee-slow {
     animation: marquee-x 70s linear infinite;
   }
+  .animate-marquee-fast {
+    animation: marquee-x 28s linear infinite;
+  }
   /* Marquee reverse (scrolls right) */
   @keyframes marquee-x-reverse {
     0% { transform: translateX(-50%); }
@@ -729,6 +732,44 @@
   @keyframes testimonial-exit {
     0% { opacity: 1; transform: translateX(0); }
     100% { opacity: 0; transform: translateX(-40px); }
+  }
+
+  /* Section entrance animation — opt-in via .section-enter class */
+  .section-enter {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .section-enter.section-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Refined content link hover — gold underline reveal */
+  .content-link {
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .content-link:hover {
+    color: #C5A059;
+  }
+  .content-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, #C5A059, rgba(197, 160, 89, 0.3));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .content-link:hover::after {
+    transform: scaleX(1);
   }
 
   /* Reduced-motion: pause all animations */

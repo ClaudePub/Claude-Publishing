@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     "DeepSeek",
   ],
   authors: [{ name: "Claude Publishing" }],
+  alternates: {
+    canonical: "https://claudepublishing.com",
+  },
   icons: {
     icon: "/logo.svg",
   },
