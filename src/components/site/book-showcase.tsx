@@ -15,6 +15,7 @@ import {
 import type { ShowcaseBook, Genre } from "@/lib/books";
 import { GENRES } from "@/lib/books";
 import { cn } from "@/lib/utils";
+import { BookmarkButton } from "@/components/site/reading-list";
 
 type Gen = Genre | "All";
 
@@ -295,6 +296,9 @@ function BookCard({
           <Award className="size-2.5" />
           {book.rank}
         </div>
+
+        {/* Bookmark */}
+        <BookmarkButton book={book} variant="overlay" />
 
         {/* Hover overlay */}
         <div className="absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-ink/95 via-ink/30 to-transparent p-3.5 opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0">

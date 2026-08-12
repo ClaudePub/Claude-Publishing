@@ -217,7 +217,7 @@ export function Technology() {
                     <div className="mt-3 flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 text-sage">
                         <CheckCircle2 className="size-3.5" />
-                        42 received this hour
+                        42 manuscripts received this hour
                       </span>
                       <span className="text-muted-foreground">End-to-end encrypted</span>
                     </div>

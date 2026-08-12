@@ -510,3 +510,159 @@ Stage Summary:
 9. **Production build verification** — run `bun run build` once to catch any production-only issues (note: dev-only "N" badge will disappear).
 10. **Add a "Reading List" / "Saved Titles" feature** — let visitors bookmark books from the catalogue and email themselves the list.
 
+
+---
+Task ID: 7
+Agent: Full-Stack-Developer (Manuscript Submission)
+Task: Build the Manuscript Submission multi-step form section.
+
+Work Log:
+- Read `/home/z/my-project/worklog.md` (full file) to absorb project context: 17-section Heritage Modernism landing page, brand palette (Off-White #FCF7F1, Deep Ink #1B1B1B, Mauve #A89ACD, Sage #93A897, Gold #C5A059), Playfair Display + Inter typography, prior Task ID 4 (Awards & Press) and Task ID 5 (Case Studies) section patterns, `accentMap` + `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` staggered fade-up idiom, and the convention of `parchment-grain` + soft radial glows + `.section-reveal-top` for editorial sections.
+- Read `/home/z/my-project/src/app/globals.css` to enumerate available utility classes: `.eyebrow`, `.text-gradient-gold`, `.parchment-grain`, `.section-reveal-top`, `.link-underline`, `.editorial-card`, `.bg-ink-gradient`, `.hairline-gold`, `.glass-gold`. Confirmed `@theme` block emits `bg-gold`, `bg-ink`, `bg-parchment`, `text-gold`, `text-mauve`, `text-sage`, `border-gold` etc. via direct hex tokens so Tailwind 4 statically extracts all the variants used in the form (e.g. `bg-gold/15`, `border-gold/40`, `bg-gold/5`).
+- Read `/home/z/my-project/src/components/site/journal.tsx` (canonical 9.5/10 reference) + `/home/z/my-project/src/components/site/case-studies.tsx` (canonical `accentMap` pattern) + `/home/z/my-project/src/components/site/newsletter.tsx` (existing form pattern, success state) for the section header idiom (eyebrow + Playfair headline with gold italic gradient + supporting paragraph) and the form-card-on-parchment composition.
+- Inventoried `src/components/ui/` — confirmed shadcn `Input`, `Textarea`, `Select`, `Checkbox`, `Label`, `Button` are all present. Decided to use shadcn primitives with `className` overrides to match the editorial gold-on-parchment aesthetic (`h-auto rounded-md border-border bg-background px-3.5 py-2.5 text-sm focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/20`). Checked `src/hooks/use-toast.ts` and confirmed `useToast` hook is wired into `layout.tsx` via `<Toaster />` — used this hook (not sonner) for the "Tracking ID copied" toast.
+- Read `src/lib/books.ts` to import the `GENRES` constant for the Genre select (filtered out `"All"` since it isn't a real genre). Imported the `Genre` type for proper typing of `form.genre`.
+- Created `/home/z/my-project/src/components/site/manuscript-submit.tsx` as a `"use client"` component (~1,565 lines including all 4 step sub-components + ProgressIndicator + Navigation + SuccessState + SummaryGroup + SummaryRow + StepHeading + FieldShell):
+  - Defined `Role`, `Referral`, `FormState` TypeScript interfaces + `ROLES` (3 entries: Author/Agent/Imprint editor with `User`/`Briefcase`/`Building2` Lucide icons) + `REFERRAL_OPTIONS` (5 entries) + `INITIAL_STATE` + constants (`TOTAL_STEPS`, `STEP_LABELS`, `MAX_FILE_BYTES=25MB`, `ACCEPTED_EXT`, `EMAIL_RE`, `WORDS_PER_PAGE=250`) + helpers (`generateTrackingId` produces `CP-YYYY-MM-DD-XXXX`, `formatFileSize`, `hasValidExtension`, `copyToClipboard` with `navigator.clipboard` + legacy `execCommand` fallback).
+  - Section chrome: `id="submit-manuscript"`, `aria-label="Manuscript submission"`, `relative py-24 sm:py-32 overflow-hidden section-reveal-top parchment-grain`, with a `radial-gradient(900px 500px at 50% 0%, rgba(197,160,89,0.06), transparent 60%)` parchment glow at the top (matches `journal.tsx` pattern).
+  - Section header: eyebrow "Manuscript Submission" in `text-gold`, Playfair headline "Begin your editorial intake." with "intake." wrapped in `.text-gradient-gold italic`, plus a muted-foreground supporting paragraph "Three minutes, four steps. Every submission is read by a senior editor — never by a queue." All three use `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` with staggered `delay: 0/0.05/0.1` for the editorial cascade.
+  - Form card: `max-w-3xl mx-auto rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-[0_30px_80px_-50px_rgba(27,27,27,0.25)]` with a subtle inner gold accent at the top. Wrapped in `motion.div` with `initial={{ opacity: 0, y: 24 }}` + `delay: 0.15` for the cascade.
+  - Progress indicator: `<ol>` with `aria-label="Submission progress"` using CSS grid `auto 1fr auto 1fr auto 1fr auto` for 4 step circles + 3 connector line `<li aria-hidden>` items. Each circle is a `<button type="button">` that calls `onJump(step)` so users can navigate freely. Active step = `bg-gold border-gold text-ink`, completed = `bg-gold/15 border-gold/40 text-gold` with Lucide `Check` icon, upcoming = `border-border bg-card text-muted-foreground hover:border-gold/40`. Active `<li>` has `aria-current="step"`. Connector line `<li>` items render a `<div>` that animates `w-0 → w-full bg-gold` when `step + 1 <= activeStep`. Mobile: collapses to "Step X of 4" eyebrow + thin gold progress bar that fills `((activeStep - 1) / 3) * 100`% via `motion.div animate={{ width }}`.
+  - Step 1 — Author & Agency: `StepHeading` (eyebrow "Step 01", Playfair title, muted sub) + 2-col grid for name/email (required, email regex-validated) + `<fieldset>` with `<legend>` "I am a" containing 3 radio cards (native `<input type="radio" className="sr-only">` + visible `<label htmlFor>` styled as bordered cards that highlight with `border-gold bg-gold/5` when selected, each with Lucide icon at top-left + label + description) + Organization (optional) text input. Enter on Organization triggers Continue.
+  - Step 2 — Manuscript Details: Working title (required) + 2-col grid for Genre (`Select` populated from `GENRES.filter(g => g !== "All")`, required) + Word count (`<Input type="number">` with live "≈ X pages" hint that updates as user types, assuming 250 words/page) + One-line pitch (`Textarea maxLength=280` with live `{pitch.length} / 280` counter that turns `text-destructive` if over). Enter on Word count triggers Continue; Cmd/Ctrl+Enter on pitch textarea triggers Continue.
+  - Step 3 — Manuscript File: Hidden `<input type="file" accept=".pdf,.doc,.docx,.txt,.epub">` + drop zone (`<div role="button" tabIndex={0}>` with dashed border that turns `border-gold bg-gold/10` when `isDragActive`, or `border-gold/40 bg-gold/5` when a file is selected). Full drag-and-drop handlers (`onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop`). Shows file name + size + "Remove" button when selected, or "Drop your manuscript here or click to browse" + format/size hints when empty. Client-side validation: rejects files with wrong extension (`fileError` set to "Unsupported file type…") or over 25 MB (`fileError` set to "File is too large (X MB). Maximum size is 25 MB."). Synopsis `Textarea maxLength=1000` with live counter. Optional referral `Select` with 5 options. Cmd/Ctrl+Enter on synopsis triggers Continue.
+  - Step 4 — Review & Submit: Three `SummaryGroup` cards (Author & Agency / Manuscript Details / File & Notes), each with a top-right "Edit" `.link-underline` button that calls `onJump(step)`. Each group contains `SummaryRow` items showing label/value pairs (with "Not provided" italic muted fallback for empty values). Below: confirmation `Checkbox` styled with `data-[state=checked]:bg-gold data-[state=checked]:border-gold data-[state=checked]:text-ink` wrapped in a bordered `<label>` with the rights confirmation text. Inline error if not checked on submit.
+  - Navigation: `flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3`. Back button (ghost, `text-muted-foreground hover:text-foreground hover:bg-muted`, full-width on mobile, hidden on Step 1 with a `hidden sm:block` spacer to keep the primary CTA right-aligned on desktop). Primary CTA: `bg-gold text-ink hover:bg-gold/90 rounded-full px-5 py-2.5 text-sm font-medium w-full sm:w-auto` with `focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2`. Label is "Continue" + `ArrowRight` on steps 1-3 (`type="button"` + `onClick={onNext}`), or "Submit for editorial review" + `ArrowRight` on step 4 (`type="submit"`).
+  - Step transitions: `AnimatePresence mode="wait" custom={direction}` with `motion.div key={activeStep}` using direction-aware variants — forward = `x: 28 → 0 → -28`, back = `x: -28 → 0 → 28` (with fade). `transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}` matches the canonical editorial easing.
+  - Validation: `validateStep(step)` checks required fields per step + email regex + pitch/synopsis length caps + rights confirmation. Sets `errors` keyed by field name. `goNext()` calls `validateStep(activeStep)`; only advances if valid. `handleSubmit` (form `onSubmit`) calls `validateStep(4)`; on success sets `trackingId = generateTrackingId()` and `submitted = true`. Errors render as `<p role="alert" className="text-xs text-destructive font-medium">` with `id={fieldId + "-error"}` and inputs use `aria-describedby` + `aria-invalid` for screen readers.
+  - Success state: Replaces the form card. Centered `motion.div` with cascading fade-up children (delay 0/0.1/0.2/0.28/0.36/0.44). Gold circular checkmark (`size-16 rounded-full bg-gold/15 ring-4 ring-gold/20` with Lucide `Check size-7 text-gold strokeWidth=2.5`), Playfair headline "Your submission is in our inbox.", muted-foreground body paragraph "An editor will respond within two business days. Your tracking ID is below.", a pill containing "Tracking ID" eyebrow + `<code className="font-mono tabular-nums">{trackingId}</code>`, a "Save tracking ID" gold button (calls `copyToClipboard(trackingId)` + `toast({ title: "Tracking ID copied", description: ... })`), and a "Submit another manuscript" link-styled button (`text-muted-foreground hover:text-gold link-underline` + `RefreshCw` icon) that calls `handleReset` to restore `INITIAL_STATE` and return to step 1.
+  - Accessibility: All inputs have visible `<Label htmlFor={id}>` elements. Errors use `role="alert"` + `aria-describedby`. Progress indicator is a semantic `<ol>` with `aria-current="step"` on the active item. Radio cards use native `<input type="radio">` (sr-only) with wrapping `<label>` so they're keyboard-accessible and announced properly. Drop zone is `role="button" tabIndex={0}` with Enter/Space keyboard support. All step buttons are `type="button"` except the final submit which is `type="submit"`. Tab order follows visual order. Enter on the last text input of steps 1-2 triggers Continue (Cmd/Ctrl+Enter on textareas).
+  - All form state lives in `useState` — no external state management, no API calls. Pure client-side.
+- Fixed an initial JSX syntax error (extra `}` in the word-count `SummaryRow` template literal) caught by `bunx tsc --noEmit`.
+- Verified with `bunx tsc --noEmit 2>&1 | grep manuscript-submit` — no errors in the new file (only the 6 pre-existing errors in unrelated `examples/websocket/*`, `skills/*`, and `src/app/api/books/route.ts` files).
+- Verified with `bun run lint` — clean (0 errors, 0 warnings, exit 0).
+- Confirmed dev server (`dev.log`) is healthy after the file write: `✓ Compiled in 256ms`, GET / 200 responses, no runtime errors.
+
+Stage Summary:
+- Created /home/z/my-project/src/components/site/manuscript-submit.tsx (~1,565 lines, self-contained `"use client"` component, no other files modified).
+- Exports named `ManuscriptSubmit` and default `ManuscriptSubmit`.
+- TypeScript compiles cleanly (no errors attributable to this file).
+- Lint passes (0 errors, 0 warnings).
+- Section is ready to be wired into `page.tsx` by the orchestrator (recommended placement: between the Case Studies section `id="case-studies"` and the Pricing section `id="pricing"`, per the Task ID 7 brief — `<ManuscriptSubmit />` after `<CaseStudies />` and before `<Pricing />`). Suggested import: `import { ManuscriptSubmit } from "@/components/site/manuscript-submit";`.
+
+---
+
+## Round 5 — Reading List + Manuscript Submission + Founder Quote + Fleurons + Styling Polish (Complete)
+
+### QA Assessment at Start of Round
+- Read worklog (512 lines, 17 sections already built across Rounds 1–4).
+- Ran agent-browser VLM (glm-5v-turbo) QA pass on all 17 existing sections (16 screenshots at 1280px viewport).
+- Findings: Project was largely stable. Real issues identified:
+  - "42 received this hour" microcopy in technology.tsx lacked a noun (VLM flagged).
+  - Many "section cut-off" issues were false positives from screenshots taken at section boundaries (scrollIntoView lands element at top of viewport, leaving partial neighboring content).
+  - The "N badge" mentioned as a known issue in earlier rounds was confirmed resolved (no `N` text elements in DOM).
+  - metadataBase warning was already fixed in earlier rounds (no longer in dev.log).
+  - Dev server healthy: GET / 200, GET /api/books 200, no runtime errors.
+
+### Bug Fix
+- **technology.tsx**: Changed "42 received this hour" → "42 manuscripts received this hour" (adds missing noun for clarity, addresses VLM QA flag).
+
+### New Features Added (Mandatory)
+
+#### 1. Reading List / Bookmark System (`src/components/site/reading-list.tsx`)
+A complete client-side bookmark + drawer system. Visitors can save titles from the catalogue; bookmarks persist via localStorage and surface as a counter badge in the header.
+
+- **ReadingListProvider** — React context provider that owns the saved-book state. Persists to `localStorage` under key `cp-reading-list:v1`. Hydrates on mount via `queueMicrotask` to satisfy the `react-hooks/set-state-in-effect` lint rule.
+- **`useReadingList()` hook** — exposes `{ isSaved, toggle, remove, clear, count, isOpen, open, close }`.
+- **BookmarkButton** — small icon button (Lucide `Bookmark` / `BookmarkCheck`) used in book cards. Two variants:
+  - `variant="overlay"` — translucent dark circle with gold fill on saved state; sits top-right of each book cover (`absolute top-2.5 right-2.5 z-30`).
+  - `variant="default"` — bordered circle for use on light backgrounds.
+  - Fires a toast on every toggle ("Saved to reading list" / "Removed from reading list") via `useToast`.
+- **ReadingListHeaderButton** — header icon button (Lucide `BookMarked`) with an animated counter badge (gold pill, `tabular-nums`, ring-2 background) that springs in via Framer Motion when count > 0. Adapts to hero-aware contrast via `overHero` prop.
+- **ReadingListDrawer** — right-side slide-in panel (max-w-md, `z-[70]`):
+  - Header: gold BookMarked icon + "Reading List" title + "N titles saved" subtitle + close X.
+  - Body: list of saved books with 64px cover thumbnail (with spine sheen), category dot + genre eyebrow, Playfair title, italic author, rank meta, and a per-row trash button (red on hover). AnimatePresence for add/remove animations (slide-out + collapse height).
+  - "Email me this list" form: gold-tinted bordered card with email input + "Send list" button. Disabled state when email empty. On submit, simulates sending (1.1s) then transitions to success state.
+  - Success state: animated gold checkmark ring (Framer Motion spring) + "List is on its way." headline + body text confirming recipient + sender (`editorial@claudepublishing.com`) + "Send to another address" reset link.
+  - Empty state: centered BookMarked icon in gold ring + "Your shelf is empty." headline + supporting copy + "Browse the catalogue" CTA.
+  - Footer: "SAVED LOCALLY ON THIS DEVICE" + `CP · RL · v1` monogram.
+  - Body scroll lock when open, Escape key closes, focus moves to close button on open.
+- Integration: `<ReadingListProvider>` wraps the entire app in `page.tsx`; `<BookmarkButton variant="overlay">` added to each `BookCard` in `book-showcase.tsx`; `<ReadingListHeaderButton>` added to the header (visible on all breakpoints, adapts to hero contrast).
+
+#### 2. Manuscript Submission Multi-Step Form (`src/components/site/manuscript-submit.tsx`) — Task ID 7 (subagent)
+A high-trust editorial intake wizard with 4 steps + success state. Built by a parallel full-stack-developer subagent.
+
+- **Step 1 — Author & Agency**: name, email (regex-validated), 3 radio cards (Author/Agent/Imprint editor with Lucide icons), organization.
+- **Step 2 — Manuscript Details**: working title, genre select (from `GENRES`), word count with live "≈ X pages" hint (250 wpp), one-line pitch textarea with live character counter (max 280).
+- **Step 3 — Manuscript File**: dashed-border drop zone with full drag-and-drop + click-to-browse (accepts `.pdf,.doc,.docx,.txt,.epub`, max 25MB), synopsis textarea (max 1000), referral select.
+- **Step 4 — Review & Submit**: grouped summary cards with "Edit" links that jump back to the relevant step, required rights-confirmation checkbox.
+- **Success state**: gold checkmark ring + "Your submission is in our inbox." + monospaced tracking ID `CP-YYYY-MM-DD-XXXX` (generated client-side) + "Save tracking ID" button (clipboard + toast) + "Submit another manuscript" reset.
+- **Progress indicator**: desktop shows 4 circles connected by horizontal line; completed = gold checkmark on soft gold, active = filled gold with white number, upcoming = muted. Mobile collapses to "Step X of 4" + gold progress bar.
+- Direction-aware `AnimatePresence mode="wait"` step transitions, inline `role="alert"` errors with `aria-describedby`, Enter-on-last-input advances, Cmd/Ctrl+Enter-on-textarea submits.
+- All state in `useState` — no API calls. Pure client-side.
+
+#### 3. Founder Quote Pull-Quote Band (`src/components/site/founder-quote.tsx`)
+A new section that breaks the page rhythm with an oversized editorial statement. Functions as a printed epigraph would in a heritage book — a "black plate" in traditional book design.
+
+- Dark `bg-ink text-parchment` section with layered gold/mauve radial glows.
+- Top `gold-foil-shimmer` overlay (slow-moving highlight, 12s ease-in-out infinite).
+- Top + bottom hairline gold rules.
+- Top + bottom Fleuron ornaments.
+- Eyebrow "A Word from the Founder" with flanking gold rules.
+- Oversized opening `Quote` icon (Lucide, mirrored, gold).
+- Playfair Display blockquote (clamp 2xl→4xl→[2.85rem]) with `letterpress-dark` text-shadow:
+  - "We do not publish books. **We publish decisions.** (gold italic) Every manuscript that leaves this house carries the weight of an editorial board that has read it twice — and the precision of a machine that has read it **ten thousand** (mauve gradient italic) times."
+- Attribution: gold "A" monogram in ringed circle + Playfair italic "Andrew" + eyebrow "Founder & Publisher · Claude Publishing".
+
+#### 4. Fleuron Ornaments (`src/components/site/fleuron.tsx`)
+A reusable ornamental gold divider component. Three variants:
+- **`rule`** — thin gold gradient rule with a central diamond mark.
+- **`ornament`** — full SVG fleuron: curl + diamond + curl, with hairline gold rules between.
+- **`asterism`** — three asterisks (✻) in a triangle, the traditional printed section break.
+All variants animate in via Framer Motion when scrolled into view. Used as ornamental dividers between Testimonials and Leadership, and between Case Studies and Manuscript Submission.
+
+### Styling Polish (Mandatory) — globals.css additions
+Six new utility classes added to `src/app/globals.css`:
+- **`.cp-scroll-soft`** — soft gold scrollbar (8px width, `rgba(197,160,89,0.28)` thumb, `9999px` radius, hover brightens to 0.5 opacity). Applied to the Reading List drawer body.
+- **`.fleuron-rule`** — gold gradient rule with center emphasis (transparent → 0.18 → 0.35 → 0.18 → transparent) for ornamental dividers.
+- **`.gold-foil-shimmer`** — slow-moving linear-gradient highlight (12s ease-in-out infinite) that suggests gilt-edged pages. Applied to hero overlay and Founder Quote top band.
+- **`.letterpress` / `.letterpress-dark`** — subtle text-shadow utilities for printed-ink effect on large display headlines (light-on-light and dark-on-dark variants).
+- **`.paper-grain-bg`** — body-level SVG noise texture overlay (multiply blend, 0.4 opacity) for warm paper feel.
+- **`.drop-cap`** — editorial drop cap for paragraphs (3.4em Playfair italic gold float-left).
+
+### Hero Enhancement
+- Added `gold-foil-shimmer` overlay layer to the hero, positioned between the atmospheric gradients and the vignette. The slow-moving highlight adds a subtle "gilt-edged page" feel that complements the existing particle canvas animation.
+
+### Page Composition Updates
+- **page.tsx**: Wrapped entire app in `<ReadingListProvider>`. Added two `<Fleuron variant="rule" />` dividers (between Testimonials↔Leadership and Case Studies↔ManuscriptSubmit). Added `<FounderQuote />` between Process and Distribution. Added `<ManuscriptSubmit />` between CaseStudies and Pricing.
+- **header.tsx**: Added `<ReadingListHeaderButton overHero={overHero} />` as the first item in the header action group (visible on all breakpoints, before theme toggle and CTA).
+- **book-showcase.tsx**: Added `<BookmarkButton book={book} variant="overlay" />` inside each BookCard, positioned top-right of the cover (z-30, above the hover overlay at z-20).
+
+### Verification Results (Round 5)
+- `bun run lint`: **PASS** (0 errors, 0 warnings). Two initial lint errors during development (`react-hooks/set-state-in-effect` in reading-list.tsx) were resolved by deferring localStorage hydration to a `queueMicrotask` callback.
+- `bunx tsc --noEmit`: **PASS** for all new files (reading-list.tsx, fleuron.tsx, founder-quote.tsx, manuscript-submit.tsx) and all touched files (header.tsx, book-showcase.tsx, hero.tsx, page.tsx, technology.tsx, globals.css). Only the 6 pre-existing unrelated errors remain in `examples/`, `skills/`, and `src/app/api/books/route.ts`.
+- Dev server: healthy throughout. `GET / 200`, `GET /api/books 200`, no runtime errors. Fast Refresh warnings on reading-list.tsx edits are expected (context provider changes require full reload).
+- agent-browser QA: All 16 sections render in correct order at 1280px viewport. Verified end-to-end:
+  - Clicked 3 bookmark buttons on book cards → header badge updates to "3" ✓
+  - Opened drawer via header button → all 3 saved books appear with thumbnails ✓
+  - Filled email input via native setter + clicked "Send list" → success state shows "List is on its way." with recipient email ✓
+  - Manuscript form Step 1 → Continue → Step 2 active with `aria-current="step"` ✓
+- VLM (glm-5v-turbo) review of new features:
+  - **Founder Quote**: 8/10 — "Strong typographic hierarchy and premium aesthetic"
+  - **Manuscript Step 1**: 7.5/10 — "Clean wizard UI"
+  - **Manuscript Step 2**: 8/10 — "Good progression state visualization"
+  - **Catalogue with bookmarks**: 7/10 — bookmark icons visible on all covers
+  - **Reading List Drawer**: 8/10 — "Functional drawer design"
+  - **Reading List Email Success**: 8.5/10 — "Clear confirmation pattern"
+
+### Updated Priority Recommendations for Next Phase (Round 6)
+1. **Wire the Manuscript Submission form to a real backend** — currently all state is client-side. A Next.js API route at `/api/submit-manuscript` that validates input, stores submission metadata in Prisma, and emails the editor would make it production-ready.
+2. **Wire the Reading List "Email me this list" to a real backend** — `/api/reading-list/digest` that accepts an email + book IDs and dispatches a formatted email via Resend/SendGrid.
+3. **Add a `/dashboard` protected route** — the existing "Access the Dashboard" CTA currently anchors to `#dashboard` (the Technology section mock). A real NextAuth.js-gated `/dashboard` route with the author's submissions, reading list, and editorial reports would close the loop.
+4. **Add Prisma schema** for books, testimonials, newsletter signups, case studies, awards, manuscript submissions, reading lists — move static data from `lib/books.ts` to a real DB.
+5. **Add a "Featured Author Spotlight" rotating section** — could leverage the existing leadership card style with a 3-card carousel.
+6. **Add internationalization (i18n)** — EN/ES/FR for global institutional reach.
+7. **Run `bun run build` once** to catch any production-only issues.
+8. **Refine the Manuscript Submission form's active-step number legibility** — VLM flagged potential gold-on-gold contrast on the active step circle; verify and adjust if needed.
+9. **Add a "Saved Titles" persistence indicator** in the bookmark button tooltip — "Saved 2 days ago" etc.
+10. **Add keyboard shortcut `Cmd/Ctrl+K`** to open the reading list drawer (power-user feature).

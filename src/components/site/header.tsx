@@ -6,6 +6,7 @@ import { Menu, X, Moon, Sun } from "lucide-react";
 import { ClaudeLogo } from "@/components/site/claude-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ReadingListHeaderButton } from "@/components/site/reading-list";
 
 const NAV_LINKS = [
   { href: "#top", label: "Heritage" },
@@ -90,6 +91,8 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
+          <ReadingListHeaderButton overHero={overHero} />
+
           <Button
             variant="ghost"
             size="icon"

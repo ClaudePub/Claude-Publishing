@@ -125,6 +125,11 @@ export function Hero() {
             "radial-gradient(1200px 600px at 50% -10%, rgba(197,160,89,0.18), transparent 60%), radial-gradient(900px 500px at 85% 110%, rgba(168,154,205,0.14), transparent 60%), radial-gradient(700px 500px at 10% 90%, rgba(147,168,151,0.10), transparent 60%)",
         }}
       />
+      {/* Gold-foil shimmer — slow moving highlight evoking gilt-edged pages */}
+      <div
+        aria-hidden="true"
+        className="gold-foil-shimmer absolute inset-0 pointer-events-none"
+      />
       {/* Vignette */}
       <div
         className="absolute inset-0 pointer-events-none"

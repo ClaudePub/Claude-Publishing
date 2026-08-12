@@ -462,6 +462,106 @@
     letter-spacing: -0.02em;
   }
 
+  /* ─── Round 5 additions ──────────────────────────────────── */
+
+  /* Soft scrollbar for in-page scroll containers (drawer, modal, lists) */
+  .cp-scroll-soft {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(197, 160, 89, 0.35) transparent;
+  }
+  .cp-scroll-soft::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .cp-scroll-soft::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .cp-scroll-soft::-webkit-scrollbar-thumb {
+    background-color: rgba(197, 160, 89, 0.28);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .cp-scroll-soft::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(197, 160, 89, 0.5);
+    background-clip: padding-box;
+  }
+
+  /* Editorial fleuron — ornamental gold divider between sections.
+     Use as: <Fleuron /> component renders an SVG ornament; this class
+     provides the surrounding rule pattern. */
+  .fleuron-rule {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(197, 160, 89, 0.18) 20%,
+      rgba(197, 160, 89, 0.35) 50%,
+      rgba(197, 160, 89, 0.18) 80%,
+      transparent 100%
+    );
+  }
+
+  /* Gold-foil shimmer — subtle moving highlight for hero overlay */
+  @keyframes gold-foil {
+    0%, 100% { background-position: -50% 0; opacity: 0.25; }
+    50% { background-position: 150% 0; opacity: 0.45; }
+  }
+  .gold-foil-shimmer {
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(232, 199, 123, 0.18) 45%,
+      rgba(255, 230, 170, 0.32) 50%,
+      rgba(232, 199, 123, 0.18) 55%,
+      transparent 65%
+    );
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: gold-foil 12s ease-in-out infinite;
+    mix-blend-mode: screen;
+  }
+
+  /* Letterpress effect for big display headlines */
+  .letterpress {
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35),
+      0 -1px 0 rgba(27, 27, 27, 0.18);
+  }
+  .letterpress-dark {
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.4),
+      0 -1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Paper grain — body-level subtle noise texture for warmth.
+     Apply via .paper-grain-bg on a section or wrapper. */
+  .paper-grain-bg {
+    position: relative;
+  }
+  .paper-grain-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.65  0 0 0 0 0.55  0 0 0 0 0.4  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Drop cap — for editorial paragraphs */
+  .drop-cap::first-letter {
+    font-family: var(--font-playfair), Georgia, serif;
+    font-size: 3.4em;
+    line-height: 0.85;
+    float: left;
+    margin: 0.05em 0.12em 0 0;
+    font-weight: 500;
+    color: #C5A059;
+    font-style: italic;
+  }
+
   /* Reduced-motion: pause all animations */
   @media (prefers-reduced-motion: reduce) {
     *,
