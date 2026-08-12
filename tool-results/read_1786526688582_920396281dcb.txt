@@ -1,0 +1,985 @@
+     1→"use client";
+     2→
+     3→import { useEffect, useMemo, useState, useCallback } from "react";
+     4→import { motion, AnimatePresence } from "framer-motion";
+     5→import {
+     6→  Award,
+     7→  ArrowUpRight,
+     8→  X,
+     9→  BookOpen,
+    10→  Building2,
+    11→  Calendar,
+    12→  Quote,
+    13→  GitCompare,
+    14→  LayoutGrid,
+    15→  List,
+    16→  Check,
+    17→} from "lucide-react";
+    18→import type { ShowcaseBook, Genre } from "@/lib/books";
+    19→import { GENRES } from "@/lib/books";
+    20→import { cn } from "@/lib/utils";
+    21→import { BookmarkButton } from "@/components/site/reading-list";
+    22→import { BookSampleReader } from "@/components/site/book-sample-reader";
+    23→
+    24→type Gen = Genre | "All";
+    25→
+    26→interface ApiResponse {
+    27→  count: number;
+    28→  genres: Gen[];
+    29→  books: ShowcaseBook[];
+    30→}
+    31→
+    32→const accentText: Record<ShowcaseBook["accent"], string> = {
+    33→  gold: "text-gold",
+    34→  mauve: "text-mauve",
+    35→  sage: "text-sage",
+    36→};
+    37→const accentBg: Record<ShowcaseBook["accent"], string> = {
+    38→  gold: "bg-gold/12",
+    39→  mauve: "bg-mauve/12",
+    40→  sage: "bg-sage/12",
+    41→};
+    42→const accentBorder: Record<ShowcaseBook["accent"], string> = {
+    43→  gold: "border-gold/30",
+    44→  mauve: "border-mauve/30",
+    45→  sage: "border-sage/30",
+    46→};
+    47→const accentDot: Record<ShowcaseBook["accent"], string> = {
+    48→  gold: "bg-gold",
+    49→  mauve: "bg-mauve",
+    50→  sage: "bg-sage",
+    51→};
+    52→
+    53→export function BookShowcase() {
+    54→  const [active, setActive] = useState<Gen>("All");
+    55→  const [loaded, setLoaded] = useState<Gen>("All");
+    56→  const [books, setBooks] = useState<ShowcaseBook[]>([]);
+    57→  const [selectedBook, setSelectedBook] = useState<ShowcaseBook | null>(null);
+    58→  const [sampleBook, setSampleBook] = useState<ShowcaseBook | null>(null);
+    59→  const loading = active !== loaded;
+    60→
+    61→  /* ── Comparison mode ── */
+    62→  const [compareMode, setCompareMode] = useState(false);
+    63→  const [selectedBooks, setSelectedBooks] = useState<ShowcaseBook[]>([]);
+    64→
+    65→  /* ── View mode (grid / list) ── */
+    66→  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    67→
+    68→  useEffect(() => {
+    69→    let cancelled = false;
+    70→    const url =
+    71→      active === "All"
+    72→        ? "/api/books"
+    73→        : `/api/books?genre=${encodeURIComponent(active)}`;
+    74→    fetch(url)
+    75→      .then((r) => r.json())
+    76→      .then((data: ApiResponse) => {
+    77→        if (!cancelled) {
+    78→          setBooks(data.books ?? []);
+    79→          setLoaded(active);
+    80→        }
+    81→      })
+    82→      .catch(() => {
+    83→        if (!cancelled) setLoaded(active);
+    84→      });
+    85→    return () => {
+    86→      cancelled = true;
+    87→    };
+    88→  }, [active]);
+    89→
+    90→  const visible = useMemo(() => books.slice(0, 12), [books]);
+    91→
+    92→  /* ── Genre counts ── */
+    93→  const genreCounts = useMemo(() => {
+    94→    const counts: Record<string, number> = { All: books.length };
+    95→    books.forEach((b) => {
+    96→      counts[b.genre] = (counts[b.genre] || 0) + 1;
+    97→    });
+    98→    return counts;
+    99→  }, [books]);
+   100→
+   101→  const openModal = useCallback((book: ShowcaseBook) => {
+   102→    setSelectedBook(book);
+   103→  }, []);
+   104→
+   105→  const closeModal = useCallback(() => {
+   106→    setSelectedBook(null);
+   107→  }, []);
+   108→
+   109→  /* ── Compare helpers ── */
+   110→  const toggleCompareBook = useCallback(
+   111→    (book: ShowcaseBook) => {
+   112→      setSelectedBooks((prev) => {
+   113→        const idx = prev.findIndex((b) => b.id === book.id);
+   114→        if (idx >= 0) return prev.filter((_, i) => i !== idx);
+   115→        if (prev.length >= 2) return [prev[1], book]; // replace oldest
+   116→        return [...prev, book];
+   117→      });
+   118→    },
+   119→    [],
+   120→  );
+   121→
+   122→  const exitCompareMode = useCallback(() => {
+   123→    setCompareMode(false);
+   124→    setSelectedBooks([]);
+   125→  }, []);
+   126→
+   127→  const isCompareSelected = useCallback(
+   128→    (id: number) => selectedBooks.some((b) => b.id === id),
+   129→    [selectedBooks],
+   130→  );
+   131→
+   132→  return (
+   133→    <section
+   134→      id="catalogue"
+   135→      className="relative py-24 sm:py-32 bg-secondary/30 overflow-hidden"
+   136→    >
+   137→      <div
+   138→        className="absolute inset-0 pointer-events-none"
+   139→        aria-hidden
+   140→        style={{
+   141→          background:
+   142→            "radial-gradient(800px 400px at 50% 0%, rgba(197,160,89,0.08), transparent 60%)",
+   143→        }}
+   144→      />
+   145→
+   146→      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+   147→        {/* Header */}
+   148→        <div className="flex flex-col items-center text-center gap-3 mb-10">
+   149→          <motion.span
+   150→            initial={{ opacity: 0, y: 10 }}
+   151→            whileInView={{ opacity: 1, y: 0 }}
+   152→            viewport={{ once: true, margin: "-80px" }}
+   153→            transition={{ duration: 0.6 }}
+   154→            className="eyebrow text-gold"
+   155→          >
+   156→            The Catalogue
+   157→          </motion.span>
+   158→          <motion.h2
+   159→            initial={{ opacity: 0, y: 16 }}
+   160→            whileInView={{ opacity: 1, y: 0 }}
+   161→            viewport={{ once: true, margin: "-80px" }}
+   162→            transition={{ duration: 0.7, delay: 0.05 }}
+   163→            className="font-display text-3xl sm:text-5xl font-medium leading-[1.08] tracking-tight text-foreground text-balance max-w-3xl"
+   164→          >
+   165→            Twelve titles from the current imprint.
+   166→            <span className="text-mauve italic"> All live on KDP.</span>
+   167→          </motion.h2>
+   168→          <motion.p
+   169→            initial={{ opacity: 0, y: 16 }}
+   170→            whileInView={{ opacity: 1, y: 0 }}
+   171→            viewport={{ once: true, margin: "-80px" }}
+   172→            transition={{ duration: 0.7, delay: 0.1 }}
+   173→            className="max-w-xl text-sm sm:text-base text-muted-foreground text-pretty"
+   174→          >
+   175→            A curated cross-section of our 12,400-volume catalogue — every
+   176→            cover commissioned, every description engineered for the
+   177→            algorithm. Click any title for its editorial dossier.
+   178→          </motion.p>
+   179→        </div>
+   180→
+   181→        {/* Genre filter + controls row */}
+   182→        <div className="relative mb-10">
+   183→          <div role="tablist" aria-label="Filter by genre" className="flex flex-wrap items-center justify-center gap-2">
+   184→            {GENRES.map((g) => (
+   185→              <button
+   186→                key={g}
+   187→                role="tab"
+   188→                aria-selected={active === g}
+   189→                onClick={() => setActive(g)}
+   190→                className={cn(
+   191→                  "relative rounded-full px-4 py-2 text-sm font-medium transition-all duration-300",
+   192→                  active === g
+   193→                    ? "text-ink scale-105"
+   194→                    : "text-muted-foreground hover:text-foreground scale-100"
+   195→                )}
+   196→              >
+   197→                {active === g && (
+   198→                  <motion.span
+   199→                    layoutId="genre-pill"
+   200→                    className="absolute inset-0 rounded-full bg-gold"
+   201→                    transition={{ type: "spring", damping: 28, stiffness: 320, mass: 0.8 }}
+   202→                  />
+   203→                )}
+   204→                <span className="relative z-10 flex items-center gap-1.5">
+   205→                  {g}
+   206→                  <span
+   207→                    className={cn(
+   208→                      "text-[0.6rem] tabular-nums transition-opacity duration-300",
+   209→                      active === g ? "opacity-70" : "opacity-40"
+   210→                    )}
+   211→                  >
+   212→                    ({genreCounts[g] ?? 0})
+   213→                  </span>
+   214→                </span>
+   215→              </button>
+   216→            ))}
+   217→          </div>
+   218→
+   219→          {/* Right-side controls: View toggle + Compare toggle */}
+   220→          <div className="mt-5 flex items-center justify-center gap-2">
+   221→            {/* View mode toggle */}
+   222→            <div className="inline-flex items-center rounded-full border border-border bg-card p-0.5 shadow-sm">
+   223→              <button
+   224→                type="button"
+   225→                onClick={() => setViewMode("grid")}
+   226→                aria-label="Grid view"
+   227→                className={cn(
+   228→                  "flex size-8 items-center justify-center rounded-full transition-all duration-300",
+   229→                  viewMode === "grid"
+   230→                    ? "bg-gold text-ink shadow-sm"
+   231→                    : "text-muted-foreground hover:text-foreground"
+   232→                )}
+   233→              >
+   234→                <LayoutGrid className="size-3.5" />
+   235→              </button>
+   236→              <button
+   237→                type="button"
+   238→                onClick={() => setViewMode("list")}
+   239→                aria-label="List view"
+   240→                className={cn(
+   241→                  "flex size-8 items-center justify-center rounded-full transition-all duration-300",
+   242→                  viewMode === "list"
+   243→                    ? "bg-gold text-ink shadow-sm"
+   244→                    : "text-muted-foreground hover:text-foreground"
+   245→                )}
+   246→              >
+   247→                <List className="size-3.5" />
+   248→              </button>
+   249→            </div>
+   250→
+   251→            {/* Compare toggle */}
+   252→            <button
+   253→              type="button"
+   254→              onClick={() => {
+   255→                if (compareMode) {
+   256→                  exitCompareMode();
+   257→                } else {
+   258→                  setCompareMode(true);
+   259→                }
+   260→              }}
+   261→              className={cn(
+   262→                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-300 shadow-sm",
+   263→                compareMode
+   264→                  ? "border-gold/60 bg-gold/15 text-gold"
+   265→                  : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-gold/40"
+   266→              )}
+   267→            >
+   268→              <GitCompare className="size-3.5" />
+   269→              {compareMode ? "Exit Compare" : "Compare"}
+   270→            </button>
+   271→          </div>
+   272→        </div>
+   273→
+   274→        {/* Grid / List */}
+   275→        <div className="relative min-h-[400px]">
+   276→          <AnimatePresence mode="wait">
+   277→            {loading ? (
+   278→              <motion.div
+   279→                key="loading"
+   280→                initial={{ opacity: 0 }}
+   281→                animate={{ opacity: 1 }}
+   282→                exit={{ opacity: 0 }}
+   283→                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7"
+   284→              >
+   285→                {Array.from({ length: 8 }).map((_, i) => (
+   286→                  <div key={i} className="space-y-3">
+   287→                    <div className="aspect-[3/4] rounded-lg bg-muted animate-pulse" />
+   288→                    <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
+   289→                    <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
+   290→                  </div>
+   291→                ))}
+   292→              </motion.div>
+   293→            ) : viewMode === "grid" ? (
+   294→              <motion.div
+   295→                key={`grid-${active}`}
+   296→                initial={{ opacity: 0, y: 16 }}
+   297→                animate={{ opacity: 1, y: 0 }}
+   298→                exit={{ opacity: 0, y: -8 }}
+   299→                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+   300→                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7"
+   301→              >
+   302→                {visible.map((book, i) => (
+   303→                  <BookCard
+   304→                    key={book.id}
+   305→                    book={book}
+   306→                    index={i}
+   307→                    compareMode={compareMode}
+   308→                    isSelected={isCompareSelected(book.id)}
+   309→                    onClick={
+   310→                      compareMode
+   311→                        ? () => toggleCompareBook(book)
+   312→                        : () => openModal(book)
+   313→                    }
+   314→                  />
+   315→                ))}
+   316→              </motion.div>
+   317→            ) : (
+   318→              <motion.div
+   319→                key={`list-${active}`}
+   320→                initial={{ opacity: 0, y: 16 }}
+   321→                animate={{ opacity: 1, y: 0 }}
+   322→                exit={{ opacity: 0, y: -8 }}
+   323→                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+   324→                className="flex flex-col gap-4"
+   325→              >
+   326→                {visible.map((book, i) => (
+   327→                  <BookListCard
+   328→                    key={book.id}
+   329→                    book={book}
+   330→                    index={i}
+   331→                    compareMode={compareMode}
+   332→                    isSelected={isCompareSelected(book.id)}
+   333→                    onClick={
+   334→                      compareMode
+   335→                        ? () => toggleCompareBook(book)
+   336→                        : () => openModal(book)
+   337→                    }
+   338→                  />
+   339→                ))}
+   340→              </motion.div>
+   341→            )}
+   342→          </AnimatePresence>
+   343→
+   344→          {!loading && visible.length === 0 && (
+   345→            <div className="text-center py-24 text-muted-foreground text-sm">
+   346→              No titles in this genre currently showcased.
+   347→            </div>
+   348→          )}
+   349→        </div>
+   350→
+   351→        {/* Footer note */}
+   352→        <div className="mt-12 flex items-center justify-center gap-3 text-xs text-muted-foreground">
+   353→          <span className="h-px w-10 bg-border" />
+   354→          <span className="eyebrow">
+   355→            12 of 12,400 volumes · Full catalogue in the author dashboard
+   356→          </span>
+   357→          <span className="h-px w-10 bg-border" />
+   358→        </div>
+   359→      </div>
+   360→
+   361→      {/* Book Detail Modal */}
+   362→      <AnimatePresence>
+   363→        {selectedBook && (
+   364→          <BookModal
+   365→            book={selectedBook}
+   366→            onClose={closeModal}
+   367→            onReadSample={(b) => {
+   368→              setSampleBook(b);
+   369→              closeModal();
+   370→            }}
+   371→          />
+   372→        )}
+   373→      </AnimatePresence>
+   374→
+   375→      {/* Book Sample Reader (immersive) — keyed so state resets per book */}
+   376→      <BookSampleReader
+   377→        key={sampleBook?.id ?? "none"}
+   378→        book={sampleBook}
+   379→        onClose={() => setSampleBook(null)}
+   380→      />
+   381→
+   382→      {/* Comparison Panel */}
+   383→      <AnimatePresence>
+   384→        {compareMode && selectedBooks.length === 2 && (
+   385→          <ComparisonPanel
+   386→            left={selectedBooks[0]}
+   387→            right={selectedBooks[1]}
+   388→            onClose={exitCompareMode}
+   389→          />
+   390→        )}
+   391→      </AnimatePresence>
+   392→    </section>
+   393→  );
+   394→}
+   395→
+   396→/* ──────────────────────────────────────────
+   397→   Book Card (Grid View)
+   398→   ────────────────────────────────────────── */
+   399→function BookCard({
+   400→  book,
+   401→  index,
+   402→  compareMode,
+   403→  isSelected,
+   404→  onClick,
+   405→}: {
+   406→  book: ShowcaseBook;
+   407→  index: number;
+   408→  compareMode: boolean;
+   409→  isSelected: boolean;
+   410→  onClick: () => void;
+   411→}) {
+   412→  const [loaded, setLoaded] = useState(false);
+   413→  const [errored, setErrored] = useState(false);
+   414→
+   415→  return (
+   416→    <motion.article
+   417→      initial={{ opacity: 0, y: 24 }}
+   418→      animate={{ opacity: 1, y: 0 }}
+   419→      transition={{
+   420→        duration: 0.5,
+   421→        delay: Math.min(index * 0.05, 0.4),
+   422→        ease: [0.22, 1, 0.36, 1],
+   423→      }}
+   424→      className={cn(
+   425→        "group flex flex-col cursor-pointer",
+   426→        compareMode && isSelected && "ring-2 ring-gold rounded-lg"
+   427→      )}
+   428→      onClick={onClick}
+   429→      role="button"
+   430→      tabIndex={0}
+   431→      onKeyDown={(e) => {
+   432→        if (e.key === "Enter" || e.key === " ") onClick();
+   433→      }}
+   434→      aria-label={`View details for ${book.title}`}
+   435→    >
+   436→      {/* Cover */}
+   437→      <div className="book-3d relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary shadow-[0_18px_40px_-22px_rgba(27,27,27,0.45)] transition-shadow duration-500 group-hover:shadow-[0_24px_50px_-20px_rgba(27,27,27,0.55)] group-hover:ring-2 group-hover:ring-gold/30">
+   438→        {/* Spine sheen — with hover shimmer animation */}
+   439→        <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none group-hover:animate-[spine-shimmer_1.5s_ease-in-out_infinite]" />
+   440→        {/* Gold edge */}
+   441→        <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/10 z-10 pointer-events-none" />
+   442→
+   443→        {/* Page edges - right side */}
+   444→        <div className="absolute right-0 top-2 bottom-2 w-[3px] bg-gradient-to-l from-parchment/20 via-parchment/10 to-transparent z-10 pointer-events-none" />
+   445→        {/* Shelf shadow */}
+   446→        <div className="absolute -bottom-2 left-[10%] right-[10%] h-4 bg-gradient-to-b from-ink/15 to-transparent blur-[2px] pointer-events-none" />
+   447→
+   448→        {/* Compare checkbox indicator */}
+   449→        {compareMode && (
+   450→          <div
+   451→            className={cn(
+   452→              "absolute top-2.5 left-2.5 z-30 flex size-6 items-center justify-center rounded-full border-2 transition-all duration-300",
+   453→              isSelected
+   454→                ? "border-gold bg-gold text-ink"
+   455→                : "border-parchment/50 bg-ink/40 text-transparent group-hover:border-gold/60"
+   456→            )}
+   457→          >
+   458→            <Check className="size-3.5" strokeWidth={3} />
+   459→          </div>
+   460→        )}
+   461→
+   462→        {!errored ? (
+   463→          <img
+   464→            src={book.cover}
+   465→            alt={`Cover of ${book.title} by ${book.author}`}
+   466→            loading={index < 4 ? "eager" : "lazy"}
+   467→            onLoad={() => setLoaded(true)}
+   468→            onError={() => setErrored(true)}
+   469→            className={cn(
+   470→              "absolute inset-0 h-full w-full object-cover transition-all duration-700",
+   471→              loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
+   472→              "group-hover:scale-[1.04]"
+   473→            )}
+   474→          />
+   475→        ) : (
+   476→          <CoverFallback book={book} />
+   477→        )}
+   478→
+   479→        {!loaded && !errored && (
+   480→          <div className="absolute inset-0 animate-pulse bg-secondary" />
+   481→        )}
+   482→
+   483→        {/* Rank badge — hidden when compare checkbox is showing in same position */}
+   484→        {!compareMode && (
+   485→          <div
+   486→            className={cn(
+   487→              "absolute top-2.5 left-2.5 z-30 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] font-medium backdrop-blur-md",
+   488→              accentBg[book.accent],
+   489→              accentBorder[book.accent],
+   490→              "text-foreground"
+   491→            )}
+   492→          >
+   493→            <Award className="size-2.5" />
+   494→            {book.rank}
+   495→          </div>
+   496→        )}
+   497→
+   498→        {/* Bookmark */}
+   499→        <BookmarkButton book={book} variant="overlay" />
+   500→
+   501→        {/* Hover overlay */}
+   502→        <div className="absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-ink/95 via-ink/30 to-transparent p-3.5 opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0">
+   503→          <p className="text-[0.7rem] leading-relaxed text-parchment/90 line-clamp-3">
+   504→            &ldquo;{book.pull}&rdquo;
+   505→          </p>
+   506→          <div className="mt-2 flex items-center gap-1 text-[0.65rem] font-medium text-gold">
+   507→            View editorial dossier
+   508→            <ArrowUpRight className="size-3" />
+   509→          </div>
+   510→        </div>
+   511→      </div>
+   512→
+   513→      {/* Meta */}
+   514→      <div className="mt-3.5 px-0.5">
+   515→        <div className="flex items-center gap-1.5">
+   516→          <span className={cn("size-1 rounded-full", accentDot[book.accent])} />
+   517→          <span className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
+   518→            {book.genre}
+   519→          </span>
+   520→        </div>
+   521→        <h3 className="mt-1.5 font-display text-base font-medium leading-snug text-foreground line-clamp-2 group-hover:text-gold transition-colors duration-300">
+   522→          {book.title}
+   523→        </h3>
+   524→        <p className="mt-0.5 text-xs italic text-muted-foreground line-clamp-1">
+   525→          {book.subtitle}
+   526→        </p>
+   527→        <div className="mt-2 flex items-center justify-between text-[0.7rem] text-muted-foreground">
+   528→          <span>{book.author}</span>
+   529→          <span className={accentText[book.accent]}>{book.released}</span>
+   530→        </div>
+   531→      </div>
+   532→    </motion.article>
+   533→  );
+   534→}
+   535→
+   536→/* ──────────────────────────────────────────
+   537→   Book List Card (List View)
+   538→   ────────────────────────────────────────── */
+   539→function BookListCard({
+   540→  book,
+   541→  index,
+   542→  compareMode,
+   543→  isSelected,
+   544→  onClick,
+   545→}: {
+   546→  book: ShowcaseBook;
+   547→  index: number;
+   548→  compareMode: boolean;
+   549→  isSelected: boolean;
+   550→  onClick: () => void;
+   551→}) {
+   552→  const [coverLoaded, setCoverLoaded] = useState(false);
+   553→  const [coverErrored, setCoverErrored] = useState(false);
+   554→
+   555→  return (
+   556→    <motion.article
+   557→      initial={{ opacity: 0, y: 16 }}
+   558→      animate={{ opacity: 1, y: 0 }}
+   559→      transition={{
+   560→        duration: 0.4,
+   561→        delay: Math.min(index * 0.04, 0.3),
+   562→        ease: [0.22, 1, 0.36, 1],
+   563→      }}
+   564→      className={cn(
+   565→        "group flex gap-5 sm:gap-6 rounded-xl border border-border bg-card p-4 sm:p-5 cursor-pointer transition-all duration-300 hover:border-gold/30 hover:shadow-[0_8px_30px_-12px_rgba(27,27,27,0.3)]",
+   566→        compareMode && isSelected && "ring-2 ring-gold border-gold/50"
+   567→      )}
+   568→      onClick={onClick}
+   569→      role="button"
+   570→      tabIndex={0}
+   571→      onKeyDown={(e) => {
+   572→        if (e.key === "Enter" || e.key === " ") onClick();
+   573→      }}
+   574→      aria-label={`View details for ${book.title}`}
+   575→    >
+   576→      {/* Compare checkbox */}
+   577→      {compareMode && (
+   578→        <div className="flex items-center pr-1">
+   579→          <div
+   580→            className={cn(
+   581→              "flex size-6 items-center justify-center rounded-full border-2 transition-all duration-300",
+   582→              isSelected
+   583→                ? "border-gold bg-gold text-ink"
+   584→                : "border-border bg-card text-transparent group-hover:border-gold/60"
+   585→            )}
+   586→          >
+   587→            <Check className="size-3.5" strokeWidth={3} />
+   588→          </div>
+   589→        </div>
+   590→      )}
+   591→
+   592→      {/* Cover thumbnail */}
+   593→      <div className="relative w-20 sm:w-24 flex-shrink-0 aspect-[3/4] overflow-hidden rounded-md bg-secondary shadow-md">
+   594→        <div className="absolute left-0 top-0 bottom-0 w-[4px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none" />
+   595→        {!coverErrored ? (
+   596→          <img
+   597→            src={book.cover}
+   598→            alt={`Cover of ${book.title}`}
+   599→            loading="lazy"
+   600→            onLoad={() => setCoverLoaded(true)}
+   601→            onError={() => setCoverErrored(true)}
+   602→            className={cn(
+   603→              "absolute inset-0 h-full w-full object-cover transition-all duration-500",
+   604→              coverLoaded ? "opacity-100 blur-0" : "opacity-0 blur-sm"
+   605→            )}
+   606→          />
+   607→        ) : (
+   608→          <CoverFallback book={book} />
+   609→        )}
+   610→        {!coverLoaded && !coverErrored && (
+   611→          <div className="absolute inset-0 animate-pulse bg-secondary" />
+   612→        )}
+   613→      </div>
+   614→
+   615→      {/* Details */}
+   616→      <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+   617→        <div className="flex items-center gap-2 flex-wrap">
+   618→          <span
+   619→            className={cn(
+   620→              "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6rem] uppercase tracking-wider font-medium",
+   621→              accentBg[book.accent],
+   622→              accentBorder[book.accent]
+   623→            )}
+   624→          >
+   625→            <span className={cn("size-1 rounded-full", accentDot[book.accent])} />
+   626→            {book.genre}
+   627→          </span>
+   628→          <span
+   629→            className={cn(
+   630→              "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] font-medium",
+   631→              accentBg[book.accent],
+   632→              accentBorder[book.accent]
+   633→            )}
+   634→          >
+   635→            <Award className="size-2.5" />
+   636→            {book.rank}
+   637→          </span>
+   638→        </div>
+   639→        <h3 className="font-display text-lg sm:text-xl font-medium leading-snug text-foreground line-clamp-1 group-hover:text-gold transition-colors duration-300">
+   640→          {book.title}
+   641→        </h3>
+   642→        <p className="text-sm italic text-muted-foreground line-clamp-1">
+   643→          {book.subtitle}
+   644→        </p>
+   645→        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+   646→          <span>{book.author}</span>
+   647→          <span className={accentText[book.accent]}>{book.released}</span>
+   648→        </div>
+   649→        <p className="text-[0.7rem] leading-relaxed text-muted-foreground/80 line-clamp-2 mt-0.5">
+   650→          &ldquo;{book.pull}&rdquo;
+   651→        </p>
+   652→      </div>
+   653→
+   654→      {/* Bookmark + arrow */}
+   655→      <div className="flex flex-col items-center gap-2 self-center flex-shrink-0">
+   656→        <BookmarkButton book={book} />
+   657→        <ArrowUpRight className="size-4 text-muted-foreground/40 group-hover:text-gold transition-colors duration-300" />
+   658→      </div>
+   659→    </motion.article>
+   660→  );
+   661→}
+   662→
+   663→/* ──────────────────────────────────────────
+   664→   Comparison Panel
+   665→   ────────────────────────────────────────── */
+   666→function ComparisonPanel({
+   667→  left,
+   668→  right,
+   669→  onClose,
+   670→}: {
+   671→  left: ShowcaseBook;
+   672→  right: ShowcaseBook;
+   673→  onClose: () => void;
+   674→}) {
+   675→  const fields: { label: string; l: string; r: string }[] = [
+   676→    { label: "Title", l: left.title, r: right.title },
+   677→    { label: "Author", l: left.author, r: right.author },
+   678→    { label: "Genre", l: left.genre, r: right.genre },
+   679→    { label: "Rank", l: left.rank, r: right.rank },
+   680→    { label: "Release", l: left.released, r: right.released },
+   681→    { label: "Agency", l: left.agency, r: right.agency },
+   682→  ];
+   683→
+   684→  return (
+   685→    <motion.div
+   686→      initial={{ y: "100%", opacity: 0 }}
+   687→      animate={{ y: 0, opacity: 1 }}
+   688→      exit={{ y: "100%", opacity: 0 }}
+   689→      transition={{ type: "spring", damping: 28, stiffness: 300 }}
+   690→      className="fixed bottom-0 left-0 right-0 z-[55] max-h-[60vh] overflow-y-auto"
+   691→    >
+   692→      <div className="mx-auto max-w-3xl p-4 sm:p-6">
+   693→        <div className="rounded-2xl border border-gold/20 bg-parchment/85 backdrop-blur-xl shadow-[0_-20px_60px_-15px_rgba(27,27,27,0.35)]">
+   694→          {/* Header */}
+   695→          <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gold/15">
+   696→            <div className="flex items-center gap-2.5">
+   697→              <div className="flex size-8 items-center justify-center rounded-full bg-gold/15 text-gold">
+   698→                <GitCompare className="size-4" />
+   699→              </div>
+   700→              <div>
+   701→                <h3 className="font-display text-base font-medium text-foreground">
+   702→                  Book Comparison
+   703→                </h3>
+   704→                <p className="text-[0.7rem] text-muted-foreground">
+   705→                  Side-by-side editorial comparison
+   706→                </p>
+   707→              </div>
+   708→            </div>
+   709→            <button
+   710→              type="button"
+   711→              onClick={onClose}
+   712→              aria-label="Close comparison"
+   713→              className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+   714→            >
+   715→              <X className="size-4" />
+   716→            </button>
+   717→          </div>
+   718→
+   719→          {/* Comparison table */}
+   720→          <div className="px-5 sm:px-6 py-4 space-y-0">
+   721→            {/* Cover row */}
+   722→            <div className="flex items-center gap-4 pb-4 border-b border-border/50">
+   723→              <div className="flex-1 flex justify-center">
+   724→                <div className="relative w-20 aspect-[3/4] overflow-hidden rounded-md bg-secondary shadow-md">
+   725→                  <img
+   726→                    src={left.cover}
+   727→                    alt={left.title}
+   728→                    className="absolute inset-0 h-full w-full object-cover"
+   729→                  />
+   730→                </div>
+   731→              </div>
+   732→              <div className="flex size-8 items-center justify-center rounded-full bg-gold/10 text-gold flex-shrink-0">
+   733→                <GitCompare className="size-3.5" />
+   734→              </div>
+   735→              <div className="flex-1 flex justify-center">
+   736→                <div className="relative w-20 aspect-[3/4] overflow-hidden rounded-md bg-secondary shadow-md">
+   737→                  <img
+   738→                    src={right.cover}
+   739→                    alt={right.title}
+   740→                    className="absolute inset-0 h-full w-full object-cover"
+   741→                  />
+   742→                </div>
+   743→              </div>
+   744→            </div>
+   745→
+   746→            {/* Data rows */}
+   747→            {fields.map((f) => (
+   748→              <div
+   749→                key={f.label}
+   750→                className="flex items-start gap-4 py-2.5 border-b border-border/30 last:border-b-0"
+   751→              >
+   752→                <div className="flex-1 text-right">
+   753→                  <span className="text-sm text-foreground font-medium leading-snug">
+   754→                    {f.l}
+   755→                  </span>
+   756→                </div>
+   757→                <div className="flex-shrink-0 w-16 text-center">
+   758→                  <span className="text-[0.6rem] uppercase tracking-wider text-muted-foreground font-medium">
+   759→                    {f.label}
+   760→                  </span>
+   761→                </div>
+   762→                <div className="flex-1 text-left">
+   763→                  <span className="text-sm text-foreground font-medium leading-snug">
+   764→                    {f.r}
+   765→                  </span>
+   766→                </div>
+   767→              </div>
+   768→            ))}
+   769→          </div>
+   770→        </div>
+   771→      </div>
+   772→    </motion.div>
+   773→  );
+   774→}
+   775→
+   776→/* ──────────────────────────────────────────
+   777→   Book Detail Modal
+   778→   ────────────────────────────────────────── */
+   779→function BookModal({
+   780→  book,
+   781→  onClose,
+   782→  onReadSample,
+   783→}: {
+   784→  book: ShowcaseBook;
+   785→  onClose: () => void;
+   786→  onReadSample: (book: ShowcaseBook) => void;
+   787→}) {
+   788→  const a = accentText[book.accent];
+   789→  const abg = accentBg[book.accent];
+   790→  const abd = accentBorder[book.accent];
+   791→  const dot = accentDot[book.accent];
+   792→
+   793→  useEffect(() => {
+   794→    const onKey = (e: KeyboardEvent) => {
+   795→      if (e.key === "Escape") onClose();
+   796→    };
+   797→    document.addEventListener("keydown", onKey);
+   798→    document.body.style.overflow = "hidden";
+   799→    return () => {
+   800→      document.removeEventListener("keydown", onKey);
+   801→      document.body.style.overflow = "";
+   802→    };
+   803→  }, [onClose]);
+   804→
+   805→  return (
+   806→    <motion.div
+   807→      initial={{ opacity: 0 }}
+   808→      animate={{ opacity: 1 }}
+   809→      exit={{ opacity: 0 }}
+   810→      transition={{ duration: 0.25 }}
+   811→      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-8"
+   812→      onClick={onClose}
+   813→    >
+   814→      {/* Backdrop */}
+   815→      <div className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
+   816→
+   817→      {/* Panel */}
+   818→      <motion.div
+   819→        initial={{ opacity: 0, y: 30, scale: 0.97 }}
+   820→        animate={{ opacity: 1, y: 0, scale: 1 }}
+   821→        exit={{ opacity: 0, y: 20, scale: 0.97 }}
+   822→        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+   823→        onClick={(e) => e.stopPropagation()}
+   824→        className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-[0_40px_120px_-40px_rgba(27,27,27,0.6)]"
+   825→      >
+   826→        {/* Close */}
+   827→        <button
+   828→          onClick={onClose}
+   829→          aria-label="Close"
+   830→          className="absolute top-4 right-4 z-10 flex size-9 items-center justify-center rounded-full bg-secondary/80 text-foreground/70 hover:text-foreground transition-colors backdrop-blur-sm"
+   831→        >
+   832→          <X className="size-4" />
+   833→        </button>
+   834→
+   835→        <div className="grid sm:grid-cols-5 gap-0">
+   836→          {/* Cover */}
+   837→          <div className="sm:col-span-2 relative aspect-[3/4] sm:aspect-auto overflow-hidden rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
+   838→            <img
+   839→              src={book.cover}
+   840→              alt={`Cover of ${book.title}`}
+   841→              className="absolute inset-0 h-full w-full object-cover"
+   842→            />
+   843→            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-10" />
+   844→          </div>
+   845→
+   846→          {/* Details */}
+   847→          <div className="sm:col-span-3 p-6 sm:p-8 flex flex-col gap-5">
+   848→            {/* Genre + rank */}
+   849→            <div className="flex items-center gap-3 flex-wrap">
+   850→              <span
+   851→                className={cn(
+   852→                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] uppercase tracking-wider font-medium",
+   853→                  abg,
+   854→                  abd
+   855→                )}
+   856→              >
+   857→                <span className={cn("size-1 rounded-full", dot)} />
+   858→                {book.genre}
+   859→              </span>
+   860→              <span
+   861→                className={cn(
+   862→                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.65rem] font-medium",
+   863→                  abg,
+   864→                  abd
+   865→                )}
+   866→              >
+   867→                <Award className="size-3" />
+   868→                {book.rank}
+   869→              </span>
+   870→            </div>
+   871→
+   872→            {/* Title */}
+   873→            <div>
+   874→              <h3 className="font-display text-2xl sm:text-3xl font-medium leading-tight text-foreground">
+   875→                {book.title}
+   876→              </h3>
+   877→              <p className="mt-1 text-base italic text-muted-foreground">
+   878→                {book.subtitle}
+   879→              </p>
+   880→            </div>
+   881→
+   882→            {/* Meta row */}
+   883→            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+   884→              <span className="flex items-center gap-1.5">
+   885→                <BookOpen className="size-3.5" />
+   886→                {book.author}
+   887→              </span>
+   888→              <span className="flex items-center gap-1.5">
+   889→                <Building2 className="size-3.5" />
+   890→                {book.agency}
+   891→              </span>
+   892→              <span className="flex items-center gap-1.5">
+   893→                <Calendar className="size-3.5" />
+   894→                {book.released}
+   895→              </span>
+   896→            </div>
+   897→
+   898→            {/* Divider */}
+   899→            <div className="h-px bg-border" />
+   900→
+   901→            {/* Editorial pull-quote */}
+   902→            <div className="relative pl-4 border-l-2 border-gold/40">
+   903→              <Quote
+   904→                className="absolute -left-1 -top-1 size-4 text-gold/40"
+   905→                aria-hidden
+   906→              />
+   907→              <p className="text-base leading-relaxed text-foreground/90 italic font-display text-pretty">
+   908→                {book.pull}
+   909→              </p>
+   910→            </div>
+   911→
+   912→            {/* Distribution info */}
+   913→            <div className="rounded-xl border border-border bg-secondary/50 p-4 space-y-2">
+   914→              <div className="flex items-center justify-between">
+   915→                <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+   916→                  Distribution
+   917→                </span>
+   918→                <span className="text-xs font-medium text-gold">
+   919→                  Amazon KDP Exclusive
+   920→                </span>
+   921→              </div>
+   922→              <p className="text-sm text-muted-foreground text-pretty">
+   923→                This title is published and distributed exclusively through
+   924→                Amazon Kindle Direct Publishing. Its SEO-optimized
+   925→                description and metadata are engineered against live query
+   926→                data for maximum algorithmic placement.
+   927→              </p>
+   928→            </div>
+   929→
+   930→            {/* CTA */}
+   931→            <div className="mt-auto pt-2 flex flex-wrap gap-3">
+   932→              <button
+   933→                type="button"
+   934→                onClick={() => onReadSample(book)}
+   935→                className={cn(
+   936→                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all",
+   937→                  "bg-gold text-ink hover:bg-gold/85 hover:shadow-[0_8px_24px_-8px_rgba(197,160,89,0.5)]",
+   938→                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+   939→                )}
+   940→              >
+   941→                <BookOpen className="size-3.5" />
+   942→                Read a sample chapter
+   943→              </button>
+   944→              <a
+   945→                href="#dashboard"
+   946→                className={cn(
+   947→                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors",
+   948→                  "border border-border bg-secondary/40 text-foreground hover:bg-secondary hover:border-gold/30"
+   949→                )}
+   950→              >
+   951→                Request dossier
+   952→                <ArrowUpRight className="size-3.5" />
+   953→              </a>
+   954→            </div>
+   955→          </div>
+   956→        </div>
+   957→      </motion.div>
+   958→    </motion.div>
+   959→  );
+   960→}
+   961→
+   962→/* ──────────────────────────────────────────
+   963→   Cover Fallback
+   964→   ────────────────────────────────────────── */
+   965→function CoverFallback({ book }: { book: ShowcaseBook }) {
+   966→  return (
+   967→    <div
+   968→      className={cn(
+   969→        "absolute inset-0 flex flex-col items-center justify-center p-4 text-center",
+   970→        accentBg[book.accent]
+   971→      )}
+   972→    >
+   973→      <div className="font-display text-lg font-semibold text-foreground leading-tight">
+   974→        {book.title}
+   975→      </div>
+   976→      <div className="mt-2 h-px w-10 bg-current opacity-30" />
+   977→      <div className="mt-2 text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
+   978→        {book.genre}
+   979→      </div>
+   980→    </div>
+   981→  );
+   982→}
+   983→
+   984→export default BookShowcase;
+   985→

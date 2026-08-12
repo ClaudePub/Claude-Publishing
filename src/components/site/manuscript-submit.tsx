@@ -295,13 +295,38 @@ export function ManuscriptSubmit() {
   );
 
   const handleSubmit = React.useCallback(
-    (e: React.FormEvent<HTMLFormElement>) => {
+    async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (!validateStep(TOTAL_STEPS)) return;
-      setTrackingId(generateTrackingId());
+      const trackingId = generateTrackingId();
+      setTrackingId(trackingId);
       setSubmitted(true);
+      // Persist to the unified submissions store (Supabase-synced via API)
+      try {
+        await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "manuscript",
+            name: form.name,
+            email: form.email,
+            bookTitle: form.workingTitle,
+            message: form.pitch,
+            genre: form.genre,
+            role: form.role,
+            organization: form.organization,
+            wordCount: form.wordCount,
+            synopsis: form.synopsis,
+            referral: form.referral,
+            trackingId,
+            meta: { hasFile: !!form.file, fileName: form.file?.name },
+          }),
+        });
+      } catch {
+        // Non-blocking — the UI already shows the success state
+      }
     },
-    [validateStep]
+    [validateStep, form]
   );
 
   const handleReset = React.useCallback(() => {

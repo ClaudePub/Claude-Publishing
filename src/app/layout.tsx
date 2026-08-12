@@ -19,11 +19,15 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://claudepublishing.com"),
-  title: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
+  title: {
+    default: "Claude Publishing — A Century of Literary Excellence, Powered by Tomorrow's Intelligence",
+    template: "%s · Claude Publishing",
+  },
   description:
-    "Claude Publishing is an elite digital publishing firm. Exclusive Amazon KDP distribution, proprietary AI editorial technology, and a global syndicate of 200+ institutional partners.",
+    "Claude Publishing is the modern continuation of Claude Kendall & Co. (est. 1923) — an elite digital publishing house distributing exclusively through Amazon KDP across 41 countries, powered by proprietary AI editorial technology and trusted by 200+ institutional partners.",
   keywords: [
     "Claude Publishing",
+    "Claude Kendall",
     "digital publishing",
     "Amazon KDP",
     "AI editorial",
@@ -32,20 +36,39 @@ export const metadata: Metadata = {
     "manuscript analysis",
     "OpenRouter",
     "DeepSeek",
+    "heritage publisher",
+    "literary publisher",
+    "ebook publishing",
   ],
   authors: [{ name: "Claude Publishing" }],
+  creator: "Claude Publishing",
+  publisher: "Claude Publishing",
   alternates: {
     canonical: "https://claudepublishing.com",
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: "/logo.svg",
+    apple: "/logo.svg",
   },
   openGraph: {
     title: "Claude Publishing — Heritage Modernism",
     description:
-      "A century-old publishing house ethos, powered by cutting-edge AI. Exclusive Amazon KDP distribution and a proprietary author-first dashboard.",
+      "A century-old publishing house ethos (continuation of Claude Kendall & Co., est. 1923), powered by cutting-edge AI. Exclusive Amazon KDP distribution across 41 countries and a proprietary author-first dashboard.",
     siteName: "Claude Publishing",
     type: "website",
+    locale: "en_US",
+    url: "https://claudepublishing.com",
     images: [
       {
         url: "/og-image.png",
@@ -57,11 +80,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Claude Publishing",
+    title: "Claude Publishing — A Century of Literary Excellence",
     description:
-      "A century of literary excellence. Powered by tomorrow's intelligence.",
+      "The modern continuation of Claude Kendall & Co. (est. 1923). Powered by tomorrow's intelligence. Exclusive Amazon KDP distribution across 41 countries.",
     images: ["/og-image.png"],
+    creator: "@claudepub",
   },
+  category: "publishing",
 };
 
 export default function RootLayout({

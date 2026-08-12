@@ -27,13 +27,24 @@ export interface ShowcaseBook {
   agency: string;
   author: string;
   cover: string;
+  /** Back cover image — shown on hover via 3D flip animation. */
+  backCover: string;
+  /** Short synopsis shown on the back cover. */
+  synopsis: string;
   /** Short editorial pull-quote used on the showcase card. */
   pull: string;
   /** KDP performance signal — used to convey algorithmic dominance. */
   rank: string;
   released: string;
+  /** ISBN-style identifier shown on back cover. */
+  isbn: string;
   /** Thematic accent token used for the card chrome. */
   accent: "gold" | "mauve" | "sage";
+}
+
+/** Derive a back-cover path from a front-cover path. */
+export function backCoverPath(cover: string): string {
+  return cover.replace(/\.png$/i, "_back.png");
 }
 
 export const SHOWCASE_BOOKS: ShowcaseBook[] = [
@@ -45,9 +56,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Pacific Ghostwriting",
     author: "Daniel R. Marsh",
     cover: "/covers/business_infinite_return.png",
+    backCover: "/covers/business_infinite_return_back.png",
+    synopsis: "A patient thesis on compounding that reads like a manifesto and performs like a textbook. Marsh argues that conviction, culture, and capital form a single flywheel — and that the firms who understand this outperform not by decades, but by generations.",
     pull: "A patient thesis on compounding that reads like a manifesto and performs like a textbook.",
     rank: "#1 Wall Street Journal",
     released: "Spring 2024",
+    isbn: "978-1-9553-1001-1",
     accent: "gold",
   },
   {
@@ -58,9 +72,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Emerald Ghostwriting",
     author: "Priya Anand",
     cover: "/covers/business_silicon_blueprint.png",
+    backCover: "/covers/business_silicon_blueprint_back.png",
+    synopsis: "The clearest map yet of how silicon, capital, and sovereignty will collide before 2035. Anand maps the foundries, the fabs, and the geopolitical currents that will decide who controls the next era of compute.",
     pull: "The clearest map yet of how silicon, capital and sovereignty will collide before 2035.",
     rank: "#3 Amazon — Tech",
     released: "Autumn 2024",
+    isbn: "978-1-9553-1002-8",
     accent: "mauve",
   },
   {
@@ -71,9 +88,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Brooklyn Ghostwriting",
     author: "Marguerite Lowell",
     cover: "/covers/memoir_echoes_of_a_life.png",
+    backCover: "/covers/memoir_echoes_of_a_life_back.png",
+    synopsis: "A memoir of such quiet restraint that its loudest moments land like thunder. Lowell traces seven movements of a life — each rendered with the precision of a curator and the pulse of a novelist.",
     pull: "A memoir of such quiet restraint that its loudest moments land like thunder.",
     rank: "Indie Next Pick",
     released: "Winter 2024",
+    isbn: "978-1-9553-1011-0",
     accent: "sage",
   },
   {
@@ -84,9 +104,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Pacific Ghostwriting",
     author: "Soren Vale",
     cover: "/covers/scifi_aether_protocol.png",
+    backCover: "/covers/scifi_aether_protocol_back.png",
+    synopsis: "Hard SF worldbuilding with the moral weight of literary fiction. When the Aether — humanity's first faster-than-light signal — returns altered, a xenolinguist must decide whether the message is a greeting, a warning, or a verdict.",
     pull: "Hard SF worldbuilding with the moral weight of literary fiction. A debut of rare control.",
     rank: "#1 Amazon — Hard SF",
     released: "Summer 2024",
+    isbn: "978-1-9553-1021-9",
     accent: "mauve",
   },
   {
@@ -97,9 +120,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Emerald Ghostwriting",
     author: "K. M. Alderac",
     cover: "/covers/scifi_stars_of_rebellion.png",
+    backCover: "/covers/scifi_stars_of_rebellion_back.png",
+    synopsis: "An operatic rebellion rendered in gold and dust. Across twelve star systems, a forgotten house rises — and the empire that buried it learns why memory is the most dangerous weapon of all.",
     pull: "An operatic rebellion rendered in gold and dust. Impossible to put down.",
     rank: "#2 Amazon — Space Opera",
     released: "Spring 2025",
+    isbn: "978-1-9553-1022-6",
     accent: "gold",
   },
   {
@@ -110,9 +136,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Brooklyn Ghostwriting",
     author: "Eleanor Voss",
     cover: "/covers/mystery_midnight_verdict.png",
+    backCover: "/covers/mystery_midnight_verdict_back.png",
+    synopsis: "A verdict reached at midnight — and the forty years of silence that followed. When a retired judge receives a letter from a dead man, the case that made her career begins to unravel.",
     pull: "A verdict reached at midnight — and the forty years of silence that followed.",
     rank: "#1 Amazon — Legal Thriller",
     released: "Autumn 2024",
+    isbn: "978-1-9553-1031-8",
     accent: "mauve",
   },
   {
@@ -123,9 +152,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Pacific Ghostwriting",
     author: "Dr. Anaïs Reiner, MD",
     cover: "/covers/health_vitality_protocol.png",
+    backCover: "/covers/health_vitality_protocol_back.png",
+    synopsis: "Evidence-led longevity without the noise. Dr. Reiner distills two decades of clinical practice into a protocol clinicians actually recommend — and patients actually follow.",
     pull: "Evidence-led longevity without the noise. The protocol clinicians actually recommend.",
     rank: "#1 Amazon — Wellness",
     released: "Winter 2025",
+    isbn: "978-1-9553-1041-7",
     accent: "sage",
   },
   {
@@ -136,9 +168,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Brooklyn Ghostwriting",
     author: "Julian Aoki",
     cover: "/covers/selfhelp_habits_exceptional.png",
+    backCover: "/covers/selfhelp_habits_exceptional_back.png",
+    synopsis: "Twelve habits, none of them loud. A manual for the long arc. Aoki argues that mastery is less about intensity than about the quiet architecture of repeated, unremarkable days.",
     pull: "Twelve habits, none of them loud. A manual for the long arc.",
     rank: "#4 Amazon — Self-Help",
     released: "Spring 2024",
+    isbn: "978-1-9553-1051-6",
     accent: "gold",
   },
   {
@@ -149,9 +184,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Pacific Ghostwriting",
     author: "Lucia Ferrari",
     cover: "/covers/romance_summer_siena.png",
+    backCover: "/covers/romance_summer_siena_back.png",
+    synopsis: "Sunlight, vineyards, and a single summer that rewrites a life. When an American archivist arrives in Siena to catalogue a private library, she finds more than she bargained for in the vineyards outside town.",
     pull: "Sunlight, vineyards and a single summer that rewrites a life.",
     rank: "#1 Amazon — Contemporary Romance",
     released: "Summer 2024",
+    isbn: "978-1-9553-1061-5",
     accent: "gold",
   },
   {
@@ -162,9 +200,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Brooklyn Ghostwriting",
     author: "Helena Courtland",
     cover: "/covers/historical_queens_shadow.png",
+    backCover: "/covers/historical_queens_shadow_back.png",
+    synopsis: "Tudor intrigue rendered with the precision of a curator and the pulse of a thriller. When a lady-in-waiting vanishes from Hampton Court, the queen's own printer is tasked with finding her — before the court does.",
     pull: "Tudor intrigue rendered with the precision of a curator and the pulse of a thriller.",
     rank: "#2 Amazon — Historical",
     released: "Autumn 2024",
+    isbn: "978-1-9553-1071-4",
     accent: "mauve",
   },
   {
@@ -175,9 +216,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Pacific Ghostwriting",
     author: "Rae M. Holloway",
     cover: "/covers/ya_academy_of_shadows.png",
+    backCover: "/covers/ya_academy_of_shadows_back.png",
+    synopsis: "A gothic academy where every corridor keeps a secret — and one first-year is listening. When Wren accepts a place at Blackthorn Academy, she expects old stone and older rules. She does not expect the portraits to watch her back.",
     pull: "A gothic academy where every corridor keeps a secret — and one first-year is listening.",
     rank: "#1 Amazon — YA Fantasy",
     released: "Spring 2025",
+    isbn: "978-1-9553-1081-3",
     accent: "mauve",
   },
   {
@@ -188,9 +232,12 @@ export const SHOWCASE_BOOKS: ShowcaseBook[] = [
     agency: "Brooklyn Ghostwriting",
     author: "Theodore Wynn",
     cover: "/covers/literary_sound_of_silence.png",
+    backCover: "/covers/literary_sound_of_silence_back.png",
+    synopsis: "A meditation on absence that, paradoxically, you cannot stop hearing. A deaf composer's final symphony becomes the score around which a city reconstructs its memory of a tragedy it never quite acknowledged.",
     pull: "A meditation on absence that, paradoxically, you cannot stop hearing.",
     rank: "Booker Longlist",
     released: "Winter 2025",
+    isbn: "978-1-9553-1091-2",
     accent: "sage",
   },
 ];

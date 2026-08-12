@@ -294,6 +294,26 @@
     animation: pulse-glow 3s ease-in-out infinite;
   }
 
+  /* Slow ping for map region rings */
+  @keyframes ping-slow {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    70% { transform: scale(1.6); opacity: 0; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  .animate-ping-slow {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ping-slow 3.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Animated dashed flow for connection arcs */
+  @keyframes dash-flow {
+    to { stroke-dashoffset: -24; }
+  }
+  .animate-dash-flow {
+    animation: dash-flow 2.5s linear infinite;
+  }
+
   /* Spine sheen shimmer on hover */
   @keyframes spine-shimmer {
     0% { opacity: 0.6; transform: scaleY(1); }
@@ -308,6 +328,27 @@
   }
   .book-3d:hover {
     transform: translateY(-8px) rotateY(-8deg) rotateX(2deg);
+  }
+
+  /* 3D Flip Card — pure CSS :hover driven, works reliably in all browsers */
+  .flip-card-inner {
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: rotateY(0deg);
+  }
+  .flip-card:hover .flip-card-inner,
+  .flip-card:focus-within .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-card-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-card-front {
+    transform: rotateY(0deg);
+  }
+  .flip-card-back {
+    transform: rotateY(180deg);
   }
 
   /* Mauve gradient text */
@@ -1159,6 +1200,13 @@
   /* Parchment-to-ink morph — for light→dark section transition */
   .section-morph-ink-in::after {
     background: linear-gradient(to bottom, transparent, rgba(27, 27, 27, 0.6) 40%, #1B1B1B);
+  }
+
+  /* Parchment-out morph — light hero blending into the next light section.
+     Softer than ink-out; just a subtle fade to background. */
+  .section-morph-parchment-out::after {
+    background: linear-gradient(to bottom, transparent, var(--background));
+    height: 80px;
   }
 
   /* Spotlight hover — radial light follows cursor on card.

@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   List,
   Check,
+  RotateCw,
 } from "lucide-react";
 import type { ShowcaseBook, Genre } from "@/lib/books";
 import { GENRES } from "@/lib/books";
@@ -410,7 +411,9 @@ function BookCard({
   onClick: () => void;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [backLoaded, setBackLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+  const [backErrored, setBackErrored] = useState(false);
 
   return (
     <motion.article
@@ -422,7 +425,7 @@ function BookCard({
         ease: [0.22, 1, 0.36, 1],
       }}
       className={cn(
-        "group flex flex-col cursor-pointer",
+        "group flip-card flex flex-col cursor-pointer",
         compareMode && isSelected && "ring-2 ring-gold rounded-lg"
       )}
       onClick={onClick}
@@ -431,25 +434,21 @@ function BookCard({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") onClick();
       }}
-      aria-label={`View details for ${book.title}`}
+      aria-label={`View details for ${book.title}. Hover to see the back cover.`}
     >
-      {/* Cover */}
-      <div className="book-3d relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary shadow-[0_18px_40px_-22px_rgba(27,27,27,0.45)] transition-shadow duration-500 group-hover:shadow-[0_24px_50px_-20px_rgba(27,27,27,0.55)] group-hover:ring-2 group-hover:ring-gold/30">
-        {/* Spine sheen — with hover shimmer animation */}
-        <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none group-hover:animate-[spine-shimmer_1.5s_ease-in-out_infinite]" />
-        {/* Gold edge */}
-        <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/10 z-10 pointer-events-none" />
-
-        {/* Page edges - right side */}
-        <div className="absolute right-0 top-2 bottom-2 w-[3px] bg-gradient-to-l from-parchment/20 via-parchment/10 to-transparent z-10 pointer-events-none" />
+      {/* 3D Flip Cover — pure CSS :hover flip for reliability */}
+      <div
+        className="relative aspect-[3/4] rounded-lg"
+        style={{ perspective: "1400px" }}
+      >
         {/* Shelf shadow */}
-        <div className="absolute -bottom-2 left-[10%] right-[10%] h-4 bg-gradient-to-b from-ink/15 to-transparent blur-[2px] pointer-events-none" />
+        <div className="absolute -bottom-2 left-[10%] right-[10%] h-4 bg-gradient-to-b from-ink/15 to-transparent blur-[2px] pointer-events-none z-10" />
 
         {/* Compare checkbox indicator */}
         {compareMode && (
           <div
             className={cn(
-              "absolute top-2.5 left-2.5 z-30 flex size-6 items-center justify-center rounded-full border-2 transition-all duration-300",
+              "absolute top-2.5 left-2.5 z-40 flex size-6 items-center justify-center rounded-full border-2 transition-all duration-300",
               isSelected
                 ? "border-gold bg-gold text-ink"
                 : "border-parchment/50 bg-ink/40 text-transparent group-hover:border-gold/60"
@@ -459,32 +458,11 @@ function BookCard({
           </div>
         )}
 
-        {!errored ? (
-          <img
-            src={book.cover}
-            alt={`Cover of ${book.title} by ${book.author}`}
-            loading={index < 4 ? "eager" : "lazy"}
-            onLoad={() => setLoaded(true)}
-            onError={() => setErrored(true)}
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-all duration-700",
-              loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
-              "group-hover:scale-[1.04]"
-            )}
-          />
-        ) : (
-          <CoverFallback book={book} />
-        )}
-
-        {!loaded && !errored && (
-          <div className="absolute inset-0 animate-pulse bg-secondary" />
-        )}
-
         {/* Rank badge — hidden when compare checkbox is showing in same position */}
         {!compareMode && (
           <div
             className={cn(
-              "absolute top-2.5 left-2.5 z-30 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] font-medium backdrop-blur-md",
+              "absolute top-2.5 left-2.5 z-40 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] font-medium backdrop-blur-md transition-opacity duration-300 group-hover:opacity-0",
               accentBg[book.accent],
               accentBorder[book.accent],
               "text-foreground"
@@ -495,17 +473,97 @@ function BookCard({
           </div>
         )}
 
-        {/* Bookmark */}
-        <BookmarkButton book={book} variant="overlay" />
+        {/* Bookmark — hidden on hover */}
+        <div className="absolute top-2.5 right-2.5 z-40 transition-opacity duration-300 group-hover:opacity-0">
+          <BookmarkButton book={book} variant="overlay" />
+        </div>
 
-        {/* Hover overlay */}
-        <div className="absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-ink/95 via-ink/30 to-transparent p-3.5 opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0">
-          <p className="text-[0.7rem] leading-relaxed text-parchment/90 line-clamp-3">
-            &ldquo;{book.pull}&rdquo;
-          </p>
-          <div className="mt-2 flex items-center gap-1 text-[0.65rem] font-medium text-gold">
-            View editorial dossier
-            <ArrowUpRight className="size-3" />
+        {/* Flip hint badge */}
+        <div className="absolute bottom-2.5 right-2.5 z-40 flex items-center gap-1 rounded-full border border-gold/30 bg-ink/70 px-2 py-0.5 text-[0.55rem] font-medium text-gold backdrop-blur-md transition-all duration-300 group-hover:opacity-0 group-hover:scale-90">
+          <RotateCw className="size-2.5" />
+          Flip
+        </div>
+
+        {/* The flippable card — CSS hover-driven */}
+        <div className="flip-card-inner relative w-full h-full">
+          {/* FRONT */}
+          <div
+            className="flip-card-face flip-card-front absolute inset-0 overflow-hidden rounded-lg bg-secondary shadow-[0_18px_40px_-22px_rgba(27,27,27,0.45)] group-hover:shadow-[0_24px_50px_-20px_rgba(27,27,27,0.55)] group-hover:ring-2 group-hover:ring-gold/30 transition-shadow duration-500"
+          >
+            {/* Spine sheen */}
+            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none group-hover:animate-[spine-shimmer_1.5s_ease-in-out_infinite]" />
+            {/* Gold edge */}
+            <div className="absolute inset-0 rounded-lg ring-1 ring-inset ring-black/10 z-10 pointer-events-none" />
+            {/* Page edges - right side */}
+            <div className="absolute right-0 top-2 bottom-2 w-[3px] bg-gradient-to-l from-parchment/20 via-parchment/10 to-transparent z-10 pointer-events-none" />
+
+            {!errored ? (
+              <img
+                src={book.cover}
+                alt={`Front cover of ${book.title} by ${book.author}`}
+                loading={index < 4 ? "eager" : "lazy"}
+                onLoad={() => setLoaded(true)}
+                onError={() => setErrored(true)}
+                className={cn(
+                  "absolute inset-0 h-full w-full object-cover transition-all duration-700",
+                  loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
+                  "group-hover:scale-[1.03]"
+                )}
+              />
+            ) : (
+              <CoverFallback book={book} />
+            )}
+
+            {!loaded && !errored && (
+              <div className="absolute inset-0 animate-pulse bg-secondary" />
+            )}
+
+            {/* Hover overlay (front) */}
+            <div className="absolute inset-0 z-20 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/20 to-transparent p-3.5 opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
+              <p className="text-[0.7rem] leading-relaxed text-parchment/90 line-clamp-3">
+                &ldquo;{book.pull}&rdquo;
+              </p>
+              <div className="mt-2 flex items-center gap-1 text-[0.65rem] font-medium text-gold">
+                Hover to read the back
+                <ArrowUpRight className="size-3" />
+              </div>
+            </div>
+          </div>
+
+          {/* BACK */}
+          <div
+            className="flip-card-face flip-card-back absolute inset-0 overflow-hidden rounded-lg bg-parchment shadow-[0_18px_40px_-22px_rgba(27,27,27,0.55)] ring-1 ring-gold/30"
+          >
+            {/* Spine sheen on back (mirrored) */}
+            <div className="absolute right-0 top-0 bottom-0 w-[6px] bg-gradient-to-l from-black/20 via-black/5 to-transparent z-20 pointer-events-none" />
+            {/* Top accent border */}
+            <div className={cn("absolute top-0 inset-x-0 h-[3px] z-20", accentDot[book.accent])} />
+
+            {!backErrored ? (
+              <img
+                src={book.backCover}
+                alt={`Back cover of ${book.title} showing synopsis and ISBN`}
+                loading="lazy"
+                onLoad={() => setBackLoaded(true)}
+                onError={() => setBackErrored(true)}
+                className={cn(
+                  "absolute inset-0 h-full w-full object-cover transition-all duration-700",
+                  backLoaded ? "opacity-100 blur-0" : "opacity-0 blur-md"
+                )}
+              />
+            ) : (
+              <BackCoverFallback book={book} />
+            )}
+
+            {!backLoaded && !backErrored && (
+              <div className="absolute inset-0 animate-pulse bg-parchment" />
+            )}
+
+            {/* "Back to front" hint */}
+            <div className="absolute bottom-2.5 left-2.5 z-30 flex items-center gap-1 rounded-full border border-ink/15 bg-parchment/80 px-2 py-0.5 text-[0.55rem] font-medium text-ink backdrop-blur-md pointer-events-none">
+              <RotateCw className="size-2.5" />
+              Back
+            </div>
           </div>
         </div>
       </div>
@@ -589,24 +647,31 @@ function BookListCard({
         </div>
       )}
 
-      {/* Cover thumbnail */}
+      {/* Cover thumbnail — front, swaps to back on hover */}
       <div className="relative w-20 sm:w-24 flex-shrink-0 aspect-[3/4] overflow-hidden rounded-md bg-secondary shadow-md">
         <div className="absolute left-0 top-0 bottom-0 w-[4px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-20 pointer-events-none" />
         {!coverErrored ? (
           <img
             src={book.cover}
-            alt={`Cover of ${book.title}`}
+            alt={`Front cover of ${book.title} by ${book.author}`}
             loading="lazy"
             onLoad={() => setCoverLoaded(true)}
             onError={() => setCoverErrored(true)}
             className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-all duration-500",
-              coverLoaded ? "opacity-100 blur-0" : "opacity-0 blur-sm"
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+              coverLoaded ? "opacity-100 blur-0 group-hover:opacity-0" : "opacity-0 blur-sm"
             )}
           />
         ) : (
           <CoverFallback book={book} />
         )}
+        {/* Back cover revealed on hover */}
+        <img
+          src={book.backCover}
+          alt={`Back cover of ${book.title} showing synopsis`}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
         {!coverLoaded && !coverErrored && (
           <div className="absolute inset-0 animate-pulse bg-secondary" />
         )}
@@ -833,14 +898,29 @@ function BookModal({
         </button>
 
         <div className="grid sm:grid-cols-5 gap-0">
-          {/* Cover */}
-          <div className="sm:col-span-2 relative aspect-[3/4] sm:aspect-auto overflow-hidden rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
-            <img
-              src={book.cover}
-              alt={`Cover of ${book.title}`}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute left-0 top-0 bottom-0 w-[6px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-10" />
+          {/* Cover — front + back side by side */}
+          <div className="sm:col-span-2 relative flex gap-2 p-3 bg-secondary/40 rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
+            <div className="relative flex-1 aspect-[3/4] overflow-hidden rounded-md shadow-md">
+              <img
+                src={book.cover}
+                alt={`Front cover of ${book.title} by ${book.author}`}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute left-0 top-0 bottom-0 w-[5px] bg-gradient-to-r from-black/30 via-black/5 to-transparent z-10" />
+              <span className="absolute bottom-1.5 left-1.5 z-10 rounded bg-ink/70 px-1.5 py-0.5 text-[0.5rem] uppercase tracking-wider text-parchment/80">
+                Front
+              </span>
+            </div>
+            <div className="relative flex-1 aspect-[3/4] overflow-hidden rounded-md shadow-md bg-parchment">
+              <img
+                src={book.backCover}
+                alt={`Back cover of ${book.title} showing synopsis and ISBN ${book.isbn}`}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <span className="absolute bottom-1.5 left-1.5 z-10 rounded bg-parchment/80 px-1.5 py-0.5 text-[0.5rem] uppercase tracking-wider text-ink">
+                Back
+              </span>
+            </div>
           </div>
 
           {/* Details */}
@@ -976,6 +1056,35 @@ function CoverFallback({ book }: { book: ShowcaseBook }) {
       <div className="mt-2 h-px w-10 bg-current opacity-30" />
       <div className="mt-2 text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
         {book.genre}
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────
+   Back Cover Fallback (rendered if back image fails)
+   ────────────────────────────────────────── */
+function BackCoverFallback({ book }: { book: ShowcaseBook }) {
+  return (
+    <div className="absolute inset-0 flex flex-col bg-parchment p-5 text-ink">
+      <div className={cn("h-[3px] w-full", accentDot[book.accent])} />
+      <div className="mt-3 text-[0.55rem] uppercase tracking-[0.25em] text-muted-foreground">
+        Praise for
+      </div>
+      <div className="mt-1 font-display text-base font-semibold leading-tight">
+        {book.title}
+      </div>
+      <p className="mt-3 text-[0.62rem] leading-relaxed text-foreground/80 line-clamp-[8]">
+        &ldquo;{book.synopsis}&rdquo;
+      </p>
+      <div className="mt-auto pt-3 border-t border-ink/10">
+        <div className="text-[0.5rem] uppercase tracking-[0.25em] text-muted-foreground">
+          Claude Publishing
+        </div>
+        <div className="mt-1 flex items-end justify-between">
+          <div className="text-[0.55rem] text-muted-foreground">{book.author}</div>
+          <div className="font-mono text-[0.5rem] text-muted-foreground">{book.isbn}</div>
+        </div>
       </div>
     </div>
   );

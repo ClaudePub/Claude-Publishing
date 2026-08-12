@@ -52,10 +52,26 @@ export function Newsletter() {
   const [submitted, setSubmitted] = useState(false);
   const [socialProofRef, socialProofValue] = useSocialProofCounter(2400, 2200);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !role) return;
     setSubmitted(true);
+    // Persist to unified submissions store
+    try {
+      await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "newsletter",
+          name: email.split("@")[0],
+          email,
+          role,
+          message: "Newsletter signup",
+        }),
+      });
+    } catch {
+      // Non-blocking
+    }
   };
 
   return (

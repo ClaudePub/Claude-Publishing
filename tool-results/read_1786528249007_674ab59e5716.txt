@@ -1,0 +1,1254 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→/* Static brand color tokens — direct hex values so Tailwind 4 reliably
+     7→   generates bg-*, text-*, border-* utilities for them. */
+     8→@theme {
+     9→  --color-gold: #C5A059;
+    10→  --color-ink: #1B1B1B;
+    11→  --color-parchment: #FCF7F1;
+    12→  --color-mauve: #A89ACD;
+    13→  --color-sage: #93A897;
+    14→  --font-display: var(--font-playfair), Georgia, serif;
+    15→}
+    16→
+    17→/* Theme-dependent tokens — reference runtime CSS variables so they
+    18→   respond to light/dark mode via the :root / .dark blocks below. */
+    19→@theme inline {
+    20→  --color-background: var(--background);
+    21→  --color-foreground: var(--foreground);
+    22→  --font-sans: var(--font-inter);
+    23→  --font-mono: var(--font-geist-mono);
+    24→  --color-sidebar-ring: var(--sidebar-ring);
+    25→  --color-sidebar-border: var(--sidebar-border);
+    26→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    27→  --color-sidebar-accent: var(--sidebar-accent);
+    28→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    29→  --color-sidebar-primary: var(--sidebar-primary);
+    30→  --color-sidebar-foreground: var(--sidebar-foreground);
+    31→  --color-sidebar: var(--sidebar);
+    32→  --color-chart-5: var(--chart-5);
+    33→  --color-chart-4: var(--chart-4);
+    34→  --color-chart-3: var(--chart-3);
+    35→  --color-chart-2: var(--chart-2);
+    36→  --color-chart-1: var(--chart-1);
+    37→  --color-ring: var(--ring);
+    38→  --color-input: var(--input);
+    39→  --color-border: var(--border);
+    40→  --color-destructive: var(--destructive);
+    41→  --color-accent-foreground: var(--accent-foreground);
+    42→  --color-accent: var(--accent);
+    43→  --color-muted-foreground: var(--muted-foreground);
+    44→  --color-muted: var(--muted);
+    45→  --color-secondary-foreground: var(--secondary-foreground);
+    46→  --color-secondary: var(--secondary);
+    47→  --color-primary-foreground: var(--primary-foreground);
+    48→  --color-primary: var(--primary);
+    49→  --color-popover-foreground: var(--popover-foreground);
+    50→  --color-popover: var(--popover);
+    51→  --color-card-foreground: var(--card-foreground);
+    52→  --color-card: var(--card);
+    53→  --radius-sm: calc(var(--radius) - 4px);
+    54→  --radius-md: calc(var(--radius) - 2px);
+    55→  --radius-lg: var(--radius);
+    56→  --radius-xl: calc(var(--radius) + 4px);
+    57→}
+    58→
+    59→/* Claude Publishing — Heritage Modernism palette
+    60→   Anthropic-inspired, warm parchment + deep ink + gold/mauve/sage accents */
+    61→:root {
+    62→  --radius: 0.5rem;
+    63→
+    64→  /* Brand tokens */
+    65→  --brand-parchment: #FCF7F1;     /* Anthropic Off-White */
+    66→  --brand-ink: #1B1B1B;           /* Deep Anthropic Blue/Black */
+    67→  --brand-mauve: #A89ACD;         /* Anthropic Mauve */
+    68→  --brand-sage: #93A897;          /* Muted Sage */
+    69→  --brand-gold: #C5A059;          /* Brand Gold */
+    70→
+    71→  /* Surfaces (light / parchment mode) */
+    72→  --background: #FCF7F1;
+    73→  --foreground: #1B1B1B;
+    74→  --card: #FFFFFF;
+    75→  --card-foreground: #1B1B1B;
+    76→  --popover: #FFFFFF;
+    77→  --popover-foreground: #1B1B1B;
+    78→  --primary: #1B1B1B;
+    79→  --primary-foreground: #FCF7F1;
+    80→  --secondary: #F3ECDF;
+    81→  --secondary-foreground: #1B1B1B;
+    82→  --muted: #F3ECDF;
+    83→  --muted-foreground: #6B6256;
+    84→  --accent: #A89ACD;
+    85→  --accent-foreground: #1B1B1B;
+    86→  --destructive: #B23A2E;
+    87→  --border: #E6DCC9;
+    88→  --input: #E6DCC9;
+    89→  --ring: #C5A059;
+    90→  --chart-1: #C5A059;
+    91→  --chart-2: #A89ACD;
+    92→  --chart-3: #93A897;
+    93→  --chart-4: #1B1B1B;
+    94→  --chart-5: #B23A2E;
+    95→  --sidebar: #FCF7F1;
+    96→  --sidebar-foreground: #1B1B1B;
+    97→  --sidebar-primary: #1B1B1B;
+    98→  --sidebar-primary-foreground: #FCF7F1;
+    99→  --sidebar-accent: #F3ECDF;
+   100→  --sidebar-accent-foreground: #1B1B1B;
+   101→  --sidebar-border: #E6DCC9;
+   102→  --sidebar-ring: #C5A059;
+   103→}
+   104→
+   105→/* Dark / "Heritage Hero" ink mode — used for the commanding hero + footer */
+   106→.dark {
+   107→  --background: #141414;
+   108→  --foreground: #FCF7F1;
+   109→  --card: #1C1C1C;
+   110→  --card-foreground: #FCF7F1;
+   111→  --popover: #1C1C1C;
+   112→  --popover-foreground: #FCF7F1;
+   113→  --primary: #FCF7F1;
+   114→  --primary-foreground: #1B1B1B;
+   115→  --secondary: #262626;
+   116→  --secondary-foreground: #FCF7F1;
+   117→  --muted: #262626;
+   118→  --muted-foreground: #A89F92;
+   119→  --accent: #A89ACD;
+   120→  --accent-foreground: #FCF7F1;
+   121→  --destructive: #E0655A;
+   122→  --border: rgba(252, 247, 241, 0.10);
+   123→  --input: rgba(252, 247, 241, 0.14);
+   124→  --ring: #C5A059;
+   125→  --chart-1: #C5A059;
+   126→  --chart-2: #A89ACD;
+   127→  --chart-3: #93A897;
+   128→  --chart-4: #FCF7F1;
+   129→  --chart-5: #E0655A;
+   130→  --sidebar: #1C1C1C;
+   131→  --sidebar-foreground: #FCF7F1;
+   132→  --sidebar-primary: #FCF7F1;
+   133→  --sidebar-primary-foreground: #1B1B1B;
+   134→  --sidebar-accent: #262626;
+   135→  --sidebar-accent-foreground: #FCF7F1;
+   136→  --sidebar-border: rgba(252, 247, 241, 0.10);
+   137→  --sidebar-ring: #C5A059;
+   138→}
+   139→
+   140→@layer base {
+   141→  * {
+   142→    @apply border-border outline-ring/50;
+   143→  }
+   144→  html {
+   145→    scroll-behavior: smooth;
+   146→    /* Offset for sticky header so anchor links land below the nav */
+   147→    scroll-padding-top: 5rem;
+   148→  }
+   149→  body {
+   150→    @apply bg-background text-foreground;
+   151→    font-feature-settings: "ss01", "cv11";
+   152→  }
+   153→  /* Selection */
+   154→  ::selection {
+   155→    background: rgba(197, 160, 89, 0.28);
+   156→    color: var(--foreground);
+   157→  }
+   158→  /* Anchor offset — works alongside scroll-padding-top for older browsers */
+   159→  section[id],
+   160→  footer[id] {
+   161→    scroll-margin-top: 5rem;
+   162→  }
+   163→  /* Custom scrollbar */
+   164→  ::-webkit-scrollbar {
+   165→    width: 10px;
+   166→    height: 10px;
+   167→  }
+   168→  ::-webkit-scrollbar-track {
+   169→    background: transparent;
+   170→  }
+   171→  ::-webkit-scrollbar-thumb {
+   172→    background: rgba(107, 98, 86, 0.35);
+   173→    border-radius: 9999px;
+   174→    border: 2px solid transparent;
+   175→    background-clip: padding-box;
+   176→  }
+   177→  ::-webkit-scrollbar-thumb:hover {
+   178→    background: rgba(197, 160, 89, 0.55);
+   179→    background-clip: padding-box;
+   180→    border: 2px solid transparent;
+   181→  }
+   182→  /* Target indicator — when navigating to an anchor, briefly highlight it */
+   183→  section[id]:target {
+   184→    animation: target-pulse 1.6s ease-out;
+   185→  }
+   186→  @keyframes target-pulse {
+   187→    0% { box-shadow: inset 0 0 0 0 rgba(197, 160, 89, 0); }
+   188→    20% { box-shadow: inset 0 4px 24px -4px rgba(197, 160, 89, 0.18); }
+   189→    100% { box-shadow: inset 0 0 0 0 rgba(197, 160, 89, 0); }
+   190→  }
+   191→}
+   192→
+   193→/* ---- Heritage utilities ----
+   194→   Brand color utilities (bg-gold, text-gold, bg-ink, text-parchment,
+   195→   text-mauve, text-sage, border-gold, etc.) are auto-generated by the
+   196→   @theme block above. Only non-color utilities live here. */
+   197→@layer utilities {
+   198→  .font-display {
+   199→    font-family: var(--font-playfair), Georgia, serif;
+   200→    font-optical-sizing: auto;
+   201→  }
+   202→  .font-body {
+   203→    font-family: var(--font-inter), system-ui, sans-serif;
+   204→  }
+   205→
+   206→  /* Subtle parchment grain overlay */
+   207→  .parchment-grain {
+   208→    background-image:
+   209→      radial-gradient(circle at 20% 30%, rgba(197, 160, 89, 0.06) 0, transparent 40%),
+   210→      radial-gradient(circle at 80% 70%, rgba(168, 154, 205, 0.05) 0, transparent 45%),
+   211→      radial-gradient(circle at 50% 100%, rgba(147, 168, 151, 0.04) 0, transparent 50%);
+   212→  }
+   213→
+   214→  /* Fine hairline divider in gold */
+   215→  .hairline-gold {
+   216→    background: linear-gradient(90deg, transparent, #C5A059, transparent);
+   217→    height: 1px;
+   218→  }
+   219→
+   220→  /* Glass card */
+   221→  .glass {
+   222→    background: rgba(252, 247, 241, 0.04);
+   223→    backdrop-filter: blur(16px);
+   224→    -webkit-backdrop-filter: blur(16px);
+   225→    border: 1px solid rgba(252, 247, 241, 0.12);
+   226→  }
+   227→  .glass-gold {
+   228→    background: rgba(197, 160, 89, 0.06);
+   229→    backdrop-filter: blur(14px);
+   230→    -webkit-backdrop-filter: blur(14px);
+   231→    border: 1px solid rgba(197, 160, 89, 0.22);
+   232→  }
+   233→
+   234→  /* Gold gradient text */
+   235→  .text-gradient-gold {
+   236→    background: linear-gradient(135deg, #E8C77B 0%, #C5A059 45%, #9A7A3E 100%);
+   237→    -webkit-background-clip: text;
+   238→    background-clip: text;
+   239→    -webkit-text-fill-color: transparent;
+   240→    color: transparent;
+   241→  }
+   242→
+   243→  /* Letter-spaced eyebrow label */
+   244→  .eyebrow {
+   245→    letter-spacing: 0.28em;
+   246→    text-transform: uppercase;
+   247→    font-size: 0.72rem;
+   248→    font-weight: 500;
+   249→  }
+   250→
+   251→  /* Marquee animation */
+   252→  @keyframes marquee-x {
+   253→    0% { transform: translateX(0); }
+   254→    100% { transform: translateX(-50%); }
+   255→  }
+   256→  .animate-marquee {
+   257→    animation: marquee-x 40s linear infinite;
+   258→  }
+   259→  .animate-marquee-slow {
+   260→    animation: marquee-x 70s linear infinite;
+   261→  }
+   262→  .animate-marquee-fast {
+   263→    animation: marquee-x 28s linear infinite;
+   264→  }
+   265→  /* Marquee reverse (scrolls right) */
+   266→  @keyframes marquee-x-reverse {
+   267→    0% { transform: translateX(-50%); }
+   268→    100% { transform: translateX(0); }
+   269→  }
+   270→  .animate-marquee-reverse {
+   271→    animation: marquee-x-reverse 55s linear infinite;
+   272→  }
+   273→  .marquee-pause:hover .animate-marquee,
+   274→  .marquee-pause:hover .animate-marquee-slow,
+   275→  .marquee-pause:hover .animate-marquee-reverse {
+   276→    animation-play-state: paused;
+   277→  }
+   278→
+   279→  /* Slow float */
+   280→  @keyframes float-slow {
+   281→    0%, 100% { transform: translateY(0); }
+   282→    50% { transform: translateY(-12px); }
+   283→  }
+   284→  .animate-float-slow {
+   285→    animation: float-slow 8s ease-in-out infinite;
+   286→  }
+   287→
+   288→  /* Soft pulse for glow dots */
+   289→  @keyframes pulse-glow {
+   290→    0%, 100% { opacity: 0.4; transform: scale(1); }
+   291→    50% { opacity: 1; transform: scale(1.15); }
+   292→  }
+   293→  .animate-pulse-glow {
+   294→    animation: pulse-glow 3s ease-in-out infinite;
+   295→  }
+   296→
+   297→  /* Slow ping for map region rings */
+   298→  @keyframes ping-slow {
+   299→    0% { transform: scale(0.8); opacity: 0.7; }
+   300→    70% { transform: scale(1.6); opacity: 0; }
+   301→    100% { transform: scale(1.6); opacity: 0; }
+   302→  }
+   303→  .animate-ping-slow {
+   304→    transform-origin: center;
+   305→    transform-box: fill-box;
+   306→    animation: ping-slow 3.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+   307→  }
+   308→
+   309→  /* Animated dashed flow for connection arcs */
+   310→  @keyframes dash-flow {
+   311→    to { stroke-dashoffset: -24; }
+   312→  }
+   313→  .animate-dash-flow {
+   314→    animation: dash-flow 2.5s linear infinite;
+   315→  }
+   316→
+   317→  /* Spine sheen shimmer on hover */
+   318→  @keyframes spine-shimmer {
+   319→    0% { opacity: 0.6; transform: scaleY(1); }
+   320→    50% { opacity: 1; transform: scaleY(1.05); }
+   321→    100% { opacity: 0.6; transform: scaleY(1); }
+   322→  }
+   323→
+   324→  /* Book hover lift */
+   325→  .book-3d {
+   326→    transform-style: preserve-3d;
+   327→    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+   328→  }
+   329→  .book-3d:hover {
+   330→    transform: translateY(-8px) rotateY(-8deg) rotateX(2deg);
+   331→  }
+   332→
+   333→  /* Mauve gradient text */
+   334→  .text-gradient-mauve {
+   335→    background: linear-gradient(135deg, #C5B8E0 0%, #A89ACD 45%, #7E6FAF 100%);
+   336→    -webkit-background-clip: text;
+   337→    background-clip: text;
+   338→    -webkit-text-fill-color: transparent;
+   339→    color: transparent;
+   340→  }
+   341→
+   342→  /* Sage gradient text */
+   343→  .text-gradient-sage {
+   344→    background: linear-gradient(135deg, #B5CCB9 0%, #93A897 45%, #6E8870 100%);
+   345→    -webkit-background-clip: text;
+   346→    background-clip: text;
+   347→    -webkit-text-fill-color: transparent;
+   348→    color: transparent;
+   349→  }
+   350→
+   351→  /* Section reveal — a subtle top gold divider */
+   352→  .section-reveal-top {
+   353→    position: relative;
+   354→  }
+   355→  .section-reveal-top::before {
+   356→    content: "";
+   357→    position: absolute;
+   358→    top: 0;
+   359→    left: 50%;
+   360→    transform: translateX(-50%);
+   361→    width: min(480px, 60%);
+   362→    height: 1px;
+   363→    background: linear-gradient(90deg, transparent, #C5A059, transparent);
+   364→    opacity: 0.25;
+   365→  }
+   366→
+   367→  /* Ink shimmer — a subtle moving highlight for dark cards */
+   368→  @keyframes ink-shimmer {
+   369→    0% { background-position: -200% 0; }
+   370→    100% { background-position: 2px 0; }
+   371→  }
+   372→  .shimmer-ink {
+   373→    background-image: linear-gradient(
+   374→      90deg,
+   375→      transparent 0%,
+   376→      rgba(197, 160, 89, 0.04) 50%,
+   377→      transparent 100%
+   378→    );
+   379→    background-size: 200% 100%;
+   380→    animation: ink-shimmer 8s linear infinite;
+   381→  }
+   382→
+   383→  /* Smooth number counter appearance */
+   384→  @keyframes count-in {
+   385→    0% { opacity: 0; transform: translateY(12px); }
+   386→    100% { opacity: 1; transform: translateY(0); }
+   387→  }
+   388→  .animate-count-in {
+   389→    animation: count-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+   390→  }
+   391→
+   392→  /* Ink surface gradient — for dark sections that need depth */
+   393→  .bg-ink-gradient {
+   394→    background:
+   395→      radial-gradient(800px 400px at 50% 0%, rgba(197,160,89,0.10), transparent 60%),
+   396→      radial-gradient(600px 300px at 100% 100%, rgba(168,154,205,0.08), transparent 60%),
+   397→      #1B1B1B;
+   398→  }
+   399→
+   400→  /* Section eyebrow with leading bar */
+   401→  .eyebrow-bar {
+   402→    display: inline-flex;
+   403→    align-items: center;
+   404→    gap: 0.625rem;
+   405→  }
+   406→  .eyebrow-bar::before {
+   407→    content: "";
+   408→    width: 1.5rem;
+   409→    height: 1px;
+   410→    background: currentColor;
+   411→    opacity: 0.5;
+   412→  }
+   413→
+   414→  /* Editorial card lift — subtle hover lift with accent shadow */
+   415→  .editorial-card {
+   416→    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+   417→                box-shadow 0.5s ease,
+   418→                border-color 0.4s ease;
+   419→  }
+   420→  .editorial-card:hover {
+   421→    transform: translateY(-4px);
+   422→  }
+   423→
+   424→  /* Animated underline link */
+   425→  .link-underline {
+   426→    position: relative;
+   427→  }
+   428→  .link-underline::after {
+   429→    content: "";
+   430→    position: absolute;
+   431→    left: 0;
+   432→    bottom: -2px;
+   433→    width: 100%;
+   434→    height: 1px;
+   435→    background: currentColor;
+   436→    transform: scaleX(0);
+   437→    transform-origin: left;
+   438→    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+   439→  }
+   440→  .link-underline:hover::after {
+   441→    transform: scaleX(1);
+   442→  }
+   443→
+   444→  /* Soft pulsing border glow (for premium tier cards) */
+   445→  @keyframes border-glow {
+   446→    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+   447→    50% { box-shadow: 0 0 30px 0 rgba(197, 160, 89, 0.15); }
+   448→  }
+   449→  .animate-border-glow {
+   450→    animation: border-glow 4s ease-in-out infinite;
+   451→  }
+   452→
+   453→  /* Smooth fade transition between light and dark sections.
+   454→     Apply .section-fade-top on a light section that follows a dark one
+   455→     (or vice versa) to soften the boundary with a 80px gradient veil. */
+   456→  .section-fade-top {
+   457→    position: relative;
+   458→  }
+   459→  .section-fade-top::before {
+   460→    content: "";
+   461→    position: absolute;
+   462→    top: -1px;
+   463→    left: 0;
+   464→    right: 0;
+   465→    height: 80px;
+   466→    pointer-events: none;
+   467→    background: linear-gradient(
+   468→      to bottom,
+   469→      rgba(27, 27, 27, 0.04) 0%,
+   470→      transparent 100%
+   471→    );
+   472→    z-index: 1;
+   473→  }
+   474→  /* Variant for dark section that follows a light one */
+   475→  .section-fade-top-dark::before {
+   476→    background: linear-gradient(
+   477→      to bottom,
+   478→      rgba(252, 247, 241, 0.04) 0%,
+   479→      transparent 100%
+   480→    );
+   481→  }
+   482→
+   483→  /* Soft entrance for staggered list items */
+   484→  @keyframes stagger-in {
+   485→    0% { opacity: 0; transform: translateY(8px); }
+   486→    100% { opacity: 1; transform: translateY(0); }
+   487→  }
+   488→
+   489→  /* Model node pulse for technology section */
+   490→  @keyframes model-pulse {
+   491→    0%, 100% { opacity: 0.3; transform: scale(1); }
+   492→    50% { opacity: 0.7; transform: scale(1.2); }
+   493→  }
+   494→  .animate-model-pulse {
+   495→    animation: model-pulse 3s ease-in-out infinite;
+   496→  }
+   497→
+   498→  /* Rotating highlight cycle for model nodes */
+   499→  @keyframes rotate-highlight {
+   500→    0%, 24% { opacity: 1; }
+   501→    25%, 100% { opacity: 0.35; }
+   502→  }
+   503→
+   504→  /* Typing indicator dots */
+   505→  @keyframes typing-dot {
+   506→    0%, 60%, 100% { opacity: 0.2; transform: translateY(0); }
+   507→    30% { opacity: 1; transform: translateY(-3px); }
+   508→  }
+   509→  .typing-dot-1 { animation: typing-dot 1.4s ease-in-out infinite; }
+   510→  .typing-dot-2 { animation: typing-dot 1.4s ease-in-out infinite 0.2s; }
+   511→  .typing-dot-3 { animation: typing-dot 1.4s ease-in-out infinite 0.4s; }
+   512→
+   513→  /* Slide in from left for activity feed items */
+   514→  @keyframes slide-in-left {
+   515→    0% { opacity: 0; transform: translateX(-12px); }
+   516→    100% { opacity: 1; transform: translateX(0); }
+   517→  }
+   518→  .animate-slide-in-left {
+   519→    animation: slide-in-left 0.5s ease-out both;
+   520→  }
+   521→
+   522→  /* Gradient border shimmer for capability cards */
+   523→  @keyframes gradient-border {
+   524→    0% { background-position: 0% 50%; }
+   525→    50% { background-position: 100% 50%; }
+   526→    100% { background-position: 0% 50%; }
+   527→  }
+   528→
+   529→  /* Progress bar fill for capability cards */
+   530→  @keyframes progress-fill {
+   531→    0% { width: 0%; }
+   532→    100% { width: var(--progress); }
+   533→  }
+   534→
+   535→  /* Pipeline node pulse for distribution section */
+   536→  @keyframes pipeline-pulse {
+   537→    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+   538→    50% { box-shadow: 0 0 12px 2px rgba(197, 160, 89, 0.25); }
+   539→  }
+   540→  .animate-pipeline-pulse {
+   541→    animation: pipeline-pulse 3s ease-in-out infinite;
+   542→  }
+   543→
+   544→  /* Pipeline connector flow */
+   545→  @keyframes connector-flow {
+   546→    0% { background-position: 0% 0; }
+   547→    100% { background-position: 200% 0; }
+   548→  }
+   549→  .animate-connector-flow {
+   550→    background: linear-gradient(90deg, transparent 0%, rgba(197,160,89,0.5) 50%, transparent 100%);
+   551→    background-size: 200% 100%;
+   552→    animation: connector-flow 2s linear infinite;
+   553→  }
+   554→
+   555→  /* Floating particle for newsletter */
+   556→  @keyframes float-particle {
+   557→    0% { transform: translateY(0) translateX(0); opacity: 0; }
+   558→    10% { opacity: 0.6; }
+   559→    90% { opacity: 0.6; }
+   560→    100% { transform: translateY(-80px) translateX(20px); opacity: 0; }
+   561→  }
+   562→
+   563→  /* Border glow pulse for newsletter form card */
+   564→  @keyframes border-glow-pulse {
+   565→    0%, 100% { box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.08), 0 0 0 0 rgba(197, 160, 89, 0); }
+   566→    50% { box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.15), 0 0 20px 0 rgba(197, 160, 89, 0.08); }
+   567→  }
+   568→  .animate-border-glow-pulse {
+   569→    animation: border-glow-pulse 4s ease-in-out infinite;
+   570→  }
+   571→
+   572→  /* Refined focus ring — for keyboard accessibility on interactive cards */
+   573→  .focus-ring-gold:focus-visible {
+   574→    outline: 2px solid #C5A059;
+   575→    outline-offset: 2px;
+   576→    border-radius: inherit;
+   577→  }
+   578→
+   579→  /* Editorial number badge — used in case studies, process, journal */
+   580→  .editorial-number {
+   581→    font-family: var(--font-playfair), Georgia, serif;
+   582→    font-feature-settings: "tnum", "lnum";
+   583→    font-variant-numeric: tabular-nums lining-nums;
+   584→    letter-spacing: -0.02em;
+   585→  }
+   586→
+   587→  /* ─── Round 5 additions ──────────────────────────────────── */
+   588→
+   589→  /* Soft scrollbar for in-page scroll containers (drawer, modal, lists) */
+   590→  .cp-scroll-soft {
+   591→    scrollbar-width: thin;
+   592→    scrollbar-color: rgba(197, 160, 89, 0.35) transparent;
+   593→  }
+   594→  .cp-scroll-soft::-webkit-scrollbar {
+   595→    width: 8px;
+   596→    height: 8px;
+   597→  }
+   598→  .cp-scroll-soft::-webkit-scrollbar-track {
+   599→    background: transparent;
+   600→  }
+   601→  .cp-scroll-soft::-webkit-scrollbar-thumb {
+   602→    background-color: rgba(197, 160, 89, 0.28);
+   603→    border-radius: 9999px;
+   604→    border: 2px solid transparent;
+   605→    background-clip: padding-box;
+   606→  }
+   607→  .cp-scroll-soft::-webkit-scrollbar-thumb:hover {
+   608→    background-color: rgba(197, 160, 89, 0.5);
+   609→    background-clip: padding-box;
+   610→  }
+   611→
+   612→  /* Editorial fleuron — ornamental gold divider between sections.
+   613→     Use as: <Fleuron /> component renders an SVG ornament; this class
+   614→     provides the surrounding rule pattern. */
+   615→  .fleuron-rule {
+   616→    position: relative;
+   617→    height: 1px;
+   618→    background: linear-gradient(
+   619→      90deg,
+   620→      transparent 0%,
+   621→      rgba(197, 160, 89, 0.18) 20%,
+   622→      rgba(197, 160, 89, 0.35) 50%,
+   623→      rgba(197, 160, 89, 0.18) 80%,
+   624→      transparent 100%
+   625→    );
+   626→  }
+   627→
+   628→  /* Gold-foil shimmer — subtle moving highlight for hero overlay */
+   629→  @keyframes gold-foil {
+   630→    0%, 100% { background-position: -50% 0; opacity: 0.25; }
+   631→    50% { background-position: 150% 0; opacity: 0.45; }
+   632→  }
+   633→  .gold-foil-shimmer {
+   634→    background: linear-gradient(
+   635→      105deg,
+   636→      transparent 35%,
+   637→      rgba(232, 199, 123, 0.18) 45%,
+   638→      rgba(255, 230, 170, 0.32) 50%,
+   639→      rgba(232, 199, 123, 0.18) 55%,
+   640→      transparent 65%
+   641→    );
+   642→    background-size: 250% 100%;
+   643→    background-repeat: no-repeat;
+   644→    animation: gold-foil 12s ease-in-out infinite;
+   645→    mix-blend-mode: screen;
+   646→  }
+   647→
+   648→  /* Letterpress effect for big display headlines */
+   649→  .letterpress {
+   650→    text-shadow:
+   651→      0 1px 0 rgba(255, 255, 255, 0.35),
+   652→      0 -1px 0 rgba(27, 27, 27, 0.18);
+   653→  }
+   654→  .letterpress-dark {
+   655→    text-shadow:
+   656→      0 1px 0 rgba(0, 0, 0, 0.4),
+   657→      0 -1px 0 rgba(255, 255, 255, 0.06);
+   658→  }
+   659→
+   660→  /* Paper grain — body-level subtle noise texture for warmth.
+   661→     Apply via .paper-grain-bg on a section or wrapper. */
+   662→  .paper-grain-bg {
+   663→    position: relative;
+   664→  }
+   665→  .paper-grain-bg::after {
+   666→    content: "";
+   667→    position: absolute;
+   668→    inset: 0;
+   669→    pointer-events: none;
+   670→    opacity: 0.4;
+   671→    mix-blend-mode: multiply;
+   672→    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.65  0 0 0 0 0.55  0 0 0 0 0.4  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+   673→  }
+   674→
+   675→  /* Drop cap — for editorial paragraphs */
+   676→  .drop-cap::first-letter {
+   677→    font-family: var(--font-playfair), Georgia, serif;
+   678→    font-size: 3.4em;
+   679→    line-height: 0.85;
+   680→    float: left;
+   681→    margin: 0.05em 0.12em 0 0;
+   682→    font-weight: 500;
+   683→    color: #C5A059;
+   684→    font-style: italic;
+   685→  }
+   686→
+   687→  /* ─── Round 6 (Final Polish) additions ─────────────────────── */
+   688→
+   689→  /* Gold text shimmer — a moving golden highlight across text.
+   690→     Apply to inline or block text elements for a premium feel. */
+   691→  @keyframes text-shimmer-gold {
+   692→    0% { background-position: -200% center; }
+   693→    100% { background-position: 200% center; }
+   694→  }
+   695→  .text-shimmer-gold {
+   696→    background: linear-gradient(
+   697→      90deg,
+   698→      #C5A059 0%,
+   699→      #E8C77B 20%,
+   700→      #FFD88A 40%,
+   701→      #E8C77B 60%,
+   702→      #C5A059 80%,
+   703→      #9A7A3E 100%
+   704→    );
+   705→    background-size: 200% auto;
+   706→    -webkit-background-clip: text;
+   707→    background-clip: text;
+   708→    -webkit-text-fill-color: transparent;
+   709→    color: transparent;
+   710→    animation: text-shimmer-gold 6s linear infinite;
+   711→  }
+   712→
+   713→  /* Gradient border utility — cards with animated gradient borders.
+   714→     Wrap the card in a container with .gradient-border-wrap,
+   715→     and apply .gradient-border-inner as the actual card. */
+   716→  @keyframes gradient-border-rotate {
+   717→    0% { --gradient-angle: 0deg; }
+   718→    100% { --gradient-angle: 360deg; }
+   719→  }
+   720→  .gradient-border-wrap {
+   721→    position: relative;
+   722→    border-radius: 1rem;
+   723→    padding: 2px;
+   724→    background: conic-gradient(
+   725→      from var(--gradient-angle, 0deg),
+   726→      #C5A059,
+   727→      #A89ACD,
+   728→      #93A897,
+   729→      #C5A059
+   730→    );
+   731→    animation: gradient-border-rotate 4s linear infinite;
+   732→  }
+   733→  .gradient-border-inner {
+   734→    border-radius: calc(1rem - 2px);
+   735→    background: var(--card);
+   736→  }
+   737→
+   738→  /* Award badge shimmer — dedicated subtle shimmer for award medal circles */
+   739→  @keyframes award-badge-shimmer {
+   740→    0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+   741→    50% { box-shadow: 0 0 12px 2px rgba(197, 160, 89, 0.3); }
+   742→  }
+   743→  .animate-award-badge-shimmer {
+   744→    animation: award-badge-shimmer 3s ease-in-out infinite;
+   745→  }
+   746→
+   747→  /* Smooth testimonial carousel transitions — ease with slight overshoot */
+   748→  @keyframes testimonial-enter {
+   749→    0% { opacity: 0; transform: translateX(40px); }
+   750→    100% { opacity: 1; transform: translateX(0); }
+   751→  }
+   752→  @keyframes testimonial-exit {
+   753→    0% { opacity: 1; transform: translateX(0); }
+   754→    100% { opacity: 0; transform: translateX(-40px); }
+   755→  }
+   756→
+   757→  /* Section entrance animation — opt-in via .section-enter class */
+   758→  .section-enter {
+   759→    opacity: 0;
+   760→    transform: translateY(20px);
+   761→    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+   762→                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+   763→  }
+   764→  .section-enter.section-enter-active {
+   765→    opacity: 1;
+   766→    transform: translateY(0);
+   767→  }
+   768→
+   769→  /* Refined content link hover — gold underline reveal */
+   770→  .content-link {
+   771→    position: relative;
+   772→    color: inherit;
+   773→    text-decoration: none;
+   774→    transition: color 0.3s ease;
+   775→  }
+   776→  .content-link:hover {
+   777→    color: #C5A059;
+   778→  }
+   779→  .content-link::after {
+   780→    content: "";
+   781→    position: absolute;
+   782→    left: 0;
+   783→    bottom: -1px;
+   784→    width: 100%;
+   785→    height: 1px;
+   786→    background: linear-gradient(90deg, #C5A059, rgba(197, 160, 89, 0.3));
+   787→    transform: scaleX(0);
+   788→    transform-origin: left;
+   789→    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+   790→  }
+   791→  .content-link:hover::after {
+   792→    transform: scaleX(1);
+   793→  }
+   794→
+   795→  /* Reduced-motion: pause all animations */
+   796→  @media (prefers-reduced-motion: reduce) {
+   797→    *,
+   798→    *::before,
+   799→    *::after {
+   800→      animation-duration: 0.001ms !important;
+   801→      animation-iteration-count: 1 !important;
+   802→      transition-duration: 0.001ms !important;
+   803→    }
+   804→  }
+   805→
+   806→  /* ───────────────────────────────────────────
+   807→     Round 4 — Styling Polish
+   808→     ─────────────────────────────────────────── */
+   809→
+   810→  /* Branded scrollbar — slim, gold-on-parchment, with ink thumb.
+   811→     Matches the Heritage Modernism palette. */
+   812→  .branded-scroll {
+   813→    scrollbar-width: thin;
+   814→    scrollbar-color: rgba(197, 160, 89, 0.45) transparent;
+   815→  }
+   816→  .branded-scroll::-webkit-scrollbar {
+   817→    width: 8px;
+   818→    height: 8px;
+   819→  }
+   820→  .branded-scroll::-webkit-scrollbar-track {
+   821→    background: transparent;
+   822→  }
+   823→  .branded-scroll::-webkit-scrollbar-thumb {
+   824→    background: linear-gradient(180deg, rgba(197, 160, 89, 0.5), rgba(168, 154, 205, 0.4));
+   825→    border-radius: 999px;
+   826→    border: 2px solid transparent;
+   827→    background-clip: padding-box;
+   828→  }
+   829→  .branded-scroll::-webkit-scrollbar-thumb:hover {
+   830→    background: linear-gradient(180deg, rgba(197, 160, 89, 0.75), rgba(168, 154, 205, 0.6));
+   831→    background-clip: padding-box;
+   832→    border: 2px solid transparent;
+   833→  }
+   834→
+   835→  /* Concierge chat scroll — slightly narrower for the chat panel */
+   836→  .concierge-scroll {
+   837→    scrollbar-width: thin;
+   838→    scrollbar-color: rgba(197, 160, 89, 0.35) transparent;
+   839→  }
+   840→  .concierge-scroll::-webkit-scrollbar {
+   841→    width: 5px;
+   842→  }
+   843→  .concierge-scroll::-webkit-scrollbar-track {
+   844→    background: transparent;
+   845→  }
+   846→  .concierge-scroll::-webkit-scrollbar-thumb {
+   847→    background: rgba(197, 160, 89, 0.4);
+   848→    border-radius: 999px;
+   849→  }
+   850→  .concierge-scroll::-webkit-scrollbar-thumb:hover {
+   851→    background: rgba(197, 160, 89, 0.7);
+   852→  }
+   853→
+   854→  /* Global page scrollbar — applied to html/body via @layer base below */
+   855→  html {
+   856→    scrollbar-width: thin;
+   857→    scrollbar-color: rgba(197, 160, 89, 0.4) rgba(252, 247, 241, 0);
+   858→  }
+   859→  html.dark {
+   860→    scrollbar-color: rgba(197, 160, 89, 0.4) rgba(27, 27, 27, 0);
+   861→  }
+   862→  body::-webkit-scrollbar {
+   863→    width: 10px;
+   864→  }
+   865→  body::-webkit-scrollbar-track {
+   866→    background: transparent;
+   867→  }
+   868→  body::-webkit-scrollbar-thumb {
+   869→    background: linear-gradient(180deg, rgba(197, 160, 89, 0.4), rgba(168, 154, 205, 0.35));
+   870→    border-radius: 999px;
+   871→    border: 2px solid transparent;
+   872→    background-clip: padding-box;
+   873→  }
+   874→  body::-webkit-scrollbar-thumb:hover {
+   875→    background: linear-gradient(180deg, rgba(197, 160, 89, 0.65), rgba(168, 154, 205, 0.55));
+   876→    background-clip: padding-box;
+   877→    border: 2px solid transparent;
+   878→  }
+   879→
+   880→  /* Paper grain texture — a faint noise overlay applied to parchment
+   881→     surfaces for tactile, heritage feel. Uses an inline SVG noise
+   882→     pattern data URI to avoid extra network requests. */
+   883→  .paper-grain {
+   884→    position: relative;
+   885→  }
+   886→  .paper-grain::after {
+   887→    content: "";
+   888→    position: absolute;
+   889→    inset: 0;
+   890→    pointer-events: none;
+   891→    opacity: 0.035;
+   892→    mix-blend-mode: multiply;
+   893→    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+   894→    background-size: 200px 200px;
+   895→  }
+   896→  .dark .paper-grain::after {
+   897→    opacity: 0.05;
+   898→    mix-blend-mode: screen;
+   899→  }
+   900→
+   901→  /* Section index number — small editorial "01 / 27" marker
+   902→     used at the top-right of major section headers. */
+   903→  .section-index {
+   904→    font-feature-settings: "tnum" 1;
+   905→    font-variant-numeric: tabular-nums;
+   906→    font-size: 0.7rem;
+   907→    letter-spacing: 0.18em;
+   908→    color: rgba(197, 160, 89, 0.65);
+   909→    text-transform: uppercase;
+   910→    font-weight: 500;
+   911→  }
+   912→
+   913→  /* Subtle gold rule used under section index numbers */
+   914→  .section-index-rule {
+   915→    width: 1.5rem;
+   916→    height: 1px;
+   917→    background: linear-gradient(90deg, rgba(197, 160, 89, 0.6), transparent);
+   918→    margin-top: 0.35rem;
+   919→  }
+   920→
+   921→  /* 3D book tilt — cursor-aware perspective tilt on hover.
+   922→     Applied via inline CSS variables --tilt-x / --tilt-y set by JS. */
+   923→  .book-tilt-3d {
+   924→    transform-style: preserve-3d;
+   925→    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+   926→    transform: perspective(900px) rotateY(var(--tilt-y, 0deg)) rotateX(var(--tilt-x, 0deg)) translateZ(0);
+   927→  }
+   928→  .book-tilt-3d:hover {
+   929→    transform: perspective(900px) rotateY(var(--tilt-y, 0deg)) rotateX(var(--tilt-x, 0deg)) translateZ(8px);
+   930→  }
+   931→
+   932→  /* Word-by-word reveal — used on key headlines. Each .reveal-word
+   933→     child fades up in sequence when .reveal-active is applied. */
+   934→  .reveal-word {
+   935→    display: inline-block;
+   936→    opacity: 0;
+   937→    transform: translateY(0.4em);
+   938→    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+   939→                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+   940→  }
+   941→  .reveal-active .reveal-word {
+   942→    opacity: 1;
+   943→    transform: translateY(0);
+   944→  }
+   945→
+   946→  /* Gold-foil underline accent — animated left-to-right sweep on hover */
+   947→  .gold-foil-underline {
+   948→    position: relative;
+   949→  }
+   950→  .gold-foil-underline::after {
+   951→    content: "";
+   952→    position: absolute;
+   953→    left: 0;
+   954→    bottom: -2px;
+   955→    width: 100%;
+   956→    height: 1px;
+   957→    background: linear-gradient(90deg, transparent, #C5A059 30%, #E8C97A 50%, #C5A059 70%, transparent);
+   958→    background-size: 200% 100%;
+   959→    background-position: -100% 0;
+   960→    transition: background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+   961→  }
+   962→  .gold-foil-underline:hover::after {
+   963→    background-position: 100% 0;
+   964→  }
+   965→
+   966→  /* Concierge pulse ring — a soft expanding ring around the launcher
+   967→     button to draw the eye without being noisy. */
+   968→  @keyframes concierge-pulse-ring {
+   969→    0% {
+   970→      transform: scale(0.95);
+   971→      opacity: 0.5;
+   972→    }
+   973→    70% {
+   974→      transform: scale(1.4);
+   975→      opacity: 0;
+   976→    }
+   977→    100% {
+   978→      transform: scale(1.4);
+   979→      opacity: 0;
+   980→    }
+   981→  }
+   982→  .concierge-pulse-ring {
+   983→    animation: concierge-pulse-ring 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+   984→  }
+   985→
+   986→  /* Reading-view drop cap — for the sample reader first paragraph */
+   987→  .reader-drop-cap::first-letter {
+   988→    font-family: var(--font-playfair), Georgia, serif;
+   989→    font-size: 3.6rem;
+   990→    font-weight: 500;
+   991→    line-height: 0.85;
+   992→    float: left;
+   993→    margin-right: 0.5rem;
+   994→    margin-top: 0.15rem;
+   995→    color: #C5A059;
+   996→  }
+   997→
+   998→  /* ───────────────────────────────────────────
+   999→     Round 7 — Premium Micro-interactions
+  1000→     ─────────────────────────────────────────── */
+  1001→
+  1002→  /* Magnetic button — subtle cursor-following translate.
+  1003→     Applied via CSS vars --mx / --my set by JS on mousemove. */
+  1004→  .magnetic-btn {
+  1005→    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  1006→    transform: translate(var(--mx, 0px), var(--my, 0px));
+  1007→  }
+  1008→
+  1009→  /* Ripple effect — material-design-style ink ripple on click.
+  1010→     Trigger via JS that appends a .ripple-child span. */
+  1011→  .ripple-container {
+  1012→    position: relative;
+  1013→    overflow: hidden;
+  1014→  }
+  1015→  .ripple-child {
+  1016→    position: absolute;
+  1017→    border-radius: 50%;
+  1018→    background: rgba(197, 160, 89, 0.25);
+  1019→    transform: scale(0);
+  1020→    animation: ripple-expand 0.6s ease-out forwards;
+  1021→    pointer-events: none;
+  1022→  }
+  1023→  @keyframes ripple-expand {
+  1024→    to { transform: scale(4); opacity: 0; }
+  1025→  }
+  1026→
+  1027→  /* MagneticButton ripple — expands from 0 to cover the button, then fades.
+  1028→     Triggered by MagneticButton appending a .ripple-child span. */
+  1029→  @keyframes magnetic-ripple {
+  1030→    0%   { width: 0;    height: 0;    opacity: 1; }
+  1031→    100% { width: 300px; height: 300px; opacity: 0; }
+  1032→  }
+  1033→
+  1034→  /* Parallax float — gentle vertical float driven by scroll.
+  1035→     Uses CSS var --parallax-y set by IntersectionObserver + scroll. */
+  1036→  .parallax-float {
+  1037→    will-change: transform;
+  1038→    transition: transform 0.1s linear;
+  1039→    transform: translateY(var(--parallax-y, 0px));
+  1040→  }
+  1041→
+  1042→  /* Stagger grid — child items fade-up with increasing delay.
+  1043→     Apply to a grid/flex container; children get auto-staggered. */
+  1044→  .stagger-grid > * {
+  1045→    opacity: 0;
+  1046→    transform: translateY(16px);
+  1047→    animation: stagger-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  1048→  }
+  1049→  .stagger-grid > *:nth-child(1)  { animation-delay: 0.00s; }
+  1050→  .stagger-grid > *:nth-child(2)  { animation-delay: 0.06s; }
+  1051→  .stagger-grid > *:nth-child(3)  { animation-delay: 0.12s; }
+  1052→  .stagger-grid > *:nth-child(4)  { animation-delay: 0.18s; }
+  1053→  .stagger-grid > *:nth-child(5)  { animation-delay: 0.24s; }
+  1054→  .stagger-grid > *:nth-child(6)  { animation-delay: 0.30s; }
+  1055→  .stagger-grid > *:nth-child(7)  { animation-delay: 0.36s; }
+  1056→  .stagger-grid > *:nth-child(8)  { animation-delay: 0.42s; }
+  1057→  .stagger-grid > *:nth-child(9)  { animation-delay: 0.48s; }
+  1058→  .stagger-grid > *:nth-child(10) { animation-delay: 0.54s; }
+  1059→  .stagger-grid > *:nth-child(n+11) { animation-delay: 0.60s; }
+  1060→
+  1061→  @keyframes stagger-fade-up {
+  1062→    from { opacity: 0; transform: translateY(16px); }
+  1063→    to   { opacity: 1; transform: translateY(0); }
+  1064→  }
+  1065→
+  1066→  /* Shimmer border — a traveling highlight around a card border.
+  1067→     Apply .shimmer-border-wrap as the outer, .shimmer-border-inner as the card. */
+  1068→  @keyframes shimmer-border-travel {
+  1069→    0%   { background-position: 0% 50%; }
+  1070→    100% { background-position: 200% 50%; }
+  1071→  }
+  1072→  .shimmer-border-wrap {
+  1073→    position: relative;
+  1074→    border-radius: 1rem;
+  1075→    padding: 1.5px;
+  1076→    background: linear-gradient(
+  1077→      90deg,
+  1078→      rgba(197, 160, 89, 0.1),
+  1079→      rgba(197, 160, 89, 0.5),
+  1080→      rgba(168, 154, 205, 0.4),
+  1081→      rgba(197, 160, 89, 0.1)
+  1082→    );
+  1083→    background-size: 200% 100%;
+  1084→    animation: shimmer-border-travel 3s linear infinite;
+  1085→  }
+  1086→  .shimmer-border-inner {
+  1087→    border-radius: calc(1rem - 1.5px);
+  1088→    background: var(--card);
+  1089→  }
+  1090→
+  1091→  /* Glow dot — small pulsing gold dot for decorative accents */
+  1092→  @keyframes glow-dot-pulse {
+  1093→    0%, 100% { box-shadow: 0 0 4px 0 rgba(197, 160, 89, 0.4); transform: scale(1); }
+  1094→    50%      { box-shadow: 0 0 10px 2px rgba(197, 160, 89, 0.6); transform: scale(1.15); }
+  1095→  }
+  1096→  .glow-dot {
+  1097→    width: 6px;
+  1098→    height: 6px;
+  1099→    border-radius: 50%;
+  1100→    background: #C5A059;
+  1101→    animation: glow-dot-pulse 2.5s ease-in-out infinite;
+  1102→  }
+  1103→
+  1104→  /* Text reveal mask — clips text from left to right on scroll.
+  1105→     Apply to text container; width animates from 0 to 100%. */
+  1106→  .text-reveal-mask {
+  1107→    clip-path: inset(0 var(--reveal-clip, 100%) 0 0);
+  1108→    transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  1109→  }
+  1110→
+  1111→  /* Hover scale bounce — subtle spring scale on hover for interactive elements */
+  1112→  .hover-bounce {
+  1113→    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1114→  }
+  1115→  .hover-bounce:hover {
+  1116→    transform: scale(1.04);
+  1117→  }
+  1118→
+  1119→  /* Glassmorphism enhanced — frosted glass with animated border */
+  1120→  .glass-premium {
+  1121→    background: rgba(252, 247, 241, 0.06);
+  1122→    backdrop-filter: blur(20px) saturate(1.2);
+  1123→    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  1124→    border: 1px solid rgba(197, 160, 89, 0.18);
+  1125→    box-shadow:
+  1126→      0 0 0 0 rgba(197, 160, 89, 0),
+  1127→      inset 0 1px 0 rgba(252, 247, 241, 0.08);
+  1128→    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  1129→  }
+  1130→  .glass-premium:hover {
+  1131→    border-color: rgba(197, 160, 89, 0.35);
+  1132→    box-shadow:
+  1133→      0 0 30px 0 rgba(197, 160, 89, 0.08),
+  1134→      inset 0 1px 0 rgba(252, 247, 241, 0.12);
+  1135→  }
+  1136→
+  1137→  /* Ink glass — dark version of glass-premium for ink surfaces */
+  1138→  .glass-ink {
+  1139→    background: rgba(27, 27, 27, 0.75);
+  1140→    backdrop-filter: blur(20px) saturate(1.1);
+  1141→    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  1142→    border: 1px solid rgba(197, 160, 89, 0.12);
+  1143→  }
+  1144→  .glass-ink:hover {
+  1145→    border-color: rgba(197, 160, 89, 0.25);
+  1146→  }
+  1147→
+  1148→  /* Typewriter cursor blink — for inline typewriter effects */
+  1149→  @keyframes cursor-blink {
+  1150→    0%, 49% { opacity: 1; }
+  1151→    50%, 100% { opacity: 0; }
+  1152→  }
+  1153→  .typewriter-cursor::after {
+  1154→    content: "▎";
+  1155→    color: #C5A059;
+  1156→    animation: cursor-blink 1s step-end infinite;
+  1157→    margin-left: 2px;
+  1158→  }
+  1159→
+  1160→  /* Section morph transition — smooth gradient overlap between sections.
+  1161→     Apply to the bottom of a section to create a soft merge into the next. */
+  1162→  .section-morph-bottom::after {
+  1163→    content: "";
+  1164→    position: absolute;
+  1165→    bottom: 0;
+  1166→    left: 0;
+  1167→    right: 0;
+  1168→    height: 120px;
+  1169→    pointer-events: none;
+  1170→    background: linear-gradient(to bottom, transparent, var(--background));
+  1171→    z-index: 2;
+  1172→  }
+  1173→
+  1174→  /* Ink-to-parchment morph — specifically for dark→light section transition */
+  1175→  .section-morph-ink-out::after {
+  1176→    background: linear-gradient(to bottom, transparent, rgba(252, 247, 241, 0.6) 40%, #FCF7F1);
+  1177→  }
+  1178→
+  1179→  /* Parchment-to-ink morph — for light→dark section transition */
+  1180→  .section-morph-ink-in::after {
+  1181→    background: linear-gradient(to bottom, transparent, rgba(27, 27, 27, 0.6) 40%, #1B1B1B);
+  1182→  }
+  1183→
+  1184→  /* Parchment-out morph — light hero blending into the next light section.
+  1185→     Softer than ink-out; just a subtle fade to background. */
+  1186→  .section-morph-parchment-out::after {
+  1187→    background: linear-gradient(to bottom, transparent, var(--background));
+  1188→    height: 80px;
+  1189→  }
+  1190→
+  1191→  /* Spotlight hover — radial light follows cursor on card.
+  1192→     CSS vars --spot-x / --spot-y set by JS on mousemove. */
+  1193→  .spotlight-hover {
+  1194→    position: relative;
+  1195→    overflow: hidden;
+  1196→  }
+  1197→  .spotlight-hover::before {
+  1198→    content: "";
+  1199→    position: absolute;
+  1200→    inset: 0;
+  1201→    background: radial-gradient(
+  1202→      400px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+  1203→      rgba(197, 160, 89, 0.08),
+  1204→      transparent 60%
+  1205→    );
+  1206→    opacity: 0;
+  1207→    transition: opacity 0.4s ease;
+  1208→    pointer-events: none;
+  1209→    z-index: 1;
+  1210→  }
+  1211→  .spotlight-hover:hover::before {
+  1212→    opacity: 1;
+  1213→  }
+  1214→
+  1215→  /* Number ticker — smooth count-up for stats/KPI numbers */
+  1216→  @keyframes ticker-in {
+  1217→    0%   { transform: translateY(100%); opacity: 0; }
+  1218→    100% { transform: translateY(0); opacity: 1; }
+  1219→  }
+  1220→  .ticker-digit {
+  1221→    display: inline-block;
+  1222→    overflow: hidden;
+  1223→  }
+  1224→  .ticker-digit span {
+  1225→    display: inline-block;
+  1226→    animation: ticker-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  1227→  }
+  1228→
+  1229→  /* Breathing glow — very subtle pulsing box-shadow for featured elements */
+  1230→  @keyframes breathe-glow {
+  1231→    0%, 100% { box-shadow: 0 0 20px 0 rgba(197, 160, 89, 0.05); }
+  1232→    50%      { box-shadow: 0 0 30px 5px rgba(197, 160, 89, 0.12); }
+  1233→  }
+  1234→  .animate-breathe-glow {
+  1235→    animation: breathe-glow 4s ease-in-out infinite;
+  1236→  }
+  1237→
+  1238→  /* Edge gleam — a subtle bright edge on the top of dark cards */
+  1239→  .edge-gleam {
+  1240→    position: relative;
+  1241→  }
+  1242→  .edge-gleam::before {
+  1243→    content: "";
+  1244→    position: absolute;
+  1245→    top: 0;
+  1246→    left: 10%;
+  1247→    right: 10%;
+  1248→    height: 1px;
+  1249→    background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.4), transparent);
+  1250→    z-index: 2;
+  1251→  }
+  1252→}
+  1253→
+  1254→

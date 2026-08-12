@@ -9,6 +9,9 @@ import { Hero } from "@/components/site/hero";
 import { PartnershipsMarquee } from "@/components/site/marquee";
 import { Testimonials } from "@/components/site/testimonials";
 import { Leadership } from "@/components/site/leadership";
+import { HeritageLineage } from "@/components/site/heritage-lineage";
+import { LoadingScreen } from "@/components/site/loading-screen";
+import { IntakePopup } from "@/components/site/intake-popup";
 import { TeamRoster } from "@/components/site/team-roster";
 import { HeritageTimeline } from "@/components/site/heritage-timeline";
 import { Milestones } from "@/components/site/milestones";
@@ -41,6 +44,7 @@ export default function Home() {
     <MotionProvider>
       <ReadingListProvider>
         <div className="relative min-h-screen flex flex-col bg-background text-foreground paper-grain">
+          <LoadingScreen />
           <CursorGlow />
           <a
             href="#main-content"
@@ -59,6 +63,7 @@ export default function Home() {
             <Fleuron variant="rule" />
             <Testimonials />
             <Leadership />
+            <HeritageLineage />
             <Fleuron variant="dot" />
             <TeamRoster />
             <HeritageTimeline />
@@ -107,6 +112,7 @@ export default function Home() {
           <Footer />
           <BackToTop />
           <EditorialConcierge />
+          <IntakePopup />
         </div>
       </ReadingListProvider>
     </MotionProvider>

@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -29,4 +26,43 @@ model Post {
   authorId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Unified submissions table — stores every form entry across the site
+// (popup, dashboard intake, manuscript submission, newsletter signup).
+// Synced via /api/submit.
+model Submission {
+  id        String   @id @default(cuid())
+  // Discriminator: "popup" | "dashboard" | "manuscript" | "newsletter"
+  type      String
+  name      String
+  email     String
+  // Book title / working title (popup, dashboard, manuscript)
+  bookTitle String?
+  // Free-form message (popup, dashboard)
+  message   String?
+  // Genre (manuscript, dashboard)
+  genre     String?
+  // Role: author | agent | editor | agency
+  role      String?
+  // Organization / agency name
+  organization String?
+  // Word count (manuscript)
+  wordCount String?
+  // Synopsis (manuscript)
+  synopsis  String?
+  // Referral source
+  referral  String?
+  // Tracking ID (manuscript)
+  trackingId String?
+  // JSON blob for any extra fields not captured above
+  meta      String?
+  // IP for spam/audit
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([email])
+  @@index([createdAt])
 }

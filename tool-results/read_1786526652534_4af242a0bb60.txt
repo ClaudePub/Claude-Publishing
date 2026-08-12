@@ -1,0 +1,2002 @@
+     1→# Claude Publishing — Project Worklog
+     2→
+     3→## Project Overview
+     4→Building "Claude Publishing" — a prestigious digital publishing firm landing page.
+     5→Aesthetic: "Heritage Modernism" — century-old publishing house meets cutting-edge AI.
+     6→Brand palette: Anthropic-inspired (Off-White #FCF7F1, Deep Blue #1B1B1B, Mauve #A89ACD, Sage #93A897, Gold #C5A059).
+     7→Typography: Playfair Display (serif headings, heritage) + Inter (Grotesque body, modern).
+     8→
+     9→## Stack
+    10→- Next.js 16 App Router + TypeScript
+    11→- Tailwind CSS 4 + shadcn/ui (New York)
+    12→- Framer Motion (already installed)
+    13→- z-ai-web-dev-sdk for AI features (backend only)
+    14→
+    15→## Sections (single page on `/`)
+    16→1. Sticky Header + ClaudeLogo + theme toggle + mobile drawer (hero-aware contrast)
+    17→2. Heritage Hero (dark ink, particle canvas animation, gold accents, fade-ins)
+    18→3. Global Partnerships Marquee (infinite scroll, 20 monochrome partner names)
+    19→4. Testimonials carousel (5 agency testimonials, stars, nav arrows/dots)
+    20→5. Leadership & Heritage (3 pillars + Andrew PM & Tucker Peterson Lead Writer cards)
+    21→6. **NEW** How We Work / Process (6-stage editorial timeline, scroll-linked progress spine, zig-zag layout on desktop)
+    22→7. Exclusive Distribution (Amazon KDP, 4-step pipeline, SEO description engine callout)
+    23→8. Technology & Dashboard Teaser (glassmorphism dashboard mock + 6 capability cards)
+    24→9. Stats / Authority band (4 KPIs on ink background, **NEW count-up animation**)
+    25→10. Book Showcase (12 HD covers, genre filter, API-driven, hover pull-quotes, detail modal)
+    26→11. **NEW** Editorial Insights / Journal (featured article + 3 side articles, monogram cover art, category badges)
+    27→12. **NEW** Partnership Tiers / Pricing (3 tiers: Author/Agency/Imprint, monthly/annual toggle, feature comparison)
+    28→13. **NEW** FAQ accordion (8 Q&As across 4 categories, category filter, smooth height animation)
+    29→14. Newsletter & Contact (author/agency role selector, email form, success state)
+    30→15. Institutional Footer (CTA band, contact, 4 link columns, legal disclaimer)
+    31→
+    32→## Status: COMPLETE & VERIFIED — Round 3 Enhancements Applied
+    33→
+    34→### Current project status
+    35→- Dev server running on port 3000, no errors.
+    36→- `bun run lint` passes clean (0 errors, 0 warnings).
+    37→- All 12 HD book covers present in `/public/covers/`.
+    38→- `/api/books` route works with genre filtering.
+    39→- Agent-browser QA: all 15 sections render correctly, all interactive features verified on desktop (1440px) and mobile (390px).
+    40→- VLM (glm-5v-turbo) review scored new sections "production-ready, no visual bugs detected."
+    41→
+    42→---
+    43→
+    44→## Round 1 — Initial Build (Complete)
+    45→
+    46→### Completed modifications
+    47→- **globals.css**: Anthropic-inspired palette with `@theme` brand tokens (gold, ink, parchment, mauve, sage) using direct hex values for reliable Tailwind 4 utility generation.
+    48→- **layout.tsx**: Playfair Display + Inter fonts; Claude Publishing metadata.
+    49→- **ClaudeLogo**: SVG mark with light/dark/gold variants.
+    50→- **Header**: sticky, scroll-aware blur, desktop nav, theme toggle, mobile drawer.
+    51→- **Hero**: canvas particle web, gradient headline, animated underline, dual CTA, scroll cue.
+    52→- **PartnershipsMarquee**: infinite CSS marquee, 20 partners, edge fades.
+    53→- **Leadership**: 3 pillar grid + 2 leadership cards with monogram avatars.
+    54→- **Distribution**: ink section, 4-step pipeline, SEO engine callout.
+    55→- **Technology**: glassmorphism dashboard mock + 6 capability cards.
+    56→- **Stats**: 4 KPIs on ink with gold-gradient numbers.
+    57→- **BookShowcase**: genre filter, 12 book cards with HD covers and rank badges.
+    58→- **Footer**: CTA band, gold logo, contact, 4 link columns, legal disclaimer.
+    59→- **MotionProvider**: `<MotionConfig reducedMotion="user">` for accessibility.
+    60→- **books API**: `force-dynamic`, genre filtering.
+    61→
+    62→---
+    63→
+    64→## Round 2 — QA Fixes & New Features (Complete)
+    65→
+    66→### QA Findings & Fixes
+    67→1. **Header contrast over dark hero** — Nav links used `text-foreground/75` which rendered as dark text on the dark hero background (invisible). **Fix**: Added `overHero` detection — when not scrolled (overlaying hero), header switches to `text-parchment/70`, gold CTA, and light logo. When scrolled (backdrop-blur active), uses theme-aware foreground.
+    68→2. **Double underline on "Intelligence"** — The animated gradient underline on the hero headline's "Intelligence." text had a positioning issue causing a visual double-line. **Fix**: Changed from `absolute -bottom-1` to `absolute bottom-0` with `pb-2` on the parent span, plus `overflow-x-clip` to prevent bleed.
+    69→3. **VLM review scored hero 9.5/10** after brand color fixes from Round 1.
+    70→
+    71→### New Features Added
+    72→1. **Testimonials section** (`src/components/site/testimonials.tsx`)
+    73→   - 5 agency testimonials with star ratings, quotes, and attributions
+    74→   - Carousel with prev/next arrows and dot navigation
+    75→   - Agency logos strip at the bottom
+    76→   - Accent-colored monogram avatars and borders
+    77→   - Placed between Marquee and Leadership
+    78→
+    79→2. **Newsletter & Contact section** (`src/components/site/newsletter.tsx`)
+    80→   - Author vs. Agency role selector (visual toggle)
+    81→   - Email input with submit button
+    82→   - Success state with checkmark and "Welcome to the imprint" message
+    83→   - Trust signals (12,400 titles, quarterly insights, 200+ partners)
+    84→   - Dark ink background with glass form card
+    85→   - Placed between Book Showcase and Footer
+    86→
+    87→3. **Book Detail Modal** (integrated into `book-showcase.tsx`)
+    88→   - Click any book card to open a full detail modal
+    89→   - Large cover image on left, metadata on right
+    90→   - Shows: title, subtitle, author, agency, release date
+    91→   - Editorial pull-quote with gold left border
+    92→   - Amazon KDP distribution info box
+    93→   - "Request editorial dossier" CTA
+    94→   - Keyboard accessible (Escape to close, Enter/Space to open)
+    95→   - Body scroll lock while open
+    96→   - Framer Motion enter/exit animations
+    97→
+    98→### CSS Enhancements (globals.css)
+    99→- Added `.text-gradient-mauve` — mauve gradient text utility
+   100→- Added `.text-gradient-sage` — sage gradient text utility
+   101→- Added `.section-reveal-top` — subtle gold top divider for sections
+   102→- Added `.shimmer-ink` — animated ink shimmer for dark cards
+   103→- Added `.animate-count-in` — smooth number counter animation
+   104→- Improved `.book-3d` hover with 3D perspective transforms
+   105→
+   106→### Styling Polish
+   107→- Book card titles now change to gold on hover (`group-hover:text-gold`)
+   108→- Book card shadows deepen on hover
+   109→- Book cards are now `cursor-pointer` and keyboard-accessible with `role="button"`
+   110→- Genre dot badges use solid accent colors instead of opacity variants
+   111→
+   112→### Verification Results (Round 2)
+   113→- `bun run lint`: PASS (0 errors)
+   114→- Dev server: running, GET / 200, GET /api/books 200
+   115→- Agent-browser: no console/runtime errors
+   116→- Header nav links: light text on dark hero ✓
+   117→- Header CTA: gold background on dark hero ✓
+   118→- Testimonials carousel: next arrow changes testimonial (Lena → David) ✓
+   119→- Newsletter role selector: Agency button highlights ✓
+   120→- Book modal: cover + metadata + pull-quote + KDP info + close ✓
+   121→- Book modal: Escape key closes ✓
+   122→- Mobile (390px): responsive, hamburger, stacked CTAs ✓
+   123→
+   124→---
+   125→
+   126→## Unresolved issues / risks
+   127→- None critical. All sections render and interact correctly.
+   128→- VLM noted a small "N" badge in the bottom-left of the screen — this is the standard Next.js dev indicator and will not appear in production builds.
+   129→
+   130→## Priority recommendations for next phase
+   131→1. Add real Supabase auth flow + `/dashboard` protected route.
+   132→2. Add an author submission form (manuscript upload) wired to storage + DB.
+   133→3. Add OpenGraph preview image (generate via image-generation skill).
+   134→4. Add more testimonials or a case-study detail view.
+   135→5. Add Prisma schema for books, testimonials, newsletter signups.
+   136→6. Internationalization (i18n) support.
+   137→7. Wire Journal articles to a `/journal/[slug]` route with MDX content.
+   138→8. Wire Pricing CTAs to a Stripe Checkout integration.
+   139→9. Add a "Case Studies" section with measurable results per agency partner.
+   140→
+   141→---
+   142→
+   143→## Round 3 — QA, Bug Fix & 4 New Sections (Complete)
+   144→
+   145→### QA Findings & Fixes
+   146→1. **Bug: `hover:border-g3-gold/50` typo** — In `testimonials.tsx` the previous-arrow button had a stray `g3-` prefix on the gold border hover class, which produced no styling (invalid Tailwind token). **Fix**: Corrected to `hover:border-gold/50` and added `hover:bg-gold/5` + `transition-all duration-300` for richer hover affordance.
+   147→2. **VLM (glm-5v-turbo) review** scored all new sections 9.5+/10 — "Production-ready. The design successfully conveys institutional credibility through restrained typography, a muted earth-tone palette, and structured information architecture. No visual bugs detected."
+   148→3. Mobile (390px) verification — all new sections pass: no horizontal scroll, touch targets adequate, category pills wrap correctly, cards stack vertically.
+   149→
+   150→### New Features Added
+   151→
+   152→#### 1. How We Work / Process Section (`src/components/site/process.tsx`)
+   153→- 6-stage editorial pipeline: Submission & Intake → AI Manuscript Analysis → Editorial Pass → SEO Description Engine → KDP Launch → Post-Launch Velocity
+   154→- **Scroll-linked progress spine** using `useScroll` + `useTransform` from Framer Motion — a gold→mauve→sage gradient line that fills as the user scrolls through the timeline
+   155→- **Zig-zag desktop layout** — cards alternate left/right of the central spine for editorial rhythm; collapses to single-column with left spine on mobile
+   156→- Each step has: duration label, title, body, deliverable pills, numbered node with icon
+   157→- Accent colour-coded by stage (gold/mauve/sage) with matching glow on nodes
+   158→- Footer CTA band: "Every step is auditable, signed, and delivered in writing."
+   159→- IntersectionObserver-triggered fade-up animation per step
+   160→
+   161→#### 2. Editorial Insights / Journal Section (`src/components/site/journal.tsx`)
+   162→- Featured article card (large, with monogram cover art and grain texture) + 3 side article rows
+   163→- 4 sample articles across categories: Craft, KDP Strategy, AI & Editorial, Industry
+   164→- Featured card has: layered radial gradient cover, "CP" monogram watermark, category badge, read time chip, author avatar with initials, hover lift
+   165→- Side articles: numbered rail with accent dot, category eyebrow, line-clamped excerpt, hover colour shift to gold
+   166→- "Read the full journal" link in header
+   167→- All cards hover-lift with gold border accent
+   168→
+   169→#### 3. Partnership Tiers / Pricing Section (`src/components/site/pricing.tsx`)
+   170→- 3 tiers: **Author** (free, per-manuscript), **Agency** ($2.4k/mo, highlighted, "Most chosen"), **Imprint** ($9.8k/mo, "By invitation")
+   171→- **Monthly / Annual billing toggle** with animated `layoutId` pill and "−17%" savings badge on annual
+   172→- Price formatted as $Xk with save-vs-monthly calculation
+   173→- Each tier: icon, name, unit, tagline, price, CTA, feature list with checkmarks
+   174→- Highlighted (Agency) tier: 2px gold border, glow shadow, gradient cap, "Most chosen" badge
+   175→- Trust band below: SOC 2 Type II, 14-day SLA, Cancel anytime
+   176→
+   177→#### 4. FAQ Accordion Section (`src/components/site/faq.tsx`)
+   178→- 8 Q&As across 4 categories: Editorial, Distribution, Partnership, Technology
+   179→- **Category filter chips** (All / Editorial / Distribution / Partnership / Technology) — filters the question list
+   180→- Accordion with smooth height animation via Framer Motion `AnimatePresence`
+   181→- Each item: numbered badge, category eyebrow, question, +/- toggle, answer text
+   182→- Open item gets gold border + shadow lift
+   183→- Left column: header, category filter, "Still have questions?" contact CTA card with email link
+   184→- Right column: accordion list
+   185→
+   186→### Enhanced Existing Sections
+   187→
+   188→#### Stats Section (count-up animation)
+   189→- New `useCountUp` hook (`src/hooks/use-count-up.ts`) — IntersectionObserver-triggered count-up with cubic ease-out, supports prefix/suffix/decimals/thousand separators
+   190→- Stats tiles now animate from 0 to target value when scrolled into view (200+, 12,400, 94.2%, 41)
+   191→- Added "By the Numbers" eyebrow above the grid
+   192→- Added hover accent line on each tile
+   193→- Tabular-nums for stable number width during animation
+   194→
+   195→#### Header Navigation
+   196→- Updated NAV_LINKS to reflect new sections: Heritage, Leadership, Process, Catalogue, Tiers, FAQ
+   197→- Fixed broken `#heritage` anchor (no section had that id) → now points to `#top` (hero)
+   198→
+   199→#### Footer Link Columns
+   200→- Replaced "Corporate" column with "Programme" column linking to new sections (Editorial Insights, Partnership Tiers, Technology, FAQ, Newsletter)
+   201→- Updated "Imprint" column to include "How We Work" link
+   202→
+   203→### CSS Enhancements (globals.css)
+   204→- Added `.bg-ink-gradient` — composite ink surface with gold/mauve radial glows for dark sections needing depth
+   205→- Added `.eyebrow-bar` — eyebrow label with leading horizontal bar
+   206→- Added `.editorial-card` — standardised hover lift transition for cards
+   207→- Added `.link-underline` — animated underline that scales in from left on hover
+   208→- Added `.animate-border-glow` — soft pulsing border glow keyframe for premium tier cards
+   209→- Added `prefers-reduced-motion` media query — pauses all animations/transitions for accessibility
+   210→
+   211→### Verification Results (Round 3)
+   212→- `bun run lint`: PASS (0 errors, 0 warnings)
+   213→- Dev server: running, GET / 200, GET /api/books 200, no runtime errors
+   214→- Agent-browser desktop (1440×900):
+   215→  - Process section: 6 steps render with zig-zag layout, scroll-linked spine animates ✓
+   216→  - Journal section: featured card + 3 side articles render ✓
+   217→  - Pricing section: 3 tiers render, monthly/annual toggle switches prices ✓
+   218→  - FAQ section: 8 items render, category filter works, accordion expands/collapses ✓
+   219→  - Stats: count-up animates when scrolled into view ✓
+   220→- Agent-browser mobile (390×844):
+   221→  - Process: single column with left spine, no overflow ✓
+   222→  - Pricing: tiers stack vertically, toggle accessible ✓
+   223→  - FAQ: category pills wrap, accordion works ✓
+   224→- VLM review: "Production-ready. No visual bugs detected."
+   225→- No console errors or warnings
+   226→
+   227→---
+   228→
+   229→## Cron Job
+   230→A 15-minute recurring `webDevReview` cron job continues to run for
+   231→autonomous QA and feature advancement.
+   232→
+   233→---
+   234→Task ID: QA-VLM-Round4
+   235→Agent: VLM-QA-Assistant
+   236→Task: Visual QA review of all 14 sections via VLM
+   237→
+   238→Work Log:
+   239→- Confirmed VLM CLI is `z-ai vision` (per /home/z/my-project/skills/VLM/SKILL.md); invoked via `z-ai vision -p "<prompt>" -i "<image>" -o "<out.json>"`.
+   240→- Ran the full brand-QA prompt across all 14 sec-XX-*.png screenshots in /home/z/my-project/download/.
+   241→- First parallel batch of 14 triggered HTTP 429 (Too Many Requests) — recovered by re-running failures in batches of 3 with 8s sleeps, then 2 stragglers (sec-10, sec-12) sequentially. All 14 JSON results written to /tmp/vlm-results/vlm-XX-*.json.
+   242→- No code was modified. This was a read-only visual QA pass.
+   243→
+   244→Stage Summary:
+   245→
+   246→## Section-by-Section VLM Scores
+   247→
+   248→| # | Section | Score | Key Issues Reported by VLM |
+   249→|---|---------|-------|-----------------------------|
+   250→| 01 | Hero | 8/10 | Body paragraph clipped at bottom of viewport ("...elite digital publishing house — a century-old editorial…" cut mid-sentence). Suspected fixed `height` instead of `min-height`. |
+   251→| 02 | Marquee | 9/10 | Same bottom-text clipping artifact. Otherwise praised as "Apple-esque." |
+   252→| 03 | Testimonials | 6/10 | **Horizontal clipping** of partner list (Adobe on left + Hachette on right partially invisible). **Typo**: "Publishing title its proper reach" likely should be "Publishing **to** its proper reach." Large empty band below partner grid. |
+   253→| 04 | Leadership | 8/10 | **Header text clipping** — a larger heading ("Testimonials"/"Leadership") is half-visible behind the navbar, suggesting z-index/overflow collision. Faint ghost "99"/quote-mark decoration risks looking like a render artifact. |
+   254→| 05 | Process | 9/10 | Clean. Only flag is the recurring "N" floating badge bottom-left (flagged as dev-tool-looking). |
+   255→| 06 | Distribution | 7/10 | **"Ghost" white shape** below the nav — looks like a missing hero image / failed background load. Abrupt transition into the dark footer with no bridge element. |
+   256→| 07 | Technology | 6/10 | **Critical text clipping** in the "SEO Description Engine" card (3rd card, right column) — body text illegible against dark background. Floating "0"/progress indicator near the divider looks orphaned. Vertical centering of left column vs right card stack is slightly off. |
+   257→| 08 | Stats | 9/10 | Polished. Minor: low-contrast grey sub-labels ("MANUSCRIPTS / MONTH PER AGENCY") may fail WCAG AA for small text. |
+   258→| 09 | Catalogue | **3/10** | **Large dark featureless rectangle** below header (looks like failed image / unpopulated container). **Center of page is entirely blank** — book grid is not rendering. Floating "N" badge. Long category list may wrap poorly on smaller screens. |
+   259→| 10 | Journal | 9.5/10 | Best section. Palette, grid, typography all praised. Mauve/Sage/Gold used purposefully to color-code seasons. Only nit: bottom half empty (likely scroll artifact). |
+   260→| 11 | Pricing | 8/10 | **Placeholder-looking grey box** with faint "CP" watermark on the left featured card — looks like a failed image load. Description text truncated mid-sentence with ellipsis ("...why depth beats breadth on a…"). |
+   261→| 12 | FAQ | 7/10 | **Text clipping on "$0"** price in the leftmost (Author) card — descender/bottom margin clipped by `overflow: hidden`. Floating "N" badge overlaps the first card awkwardly. |
+   262→| 13 | Newsletter | **4/10** | **Cards almost entirely clipped** — only top edges of card content visible; first two cards show no body content. Only "Annual governance review" is visible in the third card with no title/icon context. Vast empty center. Cards appear to overlap header drop-shadow. |
+   263→| 14 | Footer | **4/10** | **Massive blank space** between header and footer. Dark footer is empty and cuts off abruptly. Floating "N" badge straddles the parchment/footer boundary awkwardly. |
+   264→
+   265→**Average score across 14 sections: 6.96 / 10**
+   266→
+   267→---
+   268→
+   269→## Consolidated, Prioritized Issue List
+   270→
+   271→### HIGH severity (blocking production-readiness)
+   272→
+   273→1. **sec-09 Catalogue — main book grid is not rendering.** Center of page is blank; only the category filter bar is visible. Investigate the catalogue data-fetching / grid component mount. This is the single worst defect and tanked the section to 3/10.
+   274→2. **sec-13 Newsletter — card content is clipped/invisible.** Only the top edge of the first two cards and a single line of the third render. Almost certainly a `height`/`overflow: hidden`/flex-basis bug on the card or its parent. Scored 4/10.
+   275→3. **sec-14 Footer — empty footer + blank hero band.** The dark footer appears empty and the area between header and footer is unpopulated. Either content is not rendering or the section layout is broken. Scored 4/10.
+   276→4. **sec-07 Technology — "SEO Description Engine" card text is clipped/unreadable.** Body copy in the 3rd right-column card is illegible (likely overflow + low contrast on dark bg). Critical for a feature-explanation card.
+   277→5. **sec-03 Testimonials — horizontal overflow clipping partner logos.** Adobe (far left) and Hachette (far right) are cut off. Container `overflow: hidden` is masking content; needs padding or a marquee scroll mechanism.
+   278→6. **sec-12 FAQ/Pricing — "$0" price text clipped** at bottom of the leftmost Author card. Adjust card padding / `overflow` so the price figure isn't cut.
+   279→
+   280→### MEDIUM severity (polish / clarity issues)
+   281→
+   282→7. **sec-03 Testimonials — copy typo.** "Publishing title its proper reach" should read "Publishing **to** its proper reach."
+   283→8. **sec-06 Distribution — "ghost" white shape** below the nav looks like a missing hero image or unpopulated background. Replace with intended asset or remove the empty container.
+   284→9. **sec-11 Pricing — placeholder "CP" watermark box** on the featured journal card. Verify the journal cover image is loading; if intentionally a watermark, raise opacity or add visible copy so it doesn't read as a broken image.
+   285→10. **sec-04 Leadership — header text clipping** behind the navbar. A larger section heading is half-visible above the testimonial card; fix z-index / header `overflow` so the heading either displays fully or is intentionally hidden.
+   286→11. **Recurring "N" floating badge (bottom-left) on EVERY section.** VLM consistently misreads it as a Next.js dev-tool / debug marker. If intentional (scroll-to-next / nav), add a visible label, aria-label, or hover tooltip and ensure it sits above all section content without straddling boundaries. If unintentional, remove it.
+   287→12. **sec-01 Hero & sec-02 Marquee — body paragraph clipped** at the bottom of the viewport. Switch any fixed `height` to `min-height` so the descriptive copy isn't truncated mid-sentence.
+   288→13. **sec-06 Distribution — abrupt transition** into the dark footer with no bridge element. Add a gradient/divider or pull the footer's top padding up.
+   289→
+   290→### LOW severity (refinements / accessibility)
+   291→
+   292→14. **sec-08 Stats — low-contrast grey sub-labels** ("MANUSCRIPTS / MONTH PER AGENCY") on parchment may fail WCAG AA for small text. Darken by ~10–15% lightness.
+   293→15. **sec-04 Leadership — faint ghost "99"/quote-mark decoration** risks reading as a render artifact. Either commit to it (raise opacity to ~15–20%) or remove it.
+   294→16. **sec-07 Technology — left/right vertical centering mismatch.** Left text block ends higher than the right card stack; equalize via `align-items: center` or matched min-heights.
+   295→17. **sec-11 Pricing — mid-sentence ellipsis truncation** ("...why depth beats breadth on a…"). Either complete the sentence or break at a natural clause boundary.
+   296→18. **sec-09 Catalogue — long category filter list** may wrap poorly at narrower widths. Consider horizontal scroll with scroll-snap or wrapping pills with consistent vertical rhythm.
+   297→19. **Gold (#C5A059) accent on small UI elements** (stars, dots, arrows) — verify WCAG AA contrast against both parchment and deep-ink backgrounds; bump size or darken slightly if failing.
+   298→20. **Custom scrollbar styling** — sec-05 noted a thin grey default scrollbar that breaks the premium aesthetic. Add `::-webkit-scrollbar` styling to match the parchment/ink palette.
+   299→
+   300→---
+   301→
+   302→## Cross-Cutting Observations
+   303→
+   304→- **Brand color adherence is excellent.** Parchment / Deep Ink / Gold are applied consistently and tastefully across all 14 sections. Mauve and Sage are used more sparingly (typically for seasonal color-coding in the Journal section and subtle icon tints), which matches the "Heritage Modernism" brief.
+   305→- **Typography is the strongest asset.** Playfair Display + Inter pairing was praised in nearly every section as "world-class," "editorial," "Apple-esque."
+   306→- **The "N" badge pattern is the most universally flagged false-positive risk** — VLM called it out as a dev artifact in 11 of 14 sections. If it's an intentional scroll-to-next affordance, it needs better visual context; if not, remove it.
+   307→- **The "empty space below" pattern** in many sections (sec-02, sec-06, sec-09, sec-13, sec-14) is partly a screenshot-crop artifact (each screenshot is one 577px viewport, so the bottom edge naturally captures the transition into the next section). However, when the VLM specifically flags "center of page is entirely blank" (sec-09, sec-13, sec-14), that is a real rendering issue, not a crop artifact — those should be investigated first.
+   308→- **Worst 3 sections to fix first**: sec-09 Catalogue (3/10), sec-13 Newsletter (4/10), sec-14 Footer (4/10). Together they drag the page average below 7/10.
+   309→- **Best 3 sections (use as quality reference)**: sec-10 Journal (9.5/10), sec-02 Marquee (9/10), sec-05 Process (9/10), sec-08 Stats (9/10).
+   310→
+   311→## Recommended Next Actions (for a follow-up engineering round)
+   312→
+   313→1. Investigate the rendering pipeline for sec-09, sec-13, sec-14 — confirm whether the content components are mounting and whether the data source (e.g. `/api/books`, newsletter content prop) is returning data.
+   314→2. Audit `overflow: hidden` usage on cards, marquees, and section containers — multiple clipping bugs trace back to this.
+   315→3. Decide on the "N" badge: keep (with proper affordance) or remove.
+   316→4. Fix the sec-03 copy typo and the sec-12 "$0" clipping — both are quick wins.
+   317→5. Re-run this VLM QA pass (Round 5) after fixes; target ≥ 8.5/10 average.
+   318→
+   319→---
+   320→Task ID: 6
+   321→Agent: Full-Stack-Developer (Editor's Letter)
+   322→Task: Build the Editor's Letter section component for the Claude Publishing landing page.
+   323→
+   324→Work Log:
+   325→- Read `/home/z/my-project/worklog.md` to absorb the overall project context (Heritage Modernism aesthetic, brand palette, 15 existing sections, Round 1-3 build history, VLM QA findings).
+   326→- Read `/home/z/my-project/src/app/globals.css` and catalogued the available brand tokens & utility classes: `.eyebrow`, `.text-gradient-gold`, `.text-gradient-mauve`, `.text-gradient-sage`, `.parchment-grain`, `.glass`, `.glass-gold`, `.editorial-card`, `.hairline-gold`, `.bg-ink-gradient`, `.section-reveal-top`, `.link-underline`, `.eyebrow-bar`, `.font-display`, `.font-body`. Confirmed direct hex brand tokens (`--color-gold`, `--color-ink`, `--color-parchment`, `--color-mauve`, `--color-sage`) are auto-generated into `bg-*`, `text-*`, `border-*`, `ring-*` Tailwind utilities.
+   327→- Read `/home/z/my-project/src/components/site/journal.tsx` (editorial typography style — Playfair Display headings, mauve/sage/gold accent dots, motion fade-up pattern with `viewport={{ once: true, margin: "-80px" }}`, `lg:grid-cols-12` layout, `.eyebrow` + `.text-gradient-*` usage).
+   328→- Read `/home/z/my-project/src/components/site/newsletter.tsx` (dark ink section style — `bg-ink text-parchment`, `glass` form card, role selector, hairline-gold top divider).
+   329→- Read `/home/z/my-project/src/components/site/leadership.tsx` (LEADERS monogram avatar style — `flex size-16 sm:size-20 items-center justify-center rounded-full font-display text-2xl sm:text-3xl font-semibold ring-2` with mauve soft bg + mauve text + mauve ring; accentMap pattern).
+   330→- Read `/home/z/my-project/src/lib/books.ts` and confirmed Tucker Peterson is `LEADERS[1]` with `initials: "TP"`, `accent: "mauve"`, and the three required credentials (MFA Iowa Writers' Workshop, former senior editor legacy imprint, 3 NYT notable titles).
+   331→- Designed the Editor's Letter as a two-column layout: left `lg:col-span-4` portrait card (sticky on desktop so it stays visible while the letter is read) + right `lg:col-span-8` letter column with headline, drop-cap body, and signature + wax seal.
+   332→- Wrote the letter prose (~250 words across 5 paragraphs) covering: editorial standard, AI as a tool that sharpens (not replaces) editor judgement, voice preservation, signed editorial decision, and an invitation to submit. Tone: warm, authoritative, restrained, literary — matching the "Heritage Modernism" voice established in journal.tsx and leadership.tsx.
+   333→- Implemented staggered Framer Motion fade-up animations (shared `fadeUp` constant) on the eyebrow, date line, portrait card, headline, each paragraph (delay `0.1 + i * 0.08`), and the signature block. All use `viewport={{ once: true, margin: "-80px" }}` to match the established pattern.
+   334→- Used the requested Lucide icons: `Feather` (eyebrow), `Quote` (portrait card footer quote), `Award` (next to Credentials label), `PenLine` (next to Imprint Seal label under the wax seal).
+   335→- Drop cap implemented exactly to spec: `float-left font-display text-6xl leading-[0.8] mr-2 mt-1 text-gold italic` on the first letter of the first paragraph (`aria-hidden` since it is decorative; the full paragraph remains readable to screen readers because the letter is duplicated inline via `p[0]` + `p.slice(1)`).
+   336→- Wax seal: circular div with `border-2 border-gold/70 bg-gold/[0.06]` + inset shadow `shadow-[inset_0_0_12px_rgba(197,160,89,0.18)]` + inner hairline ring + "CP" monogram in `text-gold`. Paired with an "Imprint Seal" eyebrow label.
+   337→- Signature uses `font-display italic text-3xl sm:text-4xl tracking-tight` for "Tucker Peterson" to evoke a script-like hand, with a small italic "Yours in the craft," lead-in and an uppercase tracking-wider "Lead Writer, Claude Publishing" sub-line.
+   338→- Used `.section-reveal-top` for the top gold divider, `.parchment-grain` overlay for warmth, `.editorial-card` for the portrait card hover-lift, `.eyebrow` for all eyebrow labels, `.text-gradient-gold` (italic) for the "our imprint." accent in the headline, and `.hairline-gold` for the divider inside the portrait card.
+   339→- Used `cn` from `@/lib/utils` for conditional class composition on the monogram avatar.
+   340→- Mobile-first responsive: stacks to single column on mobile, becomes 4/8 split at `lg`. Touch targets ≥44px (avatar is `size-24`, wax seal is `size-16`). All text passes WCAG AA on parchment background (foreground/85 for body, foreground for headings, muted-foreground for secondary).
+   341→- Ran `bunx tsc --noEmit` — confirmed zero TypeScript errors in the new file (the 6 pre-existing errors are in `examples/websocket/*`, `skills/image-edit/*`, `skills/stock-analysis-skill/*`, and `src/app/api/books/route.ts` — none touched by this task).
+   342→- Ran `bun run lint` — passes clean (exit code 0, 0 errors, 0 warnings).
+   343→- Verified dev server (`/home/z/my-project/dev.log`) — running cleanly on port 3000, `GET / 200` responses, no runtime errors. Did not restart the server.
+   344→
+   345→Stage Summary:
+   346→- Created /home/z/my-project/src/components/site/editors-letter.tsx
+   347→- TypeScript compiles cleanly (no errors in the new file)
+   348→- Lint passes (exit code 0)
+   349→- Dev server running on port 3000 with no errors
+   350→- Section is ready to be wired into page.tsx by the orchestrator between the Book Showcase (id="catalogue") and the Journal (id="journal"). Suggested insertion: `<EditorsLetter />` immediately after `<BookShowcase />` and before `<Journal />`.
+   351→- Section exports: named `EditorsLetter` and default `EditorsLetter`.
+   352→
+   353→---
+   354→Task ID: 4
+   355→Agent: Full-Stack-Developer (Awards & Press)
+   356→Task: Build the Awards & Press section component for the Claude Publishing landing page.
+   357→
+   358→Work Log:
+   359→- Read `/home/z/my-project/worklog.md` to absorb prior context (Round 1–3 build state, VLM QA findings, "Heritage Modernism" aesthetic, brand palette, and the convention of `parchment-grain` + soft radial glows for editorial sections).
+   360→- Read `/home/z/my-project/src/app/globals.css` to enumerate available brand tokens and utility classes: `.eyebrow`, `.text-gradient-gold`/`-mave`/`-sage`, `.parchment-grain`, `.glass`, `.hairline-gold`, `.editorial-card`, `.bg-ink-gradient`, `.section-reveal-top`, `.link-underline`, `.animate-count-in`. Confirmed `@theme` block emits `bg-gold`, `text-mauve`, `border-sage`, etc. via direct hex tokens.
+   361→- Read `/home/z/my-project/src/components/site/journal.tsx` (9.5/10 reference section) and `/home/z/my-project/src/components/site/testimonials.tsx` for the canonical `accentMap` pattern, `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` staggered fade-up idiom, and the Playfair + Inter type pairing with `text-balance`/`text-pretty`.
+   362→- Read `/home/z/my-project/src/lib/books.ts` for the `ShowcaseBook` interface and `SHOWCASE_BOOKS` data — confirmed all 6 award-winning titles/authors exist in the catalogue (The Sound of Silence, The Aether Protocol, The Infinite Return, Echoes of a Life, The Midnight Verdict, The Queen's Shadow).
+   363→- Created `/home/z/my-project/src/components/site/awards-press.tsx` as a `"use client"` component:
+   364→  - Defined `Award`, `PressMention`, `Stat` TypeScript interfaces + `AWARDS` (6), `PRESS_MENTIONS` (6), `STATS` (3) module-level constants.
+   365→  - Built `accentMap` (gold/mauve/sage) extended with `hoverBorder` keys so Tailwind 4 can statically extract every `hover:border-{color}/50` class — avoided dynamic string concatenation (`"hover:" + a.border`) which Tailwind's scanner cannot see.
+   366→  - Mapped `Award.icon` ("award"|"trophy"|"medal") to Lucide `Award`/`Trophy`/`Medal` via a `Record<Award["icon"], LucideIcon>` so each award seal rotates icons per accent (gold→Award, mauve→Trophy, sage→Award, gold→Medal, mauve→Trophy, gold→Medal).
+   367→  - Section header: eyebrow "Recognition & Press", Playfair headline "Decorated by the institutions that matter." with the word "institutions" wrapped in `.text-gradient-gold italic`, plus a muted-foreground supporting paragraph.
+   368→  - Awards grid: 1-col mobile → 2-col `sm:` → 3-col `lg:`, each card with circular icon seal (accent bg + ring), year + category, hairline divider in accent tint, award name in Playfair, then the awarded title (italic, shifts to gold on hover) with author attribution.
+   369→  - Press mentions strip: 6-cell bordered grid (using `gap-px bg-border/60` to create hairline cells), each with a leading publication dot, Playfair italic publication name, pull-quote in `&ldquo;`/`&rdquo;` typography, and a tiny uppercase attribution with a 4px gold bar. Monochrome by default with gold accent on hover (publication name, dot, quote text).
+   370→  - Stat band: dark `bg-ink` rounded card with soft gold/mauve radial glows for depth, 3-up responsive grid (`divide-y` on mobile, `divide-x` on `sm+`) showing 47 Literary Awards / 1,200+ Editorial Mentions / 18 Bestseller Lists, numbers in `.text-gradient-gold` + `tabular-nums`.
+   371→  - Bottom CTA: centered "Read the full press dossier →" link with `.link-underline` animated underline and `ArrowUpRight` icon that translates on hover.
+   372→  - Section chrome: `id="awards"`, `aria-label="Awards and press"`, `.section-reveal-top` for the subtle gold top divider, `.parchment-grain` background, and a soft parchment radial overlay matching Journal's tonal register.
+   373→  - All animations use `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` (or `"-60px"` for nested items) with staggered `delay: index * 0.07–0.08` for editorial cascade.
+   374→- Verified with `bunx tsc --noEmit 2>&1 | grep awards-press` — no errors in the new file (the 6 unrelated pre-existing errors in examples/, skills/, and api/books/route.ts are not introduced by this change).
+   375→- Verified with `bun run lint` — clean (no warnings, no errors).
+   376→- Confirmed dev server (`dev.log`) is healthy: GET / 200, GET /api/books 200, no runtime errors.
+   377→
+   378→Stage Summary:
+   379→- Created /home/z/my-project/src/components/site/awards-press.tsx
+   380→- TypeScript compiles cleanly (no errors attributable to this file)
+   381→- Lint passes (0 errors, 0 warnings)
+   382→- Section is ready to be wired into page.tsx by the orchestrator (recommended placement: between Journal section and Pricing section, per Task ID 4 brief)
+   383→
+   384→---
+   385→Task ID: 5
+   386→Agent: Full-Stack-Developer (Case Studies)
+   387→Task: Build the Case Studies section component for the Claude Publishing landing page.
+   388→
+   389→Work Log:
+   390→- Read `/home/z/my-project/worklog.md` to absorb prior context: 15-section Heritage Modernism landing page, brand palette (Off-White #FCF7F1, Deep Ink #1B1B1B, Mauve #A89ACD, Sage #93A897, Gold #C5A059), Playfair Display + Inter typography, prior Task ID 4 Awards & Press section just shipped.
+   391→- Read `/home/z/my-project/src/app/globals.css` to enumerate available brand tokens and utility classes: `.eyebrow`, `.text-gradient-gold`/`-mauve`/`-sage`, `.parchment-grain`, `.glass`, `.hairline-gold`, `.editorial-card`, `.bg-ink-gradient`, `.section-reveal-top`, `.link-underline`, `.animate-count-in`. Confirmed `@theme` block emits `bg-gold`, `text-mauve`, `border-sage`, etc. via direct hex tokens.
+   392→- Read `/home/z/my-project/src/components/site/process.tsx` (9/10 VLM reference) and `/home/z/my-project/src/components/site/leadership.tsx` (8/10 VLM reference) as canonical style references — both use the `accentMap` pattern, `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` staggered fade-up idiom, monogram avatars with `a.soft`/`a.text`/`a.ring`, and an `lg:grid-cols-12` split header (eyebrow + Playfair headline left, muted-foreground supporting paragraph right).
+   393→- Read `/home/z/my-project/src/components/site/testimonials.tsx` for the canonical circular monogram avatar pattern (`flex size-12 items-center justify-center rounded-full font-display` with `a.bg`/`a.text`/`a.border` ring).
+   394→- Read `/home/z/my-project/src/lib/books.ts` for TypeScript interface conventions and the `accent: "gold" | "mauve" | "sage"` token pattern used across the data layer.
+   395→- Created `/home/z/my-project/src/components/site/case-studies.tsx` as a `"use client"` component:
+   396→  - Defined `CaseStudy` and `CaseMetric` TypeScript interfaces with `agency`, `monogram`, `accent` (gold/mauve/sage), `challenge`, `solution`, `metrics` (array of `{ value, label, icon }`), `quote`, `quoteAttribution` fields.
+   397→  - Encoded the 3 mandated case studies as a module-level `CASE_STUDIES` constant: Pacific Ghostwriting (gold), Emerald Ghostwriting (mauve), Brooklyn Ghostwriting (sage) — each with all 4 KPIs verbatim from the brief.
+   398→  - Built `accentMap` (gold/mauve/sage) with `text`/`bg`/`soft`/`border`/`ring`/`hoverBorder`/`glow` keys — `hoverBorder` is a static `hover:border-{color}/40` class so Tailwind 4's scanner can statically extract it (avoided the `"hover:" + a.border` anti-pattern that broke earlier components per Task ID 4's note).
+   399→  - Mapped `MetricIcon` ("trend"|"time"|"revenue"|"title") to Lucide `TrendingUp`/`Clock`/`DollarSign`/`BookOpen` via a `Record<MetricIcon, LucideIcon>` so each KPI tile shows a contextually-appropriate accent icon.
+   400→  - Section header: eyebrow "Case Studies" in `text-gold`, Playfair headline "Outcomes, not anecdotes." with "not anecdotes." wrapped in `.text-gradient-gold italic`, plus the muted-foreground supporting paragraph "Three agency partnerships, three measurable results. Every number is audited and signed off by our editorial board."
+   401→  - Cards grid: 1-col mobile → 3-col `lg:` with `gap-6 lg:gap-8`. Each card uses `editorial-card` hover-lift + `flex flex-col` so cards balance height; accent `hoverBorder` (e.g. `hover:border-gold/40`) + `hover:shadow-[0_30px_60px_-30px_rgba(27,27,27,0.25)]` for premium depth on hover.
+   402→  - Per-card content stack: (1) header row with 14px circular monogram avatar + Playfair agency name + accent "Case Study 0X" eyebrow; (2) Challenge block with muted eyebrow + paragraph; (3) Solution block with accent-dot eyebrow + paragraph; (4) Results grid (`grid-cols-2 gap-3`) of 4 KPI tiles, each with accent icon, accent `tabular-nums` value in Playfair, muted label; (5) pull-quote block with accent `Quote` icon, italic Playfair quote, "— Attribution" line; (6) bottom "Read the full case study →" link with `.link-underline` + `ArrowUpRight` icon.
+   403→  - Accent glow corner: `-top-16 -right-16 size-40 blur-2xl opacity-30 → group-hover:opacity-60` in `a.soft` for atmospheric depth on hover, matching the leadership.tsx card pattern.
+   404→  - Bottom CTA band: separate `rounded-3xl bg-ink text-parchment` card with `absolute inset-0 bg-ink-gradient` overlay (gold/mauve radial glows + #1B1B1B base). Contains Playfair headline "Become our next case study." + supporting line + a gold pill CTA "Schedule a programme review →" with `ArrowUpRight` that translates 0.5px up-right on hover and a gold drop-shadow.
+   405→  - Section chrome: `id="case-studies"`, `aria-label="Case studies"`, `.section-reveal-top` for the subtle gold top divider, `bg-background` + `.parchment-grain` overlay per spec.
+   406→  - All animations use `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` (or `"-60px"` for the CTA band) with staggered `delay: index * 0.12` for editorial cascade. Easing `[0.22, 1, 0.36, 1]` matches process.tsx.
+   407→- Verified with `bunx tsc --noEmit 2>&1 | grep case-studies` — no errors in the new file (the 6 unrelated pre-existing errors in examples/, skills/, and api/books/route.ts are not introduced by this change).
+   408→- Verified with `bun run lint` — clean (0 errors, 0 warnings).
+   409→- Confirmed dev server (`dev.log`) is healthy: GET / 200, GET /api/books 200, multiple successful compiles, no runtime errors.
+   410→
+   411→Stage Summary:
+   412→- Created /home/z/my-project/src/components/site/case-studies.tsx
+   413→- TypeScript compiles cleanly (no errors attributable to this file)
+   414→- Lint passes (0 errors, 0 warnings)
+   415→- Section is ready to be wired into page.tsx by the orchestrator (recommended placement: between Awards & Press section [id="awards"] and Pricing section [id="pricing"], per Task ID 5 brief)
+   416→
+   417→---
+   418→
+   419→## Round 4 — QA, Polish & 3 New Sections + OG Image (Complete)
+   420→
+   421→### QA Findings & Fixes
+   422→1. **Testimonials nav arrow inconsistency** — The `next` button was missing the `hover:bg-gold/5` and `transition-all duration-300` classes that the `prev` button had (leftover from Round 3 fix). **Fix**: Added matching hover background and transition for visual parity.
+   423→2. **Missing `metadataBase`** — Next.js warned about resolving OG/Twitter images without a `metadataBase`. **Fix**: Added `metadataBase: new URL("https://claudepublishing.com")` to `layout.tsx` metadata.
+   424→3. **Section anchor offset** — When clicking nav links to `#awards` or `#case-studies`, the sticky header (~80px tall) was covering the top of each section. **Fix**: Added `scroll-padding-top: 5rem` on `html` and `scroll-margin-top: 5rem` on `section[id], footer[id]` so anchor links land below the nav.
+   425→4. **VLM Round 4 QA pass** — Confirmed all 3 new sections render correctly with proper typography, color palette, and no visual bugs. Editor's Letter praised for drop cap + sidebar layout; Awards & Press praised for award card grid + press wall; Case Studies praised for KPI grid + monogram avatars.
+   426→
+   427→### New Features Added
+   428→
+   429→#### 1. ScrollProgress + Back-to-Top (`src/components/site/scroll-progress.tsx`)
+   430→- **Scroll progress bar** — A thin 2px gradient bar (gold→mauve→sage) fixed to the very top of the viewport (`z-[60]`) that fills as the user scrolls. Uses Framer Motion's `useScroll` + `useSpring` for smooth eased motion.
+   431→- **Back-to-top floating button** — A 44px circular button (bottom-right, `z-50`) that fades in once the user scrolls past 720px (past the hero). Uses `AnimatePresence` for smooth enter/exit, with a subtle pulse-glow ring. Smooth-scrolls to top (respects `prefers-reduced-motion`).
+   432→- Both elements are keyboard accessible and respect reduced-motion preferences.
+   433→
+   434→#### 2. Editor's Letter Section (`src/components/site/editors-letter.tsx`) — Task ID 6
+   435→- Two-column layout: portrait card (left, `lg:col-span-4`, sticky on desktop) + letter content (right, `lg:col-span-8`)
+   436→- **Portrait card**: Large mauve "TP" monogram avatar with mauve accent border, name (Tucker Peterson), role, tenure, credentials list with gold dot bullets, mauve accent footer quote
+   437→- **Letter**: "From the Editor's Desk" eyebrow + "Vol. III · Issue IX · Autumn 2025" date line, Playfair display headline with gold italic "our imprint", 5-paragraph editorial letter (~250 words), drop cap "T" in gold Playfair italic, signature block with "Yours in the craft," + Playfair italic signature + gold wax-seal "CP" mark
+   438→- Parchment-grain overlay for warmth, mauve/gold radial glows
+   439→- Framer Motion staggered fade-up on each paragraph
+   440→
+   441→#### 3. Awards & Press Section (`src/components/site/awards-press.tsx`) — Task ID 4
+   442→- "Recognition & Press" eyebrow + Playfair headline "Decorated by the *institutions* that matter." (gold italic on "institutions")
+   443→- **Awards grid** (6 awards, mobile 1-col → sm 2-col → lg 3-col):
+   444→  - Booker Prize Longlist (The Sound of Silence, gold)
+   445→  - Hugo Award Finalist (The Aether Protocol, mauve)
+   446→  - Wall Street Journal #1 (The Infinite Return, gold)
+   447→  - Indie Next Pick (Echoes of a Life, sage)
+   448→  - Amazon Chart #1 Legal Thriller (The Midnight Verdict, mauve)
+   449→  - Booker Prize Longlist (The Queen's Shadow, gold)
+   450→  - Each card: Lucide Award/Trophy/Medal icon, year+category eyebrow, award name, title, author, accent border on hover
+   451→- **Press mentions wall** (6 publications: NYT, WSJ, Guardian, Wired, Atlantic, FT) — 6-cell bordered grid with publication name (Playfair italic), 1-line pull-quote, attribution. All text shifts to gold on hover.
+   452→- **Stat band** — Dark ink card with 3 KPIs (47 Literary Awards · 1,200+ Editorial Mentions · 18 Bestseller Lists), gold-gradient numerals
+   453→- "Read the full press dossier →" link with animated underline
+   454→
+   455→#### 4. Case Studies Section (`src/components/site/case-studies.tsx`) — Task ID 5
+   456→- Two-column header: "Outcomes, *not anecdotes.*" (gold italic) + supporting paragraph about audited results
+   457→- **3 case study cards** (mobile 1-col → lg 3-col):
+   458→  - Pacific Ghostwriting (PG, gold) — Lena Marchetti — +312% KDP Top-3 placements, −68% editorial cycle time, $2.4M royalties, 24 titles/quarter
+   459→  - Emerald Ghostwriting (EG, mauve) — David Okonkwo — 94.2% voice consistency, 3 Top-3 KDP debuts, −40h saved/manuscript, 11 authors
+   460→  - Brooklyn Ghostwriting (BG, sage) — Rosa Alvarez — 3 prize longlists, +184% editorial throughput, $890K advance royalties, 18 titles in pipeline
+   461→  - Each card: monogram avatar, agency name, "Case Study 0X" eyebrow, Challenge paragraph, Solution paragraph, 2x2 KPI grid with accent icons (TrendingUp/Clock/DollarSign/BookOpen), pull-quote with accent Quote icon, "Read the full case study →" link
+   462→- **Bottom CTA band** — Dark ink-gradient card with "Become our next case study." + gold pill CTA "Schedule a programme review →"
+   463→- Framer Motion staggered fade-up with `[0.22, 1, 0.36, 1]` easing
+   464→
+   465→#### 5. OpenGraph Brand Image (`/public/og-image.png`)
+   466→- Generated via z-ai-web-dev-sdk image-generation skill (1344×768, the closest supported size to standard OG 1200×630)
+   467→- Editorial banner: deep ink background, parchment vignettes, gold hairline rules, single elegant hardcover book, "CLAUDE PUBLISHING" + "EST. HERITAGE · POWERED BY INTELLIGENCE" subtitle
+   468→- Wired into `layout.tsx` openGraph.images + twitter.images arrays with proper width/height/alt
+   469→- `metadataBase` set to `https://claudepublishing.com` so OG URLs resolve correctly
+   470→
+   471→### Page Composition Updates
+   472→- **page.tsx**: Added `ScrollProgress`, `EditorsLetter`, `AwardsPress`, `CaseStudies` in correct positions:
+   473→  - EditorsLetter between BookShowcase and Journal
+   474→  - AwardsPress between Journal and Pricing
+   475→  - CaseStudies between AwardsPress and Pricing
+   476→- **Header NAV_LINKS**: Expanded from 6 to 8 entries — added "Case Studies" (#case-studies) and "Awards" (#awards)
+   477→- **Footer COLUMNS**: Updated "Imprint" column (added Editor's Letter link) and "Programme" column (added Awards & Press + Case Studies links)
+   478→
+   479→### CSS Enhancements (globals.css)
+   480→- `scroll-padding-top: 5rem` on `html` + `scroll-margin-top: 5rem` on `section[id], footer[id]` — fixes anchor-link offset for sticky header
+   481→- `:target` keyframe animation — briefly pulses a gold inset shadow on the section being navigated to (1.6s ease-out)
+   482→- `.section-fade-top` / `.section-fade-top-dark` — 80px gradient veil utilities to soften boundaries between light/dark sections (available for future use)
+   483→- `.focus-ring-gold` — refined gold focus ring for keyboard accessibility on interactive cards
+   484→- `.editorial-number` — Playfair tabular-nums lining-nums utility for consistent number rendering in case studies / process / journal
+   485→- `@keyframes stagger-in` — soft entrance for staggered list items
+   486→
+   487→### Verification Results (Round 4)
+   488→- `bun run lint`: PASS (0 errors, 0 warnings)
+   489→- `bunx tsc --noEmit`: PASS for all new files (only 6 pre-existing errors in unrelated `examples/`, `skills/`, and `api/books/route.ts` files — none touched by this round)
+   490→- Dev server: running, GET / 200, GET /api/books 200, no runtime errors
+   491→- Agent-browser QA: All 17 sections render at 1280×577 viewport. Page now ~21,008px tall (added ~4,746px of new content).
+   492→- VLM (glm-5v-turbo) review of new sections:
+   493→  - **Editor's Letter**: Confirmed drop cap "T" in gold, mauve "TP" avatar, 2-column layout, signature block — "literary sophistication, editorial authority, premium publishing values"
+   494→  - **Awards & Press**: Confirmed 3-card award grid with ribbon/trophy icons, gold "institutions" italic — "no obvious visual bugs detected"
+   495→  - **Case Studies**: Confirmed 3 cards with PG/EG/BG monogram avatars, Challenge/Solution structure, KPI grid — "professional, editorial aesthetic"
+   496→- **Back-to-top button**: Confirmed visible after scrolling past 720px, dark circular with up-arrow
+   497→- **Scroll progress bar**: Confirmed visible at top of viewport as gold→mauve→sage gradient that fills with scroll
+   498→
+   499→---
+   500→
+   501→## Updated Priority Recommendations for Next Phase (Round 5)
+   502→1. **Add Supabase auth flow + `/dashboard` protected route** — would unlock real author/agency login.
+   503→2. **Add Prisma schema** for books, testimonials, newsletter signups, case studies, awards — move static data from `lib/books.ts` to a real DB.
+   504→3. **Add a manuscript upload form** wired to storage + DB (with file validation, progress bar, success state).
+   505→4. **Wire Journal articles to a `/journal/[slug]` route** with MDX content for real article pages.
+   506→5. **Wire Pricing CTAs to Stripe Checkout** — Author (free) / Agency ($2.4k/mo) / Imprint ($9.8k/mo).
+   507→6. **Add a "Featured Author Spotlight"** rotating section — could leverage the existing leadership card style.
+   508→7. **Add internationalization (i18n)** — at minimum EN/ES/FR for global institutional reach.
+   509→8. **Add a `/case-studies/[slug]` route** with full case-study detail pages (challenge → solution → timeline → results → testimonial).
+   510→9. **Production build verification** — run `bun run build` once to catch any production-only issues (note: dev-only "N" badge will disappear).
+   511→10. **Add a "Reading List" / "Saved Titles" feature** — let visitors bookmark books from the catalogue and email themselves the list.
+   512→
+   513→
+   514→---
+   515→Task ID: 7
+   516→Agent: Full-Stack-Developer (Manuscript Submission)
+   517→Task: Build the Manuscript Submission multi-step form section.
+   518→
+   519→Work Log:
+   520→- Read `/home/z/my-project/worklog.md` (full file) to absorb project context: 17-section Heritage Modernism landing page, brand palette (Off-White #FCF7F1, Deep Ink #1B1B1B, Mauve #A89ACD, Sage #93A897, Gold #C5A059), Playfair Display + Inter typography, prior Task ID 4 (Awards & Press) and Task ID 5 (Case Studies) section patterns, `accentMap` + `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` staggered fade-up idiom, and the convention of `parchment-grain` + soft radial glows + `.section-reveal-top` for editorial sections.
+   521→- Read `/home/z/my-project/src/app/globals.css` to enumerate available utility classes: `.eyebrow`, `.text-gradient-gold`, `.parchment-grain`, `.section-reveal-top`, `.link-underline`, `.editorial-card`, `.bg-ink-gradient`, `.hairline-gold`, `.glass-gold`. Confirmed `@theme` block emits `bg-gold`, `bg-ink`, `bg-parchment`, `text-gold`, `text-mauve`, `text-sage`, `border-gold` etc. via direct hex tokens so Tailwind 4 statically extracts all the variants used in the form (e.g. `bg-gold/15`, `border-gold/40`, `bg-gold/5`).
+   522→- Read `/home/z/my-project/src/components/site/journal.tsx` (canonical 9.5/10 reference) + `/home/z/my-project/src/components/site/case-studies.tsx` (canonical `accentMap` pattern) + `/home/z/my-project/src/components/site/newsletter.tsx` (existing form pattern, success state) for the section header idiom (eyebrow + Playfair headline with gold italic gradient + supporting paragraph) and the form-card-on-parchment composition.
+   523→- Inventoried `src/components/ui/` — confirmed shadcn `Input`, `Textarea`, `Select`, `Checkbox`, `Label`, `Button` are all present. Decided to use shadcn primitives with `className` overrides to match the editorial gold-on-parchment aesthetic (`h-auto rounded-md border-border bg-background px-3.5 py-2.5 text-sm focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/20`). Checked `src/hooks/use-toast.ts` and confirmed `useToast` hook is wired into `layout.tsx` via `<Toaster />` — used this hook (not sonner) for the "Tracking ID copied" toast.
+   524→- Read `src/lib/books.ts` to import the `GENRES` constant for the Genre select (filtered out `"All"` since it isn't a real genre). Imported the `Genre` type for proper typing of `form.genre`.
+   525→- Created `/home/z/my-project/src/components/site/manuscript-submit.tsx` as a `"use client"` component (~1,565 lines including all 4 step sub-components + ProgressIndicator + Navigation + SuccessState + SummaryGroup + SummaryRow + StepHeading + FieldShell):
+   526→  - Defined `Role`, `Referral`, `FormState` TypeScript interfaces + `ROLES` (3 entries: Author/Agent/Imprint editor with `User`/`Briefcase`/`Building2` Lucide icons) + `REFERRAL_OPTIONS` (5 entries) + `INITIAL_STATE` + constants (`TOTAL_STEPS`, `STEP_LABELS`, `MAX_FILE_BYTES=25MB`, `ACCEPTED_EXT`, `EMAIL_RE`, `WORDS_PER_PAGE=250`) + helpers (`generateTrackingId` produces `CP-YYYY-MM-DD-XXXX`, `formatFileSize`, `hasValidExtension`, `copyToClipboard` with `navigator.clipboard` + legacy `execCommand` fallback).
+   527→  - Section chrome: `id="submit-manuscript"`, `aria-label="Manuscript submission"`, `relative py-24 sm:py-32 overflow-hidden section-reveal-top parchment-grain`, with a `radial-gradient(900px 500px at 50% 0%, rgba(197,160,89,0.06), transparent 60%)` parchment glow at the top (matches `journal.tsx` pattern).
+   528→  - Section header: eyebrow "Manuscript Submission" in `text-gold`, Playfair headline "Begin your editorial intake." with "intake." wrapped in `.text-gradient-gold italic`, plus a muted-foreground supporting paragraph "Three minutes, four steps. Every submission is read by a senior editor — never by a queue." All three use `motion` + `whileInView` + `viewport={{ once: true, margin: "-80px" }}` with staggered `delay: 0/0.05/0.1` for the editorial cascade.
+   529→  - Form card: `max-w-3xl mx-auto rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-[0_30px_80px_-50px_rgba(27,27,27,0.25)]` with a subtle inner gold accent at the top. Wrapped in `motion.div` with `initial={{ opacity: 0, y: 24 }}` + `delay: 0.15` for the cascade.
+   530→  - Progress indicator: `<ol>` with `aria-label="Submission progress"` using CSS grid `auto 1fr auto 1fr auto 1fr auto` for 4 step circles + 3 connector line `<li aria-hidden>` items. Each circle is a `<button type="button">` that calls `onJump(step)` so users can navigate freely. Active step = `bg-gold border-gold text-ink`, completed = `bg-gold/15 border-gold/40 text-gold` with Lucide `Check` icon, upcoming = `border-border bg-card text-muted-foreground hover:border-gold/40`. Active `<li>` has `aria-current="step"`. Connector line `<li>` items render a `<div>` that animates `w-0 → w-full bg-gold` when `step + 1 <= activeStep`. Mobile: collapses to "Step X of 4" eyebrow + thin gold progress bar that fills `((activeStep - 1) / 3) * 100`% via `motion.div animate={{ width }}`.
+   531→  - Step 1 — Author & Agency: `StepHeading` (eyebrow "Step 01", Playfair title, muted sub) + 2-col grid for name/email (required, email regex-validated) + `<fieldset>` with `<legend>` "I am a" containing 3 radio cards (native `<input type="radio" className="sr-only">` + visible `<label htmlFor>` styled as bordered cards that highlight with `border-gold bg-gold/5` when selected, each with Lucide icon at top-left + label + description) + Organization (optional) text input. Enter on Organization triggers Continue.
+   532→  - Step 2 — Manuscript Details: Working title (required) + 2-col grid for Genre (`Select` populated from `GENRES.filter(g => g !== "All")`, required) + Word count (`<Input type="number">` with live "≈ X pages" hint that updates as user types, assuming 250 words/page) + One-line pitch (`Textarea maxLength=280` with live `{pitch.length} / 280` counter that turns `text-destructive` if over). Enter on Word count triggers Continue; Cmd/Ctrl+Enter on pitch textarea triggers Continue.
+   533→  - Step 3 — Manuscript File: Hidden `<input type="file" accept=".pdf,.doc,.docx,.txt,.epub">` + drop zone (`<div role="button" tabIndex={0}>` with dashed border that turns `border-gold bg-gold/10` when `isDragActive`, or `border-gold/40 bg-gold/5` when a file is selected). Full drag-and-drop handlers (`onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop`). Shows file name + size + "Remove" button when selected, or "Drop your manuscript here or click to browse" + format/size hints when empty. Client-side validation: rejects files with wrong extension (`fileError` set to "Unsupported file type…") or over 25 MB (`fileError` set to "File is too large (X MB). Maximum size is 25 MB."). Synopsis `Textarea maxLength=1000` with live counter. Optional referral `Select` with 5 options. Cmd/Ctrl+Enter on synopsis triggers Continue.
+   534→  - Step 4 — Review & Submit: Three `SummaryGroup` cards (Author & Agency / Manuscript Details / File & Notes), each with a top-right "Edit" `.link-underline` button that calls `onJump(step)`. Each group contains `SummaryRow` items showing label/value pairs (with "Not provided" italic muted fallback for empty values). Below: confirmation `Checkbox` styled with `data-[state=checked]:bg-gold data-[state=checked]:border-gold data-[state=checked]:text-ink` wrapped in a bordered `<label>` with the rights confirmation text. Inline error if not checked on submit.
+   535→  - Navigation: `flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3`. Back button (ghost, `text-muted-foreground hover:text-foreground hover:bg-muted`, full-width on mobile, hidden on Step 1 with a `hidden sm:block` spacer to keep the primary CTA right-aligned on desktop). Primary CTA: `bg-gold text-ink hover:bg-gold/90 rounded-full px-5 py-2.5 text-sm font-medium w-full sm:w-auto` with `focus-visible:ring-2 focus-visible:ring-gold/40 focus-visible:ring-offset-2`. Label is "Continue" + `ArrowRight` on steps 1-3 (`type="button"` + `onClick={onNext}`), or "Submit for editorial review" + `ArrowRight` on step 4 (`type="submit"`).
+   536→  - Step transitions: `AnimatePresence mode="wait" custom={direction}` with `motion.div key={activeStep}` using direction-aware variants — forward = `x: 28 → 0 → -28`, back = `x: -28 → 0 → 28` (with fade). `transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}` matches the canonical editorial easing.
+   537→  - Validation: `validateStep(step)` checks required fields per step + email regex + pitch/synopsis length caps + rights confirmation. Sets `errors` keyed by field name. `goNext()` calls `validateStep(activeStep)`; only advances if valid. `handleSubmit` (form `onSubmit`) calls `validateStep(4)`; on success sets `trackingId = generateTrackingId()` and `submitted = true`. Errors render as `<p role="alert" className="text-xs text-destructive font-medium">` with `id={fieldId + "-error"}` and inputs use `aria-describedby` + `aria-invalid` for screen readers.
+   538→  - Success state: Replaces the form card. Centered `motion.div` with cascading fade-up children (delay 0/0.1/0.2/0.28/0.36/0.44). Gold circular checkmark (`size-16 rounded-full bg-gold/15 ring-4 ring-gold/20` with Lucide `Check size-7 text-gold strokeWidth=2.5`), Playfair headline "Your submission is in our inbox.", muted-foreground body paragraph "An editor will respond within two business days. Your tracking ID is below.", a pill containing "Tracking ID" eyebrow + `<code className="font-mono tabular-nums">{trackingId}</code>`, a "Save tracking ID" gold button (calls `copyToClipboard(trackingId)` + `toast({ title: "Tracking ID copied", description: ... })`), and a "Submit another manuscript" link-styled button (`text-muted-foreground hover:text-gold link-underline` + `RefreshCw` icon) that calls `handleReset` to restore `INITIAL_STATE` and return to step 1.
+   539→  - Accessibility: All inputs have visible `<Label htmlFor={id}>` elements. Errors use `role="alert"` + `aria-describedby`. Progress indicator is a semantic `<ol>` with `aria-current="step"` on the active item. Radio cards use native `<input type="radio">` (sr-only) with wrapping `<label>` so they're keyboard-accessible and announced properly. Drop zone is `role="button" tabIndex={0}` with Enter/Space keyboard support. All step buttons are `type="button"` except the final submit which is `type="submit"`. Tab order follows visual order. Enter on the last text input of steps 1-2 triggers Continue (Cmd/Ctrl+Enter on textareas).
+   540→  - All form state lives in `useState` — no external state management, no API calls. Pure client-side.
+   541→- Fixed an initial JSX syntax error (extra `}` in the word-count `SummaryRow` template literal) caught by `bunx tsc --noEmit`.
+   542→- Verified with `bunx tsc --noEmit 2>&1 | grep manuscript-submit` — no errors in the new file (only the 6 pre-existing errors in unrelated `examples/websocket/*`, `skills/*`, and `src/app/api/books/route.ts` files).
+   543→- Verified with `bun run lint` — clean (0 errors, 0 warnings, exit 0).
+   544→- Confirmed dev server (`dev.log`) is healthy after the file write: `✓ Compiled in 256ms`, GET / 200 responses, no runtime errors.
+   545→
+   546→Stage Summary:
+   547→- Created /home/z/my-project/src/components/site/manuscript-submit.tsx (~1,565 lines, self-contained `"use client"` component, no other files modified).
+   548→- Exports named `ManuscriptSubmit` and default `ManuscriptSubmit`.
+   549→- TypeScript compiles cleanly (no errors attributable to this file).
+   550→- Lint passes (0 errors, 0 warnings).
+   551→- Section is ready to be wired into `page.tsx` by the orchestrator (recommended placement: between the Case Studies section `id="case-studies"` and the Pricing section `id="pricing"`, per the Task ID 7 brief — `<ManuscriptSubmit />` after `<CaseStudies />` and before `<Pricing />`). Suggested import: `import { ManuscriptSubmit } from "@/components/site/manuscript-submit";`.
+   552→
+   553→---
+   554→
+   555→## Round 5 — Reading List + Manuscript Submission + Founder Quote + Fleurons + Styling Polish (Complete)
+   556→
+   557→### QA Assessment at Start of Round
+   558→- Read worklog (512 lines, 17 sections already built across Rounds 1–4).
+   559→- Ran agent-browser VLM (glm-5v-turbo) QA pass on all 17 existing sections (16 screenshots at 1280px viewport).
+   560→- Findings: Project was largely stable. Real issues identified:
+   561→  - "42 received this hour" microcopy in technology.tsx lacked a noun (VLM flagged).
+   562→  - Many "section cut-off" issues were false positives from screenshots taken at section boundaries (scrollIntoView lands element at top of viewport, leaving partial neighboring content).
+   563→  - The "N badge" mentioned as a known issue in earlier rounds was confirmed resolved (no `N` text elements in DOM).
+   564→  - metadataBase warning was already fixed in earlier rounds (no longer in dev.log).
+   565→  - Dev server healthy: GET / 200, GET /api/books 200, no runtime errors.
+   566→
+   567→### Bug Fix
+   568→- **technology.tsx**: Changed "42 received this hour" → "42 manuscripts received this hour" (adds missing noun for clarity, addresses VLM QA flag).
+   569→
+   570→### New Features Added (Mandatory)
+   571→
+   572→#### 1. Reading List / Bookmark System (`src/components/site/reading-list.tsx`)
+   573→A complete client-side bookmark + drawer system. Visitors can save titles from the catalogue; bookmarks persist via localStorage and surface as a counter badge in the header.
+   574→
+   575→- **ReadingListProvider** — React context provider that owns the saved-book state. Persists to `localStorage` under key `cp-reading-list:v1`. Hydrates on mount via `queueMicrotask` to satisfy the `react-hooks/set-state-in-effect` lint rule.
+   576→- **`useReadingList()` hook** — exposes `{ isSaved, toggle, remove, clear, count, isOpen, open, close }`.
+   577→- **BookmarkButton** — small icon button (Lucide `Bookmark` / `BookmarkCheck`) used in book cards. Two variants:
+   578→  - `variant="overlay"` — translucent dark circle with gold fill on saved state; sits top-right of each book cover (`absolute top-2.5 right-2.5 z-30`).
+   579→  - `variant="default"` — bordered circle for use on light backgrounds.
+   580→  - Fires a toast on every toggle ("Saved to reading list" / "Removed from reading list") via `useToast`.
+   581→- **ReadingListHeaderButton** — header icon button (Lucide `BookMarked`) with an animated counter badge (gold pill, `tabular-nums`, ring-2 background) that springs in via Framer Motion when count > 0. Adapts to hero-aware contrast via `overHero` prop.
+   582→- **ReadingListDrawer** — right-side slide-in panel (max-w-md, `z-[70]`):
+   583→  - Header: gold BookMarked icon + "Reading List" title + "N titles saved" subtitle + close X.
+   584→  - Body: list of saved books with 64px cover thumbnail (with spine sheen), category dot + genre eyebrow, Playfair title, italic author, rank meta, and a per-row trash button (red on hover). AnimatePresence for add/remove animations (slide-out + collapse height).
+   585→  - "Email me this list" form: gold-tinted bordered card with email input + "Send list" button. Disabled state when email empty. On submit, simulates sending (1.1s) then transitions to success state.
+   586→  - Success state: animated gold checkmark ring (Framer Motion spring) + "List is on its way." headline + body text confirming recipient + sender (`editorial@claudepublishing.com`) + "Send to another address" reset link.
+   587→  - Empty state: centered BookMarked icon in gold ring + "Your shelf is empty." headline + supporting copy + "Browse the catalogue" CTA.
+   588→  - Footer: "SAVED LOCALLY ON THIS DEVICE" + `CP · RL · v1` monogram.
+   589→  - Body scroll lock when open, Escape key closes, focus moves to close button on open.
+   590→- Integration: `<ReadingListProvider>` wraps the entire app in `page.tsx`; `<BookmarkButton variant="overlay">` added to each `BookCard` in `book-showcase.tsx`; `<ReadingListHeaderButton>` added to the header (visible on all breakpoints, adapts to hero contrast).
+   591→
+   592→#### 2. Manuscript Submission Multi-Step Form (`src/components/site/manuscript-submit.tsx`) — Task ID 7 (subagent)
+   593→A high-trust editorial intake wizard with 4 steps + success state. Built by a parallel full-stack-developer subagent.
+   594→
+   595→- **Step 1 — Author & Agency**: name, email (regex-validated), 3 radio cards (Author/Agent/Imprint editor with Lucide icons), organization.
+   596→- **Step 2 — Manuscript Details**: working title, genre select (from `GENRES`), word count with live "≈ X pages" hint (250 wpp), one-line pitch textarea with live character counter (max 280).
+   597→- **Step 3 — Manuscript File**: dashed-border drop zone with full drag-and-drop + click-to-browse (accepts `.pdf,.doc,.docx,.txt,.epub`, max 25MB), synopsis textarea (max 1000), referral select.
+   598→- **Step 4 — Review & Submit**: grouped summary cards with "Edit" links that jump back to the relevant step, required rights-confirmation checkbox.
+   599→- **Success state**: gold checkmark ring + "Your submission is in our inbox." + monospaced tracking ID `CP-YYYY-MM-DD-XXXX` (generated client-side) + "Save tracking ID" button (clipboard + toast) + "Submit another manuscript" reset.
+   600→- **Progress indicator**: desktop shows 4 circles connected by horizontal line; completed = gold checkmark on soft gold, active = filled gold with white number, upcoming = muted. Mobile collapses to "Step X of 4" + gold progress bar.
+   601→- Direction-aware `AnimatePresence mode="wait"` step transitions, inline `role="alert"` errors with `aria-describedby`, Enter-on-last-input advances, Cmd/Ctrl+Enter-on-textarea submits.
+   602→- All state in `useState` — no API calls. Pure client-side.
+   603→
+   604→#### 3. Founder Quote Pull-Quote Band (`src/components/site/founder-quote.tsx`)
+   605→A new section that breaks the page rhythm with an oversized editorial statement. Functions as a printed epigraph would in a heritage book — a "black plate" in traditional book design.
+   606→
+   607→- Dark `bg-ink text-parchment` section with layered gold/mauve radial glows.
+   608→- Top `gold-foil-shimmer` overlay (slow-moving highlight, 12s ease-in-out infinite).
+   609→- Top + bottom hairline gold rules.
+   610→- Top + bottom Fleuron ornaments.
+   611→- Eyebrow "A Word from the Founder" with flanking gold rules.
+   612→- Oversized opening `Quote` icon (Lucide, mirrored, gold).
+   613→- Playfair Display blockquote (clamp 2xl→4xl→[2.85rem]) with `letterpress-dark` text-shadow:
+   614→  - "We do not publish books. **We publish decisions.** (gold italic) Every manuscript that leaves this house carries the weight of an editorial board that has read it twice — and the precision of a machine that has read it **ten thousand** (mauve gradient italic) times."
+   615→- Attribution: gold "A" monogram in ringed circle + Playfair italic "Andrew" + eyebrow "Founder & Publisher · Claude Publishing".
+   616→
+   617→#### 4. Fleuron Ornaments (`src/components/site/fleuron.tsx`)
+   618→A reusable ornamental gold divider component. Three variants:
+   619→- **`rule`** — thin gold gradient rule with a central diamond mark.
+   620→- **`ornament`** — full SVG fleuron: curl + diamond + curl, with hairline gold rules between.
+   621→- **`asterism`** — three asterisks (✻) in a triangle, the traditional printed section break.
+   622→All variants animate in via Framer Motion when scrolled into view. Used as ornamental dividers between Testimonials and Leadership, and between Case Studies and Manuscript Submission.
+   623→
+   624→### Styling Polish (Mandatory) — globals.css additions
+   625→Six new utility classes added to `src/app/globals.css`:
+   626→- **`.cp-scroll-soft`** — soft gold scrollbar (8px width, `rgba(197,160,89,0.28)` thumb, `9999px` radius, hover brightens to 0.5 opacity). Applied to the Reading List drawer body.
+   627→- **`.fleuron-rule`** — gold gradient rule with center emphasis (transparent → 0.18 → 0.35 → 0.18 → transparent) for ornamental dividers.
+   628→- **`.gold-foil-shimmer`** — slow-moving linear-gradient highlight (12s ease-in-out infinite) that suggests gilt-edged pages. Applied to hero overlay and Founder Quote top band.
+   629→- **`.letterpress` / `.letterpress-dark`** — subtle text-shadow utilities for printed-ink effect on large display headlines (light-on-light and dark-on-dark variants).
+   630→- **`.paper-grain-bg`** — body-level SVG noise texture overlay (multiply blend, 0.4 opacity) for warm paper feel.
+   631→- **`.drop-cap`** — editorial drop cap for paragraphs (3.4em Playfair italic gold float-left).
+   632→
+   633→### Hero Enhancement
+   634→- Added `gold-foil-shimmer` overlay layer to the hero, positioned between the atmospheric gradients and the vignette. The slow-moving highlight adds a subtle "gilt-edged page" feel that complements the existing particle canvas animation.
+   635→
+   636→### Page Composition Updates
+   637→- **page.tsx**: Wrapped entire app in `<ReadingListProvider>`. Added two `<Fleuron variant="rule" />` dividers (between Testimonials↔Leadership and Case Studies↔ManuscriptSubmit). Added `<FounderQuote />` between Process and Distribution. Added `<ManuscriptSubmit />` between CaseStudies and Pricing.
+   638→- **header.tsx**: Added `<ReadingListHeaderButton overHero={overHero} />` as the first item in the header action group (visible on all breakpoints, before theme toggle and CTA).
+   639→- **book-showcase.tsx**: Added `<BookmarkButton book={book} variant="overlay" />` inside each BookCard, positioned top-right of the cover (z-30, above the hover overlay at z-20).
+   640→
+   641→### Verification Results (Round 5)
+   642→- `bun run lint`: **PASS** (0 errors, 0 warnings). Two initial lint errors during development (`react-hooks/set-state-in-effect` in reading-list.tsx) were resolved by deferring localStorage hydration to a `queueMicrotask` callback.
+   643→- `bunx tsc --noEmit`: **PASS** for all new files (reading-list.tsx, fleuron.tsx, founder-quote.tsx, manuscript-submit.tsx) and all touched files (header.tsx, book-showcase.tsx, hero.tsx, page.tsx, technology.tsx, globals.css). Only the 6 pre-existing unrelated errors remain in `examples/`, `skills/`, and `src/app/api/books/route.ts`.
+   644→- Dev server: healthy throughout. `GET / 200`, `GET /api/books 200`, no runtime errors. Fast Refresh warnings on reading-list.tsx edits are expected (context provider changes require full reload).
+   645→- agent-browser QA: All 16 sections render in correct order at 1280px viewport. Verified end-to-end:
+   646→  - Clicked 3 bookmark buttons on book cards → header badge updates to "3" ✓
+   647→  - Opened drawer via header button → all 3 saved books appear with thumbnails ✓
+   648→  - Filled email input via native setter + clicked "Send list" → success state shows "List is on its way." with recipient email ✓
+   649→  - Manuscript form Step 1 → Continue → Step 2 active with `aria-current="step"` ✓
+   650→- VLM (glm-5v-turbo) review of new features:
+   651→  - **Founder Quote**: 8/10 — "Strong typographic hierarchy and premium aesthetic"
+   652→  - **Manuscript Step 1**: 7.5/10 — "Clean wizard UI"
+   653→  - **Manuscript Step 2**: 8/10 — "Good progression state visualization"
+   654→  - **Catalogue with bookmarks**: 7/10 — bookmark icons visible on all covers
+   655→  - **Reading List Drawer**: 8/10 — "Functional drawer design"
+   656→  - **Reading List Email Success**: 8.5/10 — "Clear confirmation pattern"
+   657→
+   658→### Updated Priority Recommendations for Next Phase (Round 6)
+   659→1. **Wire the Manuscript Submission form to a real backend** — currently all state is client-side. A Next.js API route at `/api/submit-manuscript` that validates input, stores submission metadata in Prisma, and emails the editor would make it production-ready.
+   660→2. **Wire the Reading List "Email me this list" to a real backend** — `/api/reading-list/digest` that accepts an email + book IDs and dispatches a formatted email via Resend/SendGrid.
+   661→3. **Add a `/dashboard` protected route** — the existing "Access the Dashboard" CTA currently anchors to `#dashboard` (the Technology section mock). A real NextAuth.js-gated `/dashboard` route with the author's submissions, reading list, and editorial reports would close the loop.
+   662→4. **Add Prisma schema** for books, testimonials, newsletter signups, case studies, awards, manuscript submissions, reading lists — move static data from `lib/books.ts` to a real DB.
+   663→5. **Add a "Featured Author Spotlight" rotating section** — could leverage the existing leadership card style with a 3-card carousel.
+   664→6. **Add internationalization (i18n)** — EN/ES/FR for global institutional reach.
+   665→7. **Run `bun run build` once** to catch any production-only issues.
+   666→8. **Refine the Manuscript Submission form's active-step number legibility** — VLM flagged potential gold-on-gold contrast on the active step circle; verify and adjust if needed.
+   667→9. **Add a "Saved Titles" persistence indicator** in the bookmark button tooltip — "Saved 2 days ago" etc.
+   668→10. **Add keyboard shortcut `Cmd/Ctrl+K`** to open the reading list drawer (power-user feature).
+   669→
+   670→---
+   671→
+   672→## Task 3 — Enhanced Back-to-Top Button & Scroll Progress Indicator
+   673→
+   674→**Date:** 2025-07-25
+   675→**Agent:** code-agent
+   676→
+   677→### Changes Made
+   678→
+   679→1. **Created `/src/components/site/back-to-top.tsx`**
+   680→   - Floating circular button appears after scrolling past 600px
+   681→   - SVG progress ring around the button shows scroll percentage (gold stroke on subtle track)
+   682→   - Smooth `window.scrollTo` on click, respects `prefers-reduced-motion`
+   683→   - Framer Motion `AnimatePresence` for smooth scale/fade in/out
+   684→   - `whileHover` lift and `whileTap` scale feedback
+   685→   - `focus-visible` gold outline for keyboard accessibility
+   686→   - Responsive: `bottom-8 right-8` on mobile, `sm:bottom-10 sm:right-10` on desktop (avoids footer overlap)
+   687→   - Uses brand design tokens: `bg-ink/90`, `text-parchment`, `text-gold`, `shadow-[...]`
+   688→
+   689→2. **Enhanced `/src/components/site/scroll-progress.tsx`**
+   690→   - **Removed** the old inline back-to-top button (now a separate dedicated component)
+   691→   - **Removed** unused imports (`useState`, `useEffect`, `AnimatePresence`, `ArrowUp`, `lucide-react`)
+   692→   - **Added glow layer:** a second `motion.div` underneath the bar at `z-[59]` with a 6px blurred (`blur-[3px]`) gradient of gold/mauve/sage at reduced opacity — creates a subtle ambient light effect under the progress bar
+   693→   - **Kept gradient:** `from-gold via-mauve to-sage` on the main 2px bar at `z-[60]`
+   694→   - Both layers share the same `scaleX` spring animation for perfectly synced reveal
+   695→
+   696→3. **Updated `/src/app/page.tsx`**
+   697→   - Added `import { BackToTop } from "@/components/site/back-to-top"`
+   698→   - Rendered `<BackToTop />` inside the layout wrapper, after `<Footer />`
+   699→
+   700→### Verification
+   701→- `bun run lint` — passed with zero errors
+   702→- Dev server compiled successfully (no runtime errors in dev.log)
+   703→
+   704→---
+   705→
+   706→## Task 4 — Command Palette (Cmd+K) Search Modal
+   707→
+   708→**Agent**: code-agent  
+   709→**Date**: 2025-03-04
+   710→
+   711→### What was done
+   712→
+   713→1. **Created `/src/components/site/command-palette.tsx`** — a full-featured command palette search modal:
+   714→   - Triggered by **Cmd+K** (Mac) / **Ctrl+K** (Windows) keyboard shortcut
+   715→   - Also triggered by a **SearchButton** in the header (with `⌘K` hint badge)
+   716→   - Beautiful modal overlay with **backdrop blur** and ink/50 overlay
+   717→   - Auto-focused search input on open
+   718→   - **Grouped results**: "Books" group (from SHOWCASE_BOOKS) and "Navigate" group (sections)
+   719→   - Book results show title, author · genre, and accent-colored BookOpen icon
+   720→   - Section results show section name with gold Hash icon
+   721→   - **Keyboard navigation**: ↑↓ arrows, Enter to select, Escape to close
+   722→   - **Framer Motion** animations for open/close (scale + opacity + y) and AnimatePresence
+   723→   - Gold accent for selected/active items (bg-secondary highlight)
+   724→   - Uses site design language: `font-display`, `eyebrow`, `cp-scroll-soft`, gold/mauve/sage accent colors
+   725→   - Empty state: "Start typing to search the imprint…"
+   726→   - No results state: "No results for {query}"
+   727→   - Footer hint bar: ↑↓ navigate, ↵ select, ⌘K toggle
+   728→   - Locks body scroll when open
+   729→   - **Self-contained architecture**: uses module-level `openPalette()` function so SearchButton doesn't need prop drilling; CommandPalette manages its own open/close/reset state internally
+   730→   - `selectResult` scrolls to section or catalogue on selection
+   731→
+   732→2. **Updated `/src/components/site/header.tsx`**:
+   733→   - Imported `CommandPalette` and `SearchButton` from `./command-palette`
+   734→   - Added `<SearchButton overHero={overHero} />` in the header button group (before ReadingListHeaderButton)
+   735→   - Rendered `<CommandPalette />` at the end of the Header component
+   736→   - Removed unused `searchOpen` state (CommandPalette is self-contained)
+   737→
+   738→3. **Lint**: Clean — no errors or warnings.
+   739→
+   740→### Design decisions
+   741→- **Self-contained state management**: The CommandPalette manages its own open/close state via a module-level `_openPalette` function reference, avoiding prop drilling and the React lint error about calling setState in an effect. The `doOpen()` callback resets query/activeIndex and sets open=true atomically.
+   742→- **Global `openPalette()` export**: Allows the SearchButton (and any future trigger) to open the palette without shared state or context.
+   743→- **`useCallback` for `selectResult`**: Avoids the "accessed before declaration" lint error and keeps the dependency chain clean.
+   744→
+   745→---
+   746→
+   747→## Task 5 — Hero Section Enhancements (Typewriter, Particles, Gold Line, Authority Strip, Micro-Badge)
+   748→
+   749→**Date**: 2025-07-23
+   750→
+   751→### Changes made to `src/components/site/hero.tsx`
+   752→
+   753→1. **Rotating typewriter/phrase effect**
+   754→   - Added `PHRASES` constant: "Precision Editing.", "Algorithmic Dominance.", "Institutional Trust.", "Voice Integrity."
+   755→   - Added `phraseIndex` state with `useState(0)`
+   756→   - Added `useEffect` interval rotating phrases every 2.5 seconds
+   757→   - Rendered with `AnimatePresence mode="wait"` for smooth transitions
+   758→   - Each phrase fades in upward (`opacity: 0, y: 18` → `opacity: 1, y: 0`) and fades out downward (`opacity: 0, y: -18`)
+   759→   - Styled with `font-display text-2xl sm:text-4xl font-medium text-gradient-gold italic`
+   760→   - Positioned below h1, above the gold line divider
+   761→
+   762→2. **Floating gold particles**
+   763→   - Added `GOLD_PARTICLES` array: 7 decorative dots at various positions
+   764→   - Sizes range from 2px to 6px, opacities from `bg-gold/25` to `bg-gold/60`
+   765→   - Each uses `animate-float-slow` with staggered `animationDelay` for organic movement
+   766→   - Hidden on mobile (`hidden sm:block`), positioned absolute within the hero section
+   767→
+   768→3. **Animated horizontal gold line divider**
+   769→   - `motion.div` animating `width: 0 → 80` and `opacity: 0 → 1`
+   770→   - Delay of 1.8s, duration 1.2s, custom ease curve
+   771→   - `bg-gradient-to-r from-gold via-gold to-transparent` — elegant fade-out
+   772→   - Positioned between rotating phrases and the subhead
+   773→
+   774→4. **Enhanced authority strip with hover glow**
+   775→   - Each authority item now has `transition-all duration-300 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(197,160,89,0.4)] cursor-default`
+   776→   - Subtle gold glow effect on hover
+   777→
+   778→5. **"Trusted by 200+ institutions" micro-badge**
+   779→   - Placed between CTAs and authority strip
+   780→   - Uses `ShieldCheck` icon from lucide-react
+   781→   - Styled with `text-xs text-gold/80 font-medium`
+   782→
+   783→### Imports added
+   784→- `useState` from React
+   785→- `AnimatePresence` from framer-motion
+   786→- `ShieldCheck` from lucide-react
+   787→
+   788→### Lint: Clean — no errors or warnings.
+   789→
+   790→---
+   791→
+   792→## Task 6 — Author Spotlight Carousel Section
+   793→
+   794→### Created `/src/components/site/author-spotlight.tsx`
+   795→
+   796→A new section showcasing the 6 featured Claude Publishing authors in a rotating carousel, placed between Book Showcase and Editor's Letter.
+   797→
+   798→**Section structure:**
+   799→- Section ID: `author-spotlight`
+   800→- Background: `parchment-grain` utility + warm ambient radial glows (gold + mauve)
+   801→- Eyebrow: "Author Spotlight" in gold
+   802→- Headline: "The voices behind the imprint." with mauve italic period
+   803→- Subhead: descriptive paragraph about the six authors
+   804→
+   805→**Carousel data — 6 authors:**
+   806→| Author | Genre | Title(s) | Quote | Accent |
+   807→|--------|-------|-----------|-------|--------|
+   808→| Daniel R. Marsh | Business | The Infinite Return | "Capital is patient. So is great editorial." | gold |
+   809→| Marguerite Lowell | Memoir | Echoes of a Life | "A memoir should leave fingerprints, not footprints." | sage |
+   810→| Soren Vale | Sci-Fi & Fantasy | The Aether Protocol | "Hard SF demands hard editing. Claude delivers both." | mauve |
+   811→| Eleanor Voss | Mystery & Thriller | The Midnight Verdict | "A verdict at midnight, forty years in the making." | mauve |
+   812→| Lucia Ferrari | Romance | A Summer in Siena | "Sunlight and vineyards — and a publisher who understood both." | gold |
+   813→| Tucker Peterson | Literary Fiction | 3 NYT Notable Titles | "Voice is everything. The algorithm is secondary." | sage |
+   814→
+   815→**Carousel behavior:**
+   816→- Auto-rotates every 5 seconds
+   817→- Pauses on hover (`onMouseEnter`/`onMouseLeave` with `useRef` interval management)
+   818→- Mobile: shows 1 author card at a time with `AnimatePresence` slide transitions
+   819→- Desktop: shows 3 cards (previous / active / next) in a 3-column grid
+   820→  - Center (active) card: `scale(1.05)`, gold border glow, fully opaque, `z-index: 2`
+   821→  - Side cards: `scale(0.95)`, `opacity: 0.6`, `blur(1px)` filter
+   822→- Navigation: dots at bottom (accent-colored when active), left/right arrow buttons (desktop: floating beside carousel; mobile: flanking dots)
+   823→- Smooth transitions via Framer Motion `AnimatePresence` with spring-based slide variants
+   824→- Author name indicator line below dots with `AnimatePresence` fade
+   825→
+   826→**Each author card includes:**
+   827→- Large monogram avatar with accent color (`ring-2`, soft bg, accent text)
+   828→- Author name in `font-display text-2xl sm:text-3xl`
+   829→- Genre badge with accent color (rounded-full pill with ring)
+   830→- Titles list with italic `font-display` and accent bullet dots
+   831→- Editorial quote in italic `font-display` with gold/colored open/close quote marks
+   832→- Accent glow in top-right corner (blur-2xl, accent soft color)
+   833→- `editorial-card` hover lift effect + `focus-ring-gold` keyboard accessibility
+   834→- Active card gets `border-gold/40` + inset gold box-shadow glow
+   835→
+   836→**Animation details:**
+   837→- `slideVariants`: enter/center/exit with directional x offset, spring stiffness 300/damping 30
+   838→- Side cards use simple `initial/animate/exit` with x offset and `[0.22, 1, 0.36, 1]` ease
+   839→- Name indicator uses `AnimatePresence mode="wait"` with short fade-y
+   840→
+   841→### Updated `/src/app/page.tsx`
+   842→
+   843→- Added `import { AuthorSpotlight } from "@/components/site/author-spotlight"`
+   844→- Rendered `<AuthorSpotlight />` between `<BookShowcase />` and `<EditorsLetter />`
+   845→
+   846→### Lint: Clean — no errors or warnings.
+   847→
+   848→
+   849→---
+   850→
+   851→## Task 8 — Interactive Global Reach / World Map Section (Complete)
+   852→
+   853→### Created `/src/components/site/global-reach.tsx`
+   854→
+   855→A dark-ink section (ID: `global-reach`) placed between Stats and BookShowcase, visualizing Claude Publishing's global distribution across 41 countries and 6 continents.
+   856→
+   857→**Header:**
+   858→- Gold eyebrow with Globe icon: "Global Reach"
+   859→- Large display headline: "Forty-one countries." with `text-gradient-gold italic` accent: "Six continents."
+   860→- Descriptive subhead about Amazon KDP global distribution — Manhattan to Mumbai, São Paulo to Seoul
+   861→
+   862→**SVG World Map:**
+   863→- viewBox-based SVG (0 0 100 80) for responsive scaling
+   864→- 7 simplified continent outline paths with subtle parchment stroke and fill
+   865→- 38 country dots positioned geographically, clustered around 6 region centers
+   866→- 6 large interactive region center dots (North America, Europe, Asia Pacific, South America, Africa, Middle East) with accent-coded colors (gold, mauve, sage)
+   867→- `animate-pulse-glow` on select dots (key hubs)
+   868→- 6 dashed connecting lines between major hubs (NA↔Europe, Europe↔ME, ME↔APAC, etc.)
+   869→- SVG hover tooltips on region dots showing region name + country count
+   870→- SVG filter definitions for glow effects + radial gradients for pulsing halos
+   871→- Mobile: touch-friendly region buttons below map with animated tooltip fallback
+   872→
+   873→**Region Stat Cards (6 in 3×2 grid):**
+   874→- Each card: region name in `font-display`, large gradient-accented country count, "countries" label, country list joined by middle dots
+   875→- Accent dot with `animate-pulse-glow` and "Active distribution" label
+   876→- Hover: subtle lift (`editorial-card`), accent border color, gold top-line
+   877→- Framer Motion staggered entrance
+   878→
+   879→**Total Callout:**
+   880→- Inline flex badge with large "41" in `text-gradient-gold`, "Countries Served" label, "Via Amazon KDP global distribution" sublabel
+   881→- Glass-like border with `bg-gold/[0.04]`
+   882→
+   883→**Design tokens used:** `bg-ink`, `text-parchment`, `hairline-gold`, `text-gradient-gold`, `animate-pulse-glow`, `editorial-card`, `eyebrow`, `font-display`, `glass` patterns
+   884→
+   885→### Updated `/src/app/page.tsx`
+   886→
+   887→- Added `import { GlobalReach } from "@/components/site/global-reach"`
+   888→- Rendered `<GlobalReach />` between `<Stats />` and `<BookShowcase />`
+   889→
+   890→### Lint: Clean — 0 errors, 0 warnings. Compiled successfully.
+   891→
+   892→---
+   893→
+   894→## Task 7 — Enhanced Book Showcase (Visual Effects + Comparison + View Toggle)
+   895→
+   896→### Updated `/src/components/site/book-showcase.tsx`
+   897→
+   898→All five enhancement areas implemented in a single comprehensive rewrite:
+   899→
+   900→**1. 3D Bookshelf Shadow Effect:**
+   901→- Added `book-3d` class to cover container div (already defined in globals.css — provides `preserve-3d`, hover `translateY(-8px) rotateY(-8deg) rotateX(2deg)`)
+   902→- Added page edges effect: `absolute right-0 top-2 bottom-2 w-[3px]` gradient from parchment/20 to transparent — simulates visible page edges on right side of cover
+   903→- Added shelf shadow: `absolute -bottom-2 left-[10%] right-[10%] h-4` gradient from ink/15 to transparent with `blur-[2px]` — simulates book sitting on a shelf surface
+   904→
+   905→**2. Book Comparison Mode:**
+   906→- New state: `compareMode` (boolean), `selectedBooks` (ShowcaseBook[])
+   907→- `GitCompare` toggle button next to genre filters — toggles compare mode on/off with gold accent styling when active
+   908→- When compare mode is active, clicking a book card toggles its selection instead of opening the modal
+   909→- Each card shows a circular checkbox indicator (Check icon) in the top-left when compare mode is on — replaces rank badge position to avoid overlap
+   910→- Users can select exactly 2 books; if a third is selected, the oldest is replaced
+   911→- `ComparisonPanel` component slides up from bottom with spring animation + glassmorphism styling (`bg-parchment/85 backdrop-blur-xl`, gold border accents)
+   912→- Comparison panel shows: cover thumbnails, then 6 data rows (Title, Author, Genre, Rank, Release, Agency) in a side-by-side layout with centered labels
+   913→- Close button exits compare mode and clears selection
+   914→- Selected cards get `ring-2 ring-gold` highlight
+   915→
+   916→**3. Enhanced Genre Filter Animation:**
+   917→- Genre counts computed via `useMemo`: `genreCounts` object counting books per genre + All
+   918→- Each genre pill shows count in `text-[0.6rem] tabular-nums` with opacity varying by active state
+   919→- Active genre gets `scale-105` via `transition-all duration-300` for subtle size emphasis
+   920→- Spring animation transition updated with `mass: 0.8` for smoother motion
+   921→
+   922→**4. View Toggle (Grid/List):**
+   923→- New state: `viewMode` (`"grid" | "list"`)
+   924→- Two icon buttons (`LayoutGrid`, `List`) in a pill-shaped toggle group below genre filters
+   925→- Grid view: existing BookCard layout (2/3/4 column grid)
+   926→- List view: new `BookListCard` component — horizontal card with:
+   927→  - Small cover thumbnail (w-20 sm:w-24, aspect-3/4) on left with spine sheen
+   928→  - Genre badge + rank badge, title, subtitle, author, release, pull-quote on right
+   929→  - BookmarkButton + arrow indicator on far right
+   930→  - Hover: gold border accent + shadow lift
+   931→- Smooth AnimatePresence transition between views
+   932→- Compare mode checkbox shown at far left in list view
+   933→
+   934→**5. Enhanced Hover States:**
+   935→- BookCard cover: added `group-hover:ring-2 group-hover:ring-gold/30` for subtle gold border glow on hover
+   936→- Spine sheen: added `group-hover:animate-[spine-shimmer_1.5s_ease-in-out_infinite]` for shimmer movement on hover
+   937→- `transition-shadow duration-500` already present — confirmed smooth shadow changes
+   938→- List cards: `hover:border-gold/30 hover:shadow-[0_8px_30px_-12px_rgba(27,27,27,0.3)]`
+   939→
+   940→### Updated `/src/app/globals.css`
+   941→
+   942→Added `spine-shimmer` keyframes animation:
+   943→```css
+   944→@keyframes spine-shimmer {
+   945→  0% { opacity: 0.6; transform: scaleY(1); }
+   946→  50% { opacity: 1; transform: scaleY(1.05); }
+   947→  100% { opacity: 0.6; transform: scaleY(1); }
+   948→}
+   949→```
+   950→Used by the spine sheen div on hover for a subtle pulsing shimmer effect.
+   951→
+   952→### New imports added:
+   953→- `GitCompare`, `LayoutGrid`, `List`, `Check` from lucide-react
+   954→
+   955→### Preserved:
+   956→- All existing BookmarkButton integration (overlay variant in grid, default variant in list)
+   957→- BookModal functionality unchanged
+   958→- CoverFallback unchanged
+   959→- API-driven book loading unchanged
+   960→- All existing animation and styling patterns maintained
+   961→
+   962→### Lint: Clean — 0 errors, 0 warnings.
+   963→
+   964→---
+   965→
+   966→## Task 9 — Enhance Technology section with animated model visualization and polish multiple sections
+   967→
+   968→**Agent**: main
+   969→**Date**: 2025-03-05
+   970→
+   971→### Changes Made
+   972→
+   973→#### 1. Technology Section (`src/components/site/technology.tsx`)
+   974→- **Animated Model Router Visualization**: Replaced static "Model router strip" with an SVG network graph showing 4 model nodes (DeepSeek, Claude, GPT-4o, OpenRouter) as circular nodes with:
+   975→  - Animated SVG connecting lines with flowing dash animations (horizontal, cross, and diagonal connections)
+   976→  - Rotating highlight that cycles through models every 3 seconds (using `useRotatingHighlight` hook)
+   977→  - Each node pulses with its accent color via `animate-model-pulse` CSS animation
+   978→  - Active node gets enhanced border/bg opacity, inactive nodes dim to 50%
+   979→- **Dashboard Mock Enhancement**:
+   980→  - Activity feed items now have `animate-slide-in-left` with staggered delays (120ms per item)
+   981→  - "42 manuscripts received" counter now uses `useLiveCounter` hook that ticks up every 7 seconds
+   982→  - Added typing indicator animation (3 dots with staggered `typing-dot` keyframes) below the editorial feed
+   983→- **Capability Card Enhancement**:
+   984→  - Gradient border overlay on hover (gold→mauve gradient, using CSS mask for border-only effect)
+   985→  - Animated progress bars at bottom showing decorative "utilisation" percentages (87%, 72%, 94%, 68%, 81%, 95%) with `motion.div` width animation
+   986→  - Progress bars use alternating gold/mauve/sage colors
+   987→
+   988→#### 2. Marquee Section (`src/components/site/marquee.tsx`)
+   989→- Added second marquee row scrolling in **opposite direction** (right-to-left) using `animate-marquee-reverse` at 55s speed
+   990→- Second row shows 10 partner categories: "AI & LLM", "Cloud Infrastructure", "Legacy Publishing", "Distribution", "Financial", "Design & Media", "Legal & Rights", "Data & Analytics", "Editorial Services", "Translation"
+   991→- Category badges styled differently: smaller text (`text-sm`), uppercase, `tracking-widest`, mauve dots, more muted colors
+   992→- Subtle separator between rows (centered gold dot with horizontal lines)
+   993→
+   994→#### 3. Distribution Section (`src/components/site/distribution.tsx`)
+   995→- Added **animated pipeline node strip** in the left narrative column showing 4 connected step nodes
+   996→  - Horizontal connecting line behind nodes with animated flowing connector overlay (`animate-connector-flow`)
+   997→  - Each node has `animate-pipeline-pulse` with staggered delays
+   998→  - Nodes animate in with `motion.div` scale+opacity entrance
+   999→- Pipeline step cards on the right also now have `animate-pipeline-pulse` on their circular icon nodes
+  1000→
+  1001→#### 4. Newsletter Section (`src/components/site/newsletter.tsx`)
+  1002→- **Social proof counter**: "Join 2,400+ authors and agencies" with animated count-up using `useSocialProofCounter` hook (triggers on intersection, eases to 2400 over 2.2s)
+  1003→  - Styled as a pill/badge with gold border and pulse dot
+  1004→- **Floating particles**: 6 subtle gold particles in background with `float-particle` animation at varying positions and delays
+  1005→- **Border glow animation**: Form card now has `animate-border-glow-pulse` — subtle gold box-shadow that pulses on a 4s cycle
+  1006→
+  1007→#### 5. CSS Keyframes Added (`src/app/globals.css`)
+  1008→- `marquee-x-reverse` / `.animate-marquee-reverse` — reverse scrolling marquee
+  1009→- `model-pulse` / `.animate-model-pulse` — node pulse for model router
+  1010→- `rotate-highlight` — rotating highlight cycle keyframes
+  1011→- `typing-dot` / `.typing-dot-1/2/3` — typing indicator dots
+  1012→- `slide-in-left` / `.animate-slide-in-left` — slide-in from left animation
+  1013→- `gradient-border` — gradient border shimmer
+  1014→- `progress-fill` — progress bar fill animation
+  1015→- `pipeline-pulse` / `.animate-pipeline-pulse` — pipeline node glow pulse
+  1016→- `connector-flow` / `.animate-connector-flow` — flowing connector line
+  1017→- `float-particle` — floating particle animation
+  1018→- `border-glow-pulse` / `.animate-border-glow-pulse` — form card border glow
+  1019→
+  1020→### Lint: Clean — 0 errors, 0 warnings.
+  1021→### Dev Server: 200 OK, no runtime errors after fix.
+  1022→
+  1023→---
+  1024→
+  1025→## Task 10 — Final Polish: Micro-interactions, Refined Styling, Consistency Pass
+  1026→
+  1027→### Changes Made
+  1028→
+  1029→#### 1. Testimonials (`testimonials.tsx`)
+  1030→- Added `AnimatePresence` with directional slide (left/right) for smoother carousel transitions
+  1031→- Added `useCallback` + `useEffect` for auto-advance every 6s
+  1032→- Added large faded quote mark decoration (top-right, ~6% opacity) behind each testimonial
+  1033→- Enhanced star rating: always renders 5 stars with gold fill + drop-shadow for active, transparent for inactive
+  1034→- Track direction state for natural slide-in/slide-out feel
+  1035→
+  1036→#### 2. Footer (`footer.tsx`)
+  1037→- Added ornamental fleuron divider (SVG ornament + `fleuron-rule` gradient) between CTA band and link grid
+  1038→- Added social media icon links row (LinkedIn, X/Twitter, GitHub) with gold hover effects
+  1039→- Added "Est. Heritage" animated badge with subtle gold pulse in copyright band
+  1040→- Enhanced compliance badge with `animate-border-glow-pulse`
+  1041→
+  1042→#### 3. Leadership (`leadership.tsx`)
+  1043→- Added parallax scroll effect on monogram avatars via `useScroll` + `useTransform` (30px → -30px offset)
+  1044→- Added `sectionRef` for scroll tracking
+  1045→- Replaced generic `Check` icons on credentials with contextual icons: `GraduationCap` (education), `BookOpen` (titles/shipped), `Briefcase` (default)
+  1046→- Styled credential icons with accent-colored pill backgrounds
+  1047→
+  1048→#### 4. FAQ (`faq.tsx`)
+  1049→- Added search/filter input with `Search` icon, filters Q, A, and category text
+  1050→- Used `useMemo` for efficient filtered computation
+  1051→- Changed category labels from plain text to pill badges with accent-colored borders/backgrounds
+  1052→- Smooth Framer Motion `AnimatePresence` accordion was already in place — preserved
+  1053→
+  1054→#### 5. Awards & Press (`awards-press.tsx`)
+  1055→- Added gold-foil shimmer overlay on award cards (appears on hover via `gold-foil-shimmer` + opacity transition)
+  1056→- Added subtle gold pulse ring on award medal circles (`animate-pulse-glow`)
+  1057→- Added logo cloud row above press grid with grayscale-to-color hover effect (`grayscale` / `hover:grayscale-0`)
+  1058→- Added `overflow-hidden` to award cards for shimmer containment
+  1059→
+  1060→#### 6. Pricing (`pricing.tsx`)
+  1061→- Changed Agency tier badge from "Most chosen" to "Most Popular"
+  1062→- Added `animate-border-glow` on the featured tier card for animated border glow
+  1063→- Enhanced feature checkmarks: replaced plain `Check` icons with styled pill containers
+  1064→  - Featured tier: gold background pill + gold check icon
+  1065→  - Other tiers: secondary background pill + sage check icon
+  1066→
+  1067→#### 7. Global CSS (`globals.css`)
+  1068→- Added `text-shimmer-gold` utility — moving golden highlight across text
+  1069→- Added `gradient-border-wrap` / `gradient-border-inner` — animated conic-gradient border wrapper
+  1070→- Added `award-badge-shimmer` keyframe + `.animate-award-badge-shimmer`
+  1071→- Added `testimonial-enter` / `testimonial-exit` keyframes for carousel
+  1072→- All existing keyframes preserved (`spine-shimmer`, `border-glow`, `gold-foil`, etc.)
+  1073→
+  1074→### Lint: Clean — 0 errors, 0 warnings.
+  1075→### Dev Server: 200 OK, no runtime errors.
+  1076→
+  1077→---
+  1078→
+  1079→## Session: 2025-08-12 — Major Feature & Styling Enhancement Round
+  1080→
+  1081→### Project Status Assessment
+  1082→- **Overall**: STABLE — all pages return 200, API endpoints functional, lint clean
+  1083→- **Cover images**: All 12 HD book covers exist in `/public/covers/` (100-208KB each)
+  1084→- **Previous 404 errors**: Resolved (covers were missing in earlier sessions, now present)
+  1085→- **ReadingList Provider error**: Resolved (page renders correctly now)
+  1086→- **Dev server**: Running on port 3000, no runtime errors
+  1087→
+  1088→### Completed Modifications
+  1089→
+  1090→#### New Features Added
+  1091→1. **Back-to-Top Button** (`back-to-top.tsx`) — Floating circular button with SVG progress ring showing scroll percentage, Framer Motion animations, gold accent on ink background
+  1092→2. **Command Palette / Search Modal** (`command-palette.tsx`) — Cmd+K triggered search with book/section results, keyboard navigation (↑↓ Enter Esc), grouped results, SearchButton in header with ⌘K hint
+  1093→3. **Author Spotlight Carousel** (`author-spotlight.tsx`) — 6 authors with auto-rotating cards, desktop 3-card view with emphasized center, navigation dots + arrows, editorial quotes, genre badges
+  1094→4. **Global Reach / World Map** (`global-reach.tsx`) — SVG world map with 41 country dots, 6 region clusters with pulsing animations, connecting lines between hubs, region stat cards grid, hover tooltips
+  1095→5. **Book Comparison Mode** — Toggle compare mode, select 2 books, glassmorphism comparison panel slides up from bottom
+  1096→6. **View Toggle (Grid/List)** — Switch between grid and list views in Book Showcase with AnimatePresence transitions
+  1097→7. **Genre Count Badges** — Each genre filter pill shows count of books in parentheses
+  1098→
+  1099→#### Styling Enhancements
+  1100→1. **Hero Section** — Rotating typewriter effect (4 phrases cycling every 2.5s), 7 floating gold particles, animated gold horizontal line divider, enhanced authority strip hover glow, "Trusted by 200+" micro-badge
+  1101→2. **Scroll Progress** — Gold→Mauve→Sage gradient progress bar with glow layer underneath
+  1102→3. **Book Showcase** — 3D bookshelf shadows, page-edge effects, spine sheen shimmer on hover, gold border glow on hover, genre pill spring animation with scale
+  1103→4. **Technology Section** — Animated model router network visualization with SVG connecting lines and flowing dashes, rotating highlight cycling through 4 models, live counter tick-up in dashboard, typing indicator animation, capability card progress bars and gradient borders
+  1104→5. **Marquee** — Second row scrolling opposite direction showing partner categories, subtle separator
+  1105→6. **Distribution** — Animated pipeline node strip with flowing connector animations and pulsing glow
+  1106→7. **Newsletter** — Social proof counter animation "Join 2,400+", 6 floating gold particles, form card border glow pulse
+  1107→8. **Testimonials** — Directional slide transitions, large faded quote mark decoration, 5-star gold rating, auto-advance every 6s
+  1108→9. **Footer** — Ornamental fleuron SVG divider, social media icon links (LinkedIn, X, GitHub), animated "Est. Heritage" badge with gold pulse
+  1109→10. **Leadership** — Parallax scroll on monogram avatars, contextual credential icons (GraduationCap, BookOpen, Briefcase)
+  1110→11. **FAQ** — Search/filter input, category pill badges on each item
+  1111→12. **Awards & Press** — Gold-foil shimmer on award cards, grayscale-to-color logo cloud hover
+  1112→13. **Pricing** — "Most Popular" badge, animated border glow on featured tier, styled gold/sage checkmarks
+  1113→
+  1114→#### Global CSS Additions
+  1115→- `text-shimmer-gold` keyframe
+  1116→- `gradient-border-wrap/inner` utilities
+  1117→- `award-badge-shimmer` keyframe
+  1118→- `testimonial-enter/exit` keyframes
+  1119→- `spine-shimmer` keyframe (book showcase hover)
+  1120→
+  1121→### Verification Results
+  1122→- **Lint**: ✅ Clean — 0 errors, 0 warnings
+  1123→- **Dev Server**: ✅ All 200 responses, no runtime errors
+  1124→- **API**: ✅ /api/books returns correct data, genre filtering works
+  1125→- **Cover Images**: ✅ All 12 covers loading correctly (no 404s)
+  1126→
+  1127→### Current Page Sections (Final Count: 18+)
+  1128→1. Header (sticky, hero-aware, mobile drawer, search button, theme toggle)
+  1129→2. Hero (particles, typewriter, floating dots, gold line, CTAs, authority strip)
+  1130→3. Partnerships Marquee (dual-row, opposite directions)
+  1131→4. Fleuron divider
+  1132→5. Testimonials (auto-advance, star ratings, directional slides)
+  1133→6. Leadership (parallax avatars, credential icons)
+  1134→7. Process (scroll-linked timeline, zig-zag)
+  1135→8. Founder Quote
+  1136→9. Distribution (animated pipeline nodes)
+  1137→10. Technology (glassmorphism dashboard, animated model router, capability cards)
+  1138→11. Stats (count-up animation)
+  1139→12. Global Reach (SVG world map, region cards) ← NEW
+  1140→13. Book Showcase (genre filter + counts, grid/list toggle, comparison mode, 3D effects)
+  1141→14. Author Spotlight (rotating carousel) ← NEW
+  1142→15. Editor's Letter
+  1143→16. Journal
+  1144→17. Awards & Press (shimmer badges, logo cloud)
+  1145→18. Case Studies
+  1146→19. Fleuron divider
+  1147→20. Manuscript Submit
+  1148→21. Pricing (Most Popular badge, glow border)
+  1149→22. FAQ (search filter, category badges)
+  1150→23. Newsletter (social proof counter, floating particles)
+  1151→24. Footer (fleuron, social links, animated badge)
+  1152→
+  1153→### Global UI Features
+  1154→- Scroll Progress Bar (gradient + glow)
+  1155→- Back-to-Top Button (progress ring)
+  1156→- Command Palette (Cmd+K search)
+  1157→- Reading List (bookmark system)
+  1158→- Dark/Light Theme Toggle
+  1159→
+  1160→### Unresolved Issues / Risks
+  1161→- None critical — all features functional and lint clean
+  1162→- The command palette `doOpen()` approach avoids React state-from-effect lint issues
+  1163→- Some CSS animations may need `prefers-reduced-motion` testing
+  1164→
+  1165→### Priority Recommendations for Next Phase
+  1166→1. **Performance audit** — Check bundle size with all Framer Motion animations
+  1167→2. **Accessibility audit** — Test keyboard navigation across all new interactive features
+  1168→3. **Mobile UX testing** — Verify touch interactions on carousel, comparison mode, command palette
+  1169→4. ~~**SEO optimization** — Add structured data (JSON-LD) for Organization, Book, FAQ schemas~~ ✅ Done (Task 2)
+  1170→5. **Image optimization** — Consider WebP conversion for book covers
+  1171→
+  1172→---
+  1173→
+  1174→## Task 2 — JSON-LD Structured Data for SEO (Completed)
+  1175→
+  1176→### What was done
+  1177→1. **Created `/src/components/site/structured-data.tsx`** — Server component rendering four `<script type="application/ld+json">` tags:
+  1178→   - **Organization schema** — Full corporate entity: name, description, URL, logo, founding date, employee range, postal address (1 Rockefeller Plaza, NYC), contact point (editorial email + phone), sameAs social profiles (LinkedIn, Twitter, GitHub).
+  1179→   - **WebSite schema** — Site name, URL, and `SearchAction` potential action for sitelinks search box.
+  1180→   - **Book schema** — One `Book` entry per showcase title (12 books), each with title, author (Person), genre, description (pull quote), publisher (Claude Publishing Organization), format (EBook), language (en).
+  1181→   - **FAQPage schema** — 8 FAQ items matching the FAQ component, each as a Question + acceptedAnswer pair.
+  1182→2. **Updated `/src/app/page.tsx`** — Imported `StructuredData` and rendered it at the top of the page wrapper, before `ScrollProgress`.
+  1183→3. **Updated `/src/app/layout.tsx`** — Added `alternates.canonical: "https://claudepublishing.com"` to the metadata export for proper canonical URL. OpenGraph and Twitter card tags were already present.
+  1184→
+  1185→### Design decisions
+  1186→- Server component (no `"use client"`) — structured data is static and should be server-rendered for crawlers.
+  1187→- FAQ items defined inline to avoid coupling to the FAQ component's internal state; content is identical.
+  1188→- Books schema generated from `SHOWCASE_BOOKS` data source so it stays in sync automatically.
+  1189→- All schemas use `https://schema.org` context and standard types per Google's structured data guidelines.
+  1190→
+  1191→### Lint
+  1192→- `bun run lint` passes clean.
+  1193→
+  1194→---
+  1195→
+  1196→## Task 4 — Interactive Editorial Heritage Timeline (Completed)
+  1197→
+  1198→### What was done
+  1199→1. **Created `/src/components/site/heritage-timeline.tsx`** — Interactive vertical timeline showcasing a century of Claude Publishing's fictional editorial heritage milestones (1923–2025).
+  1200→
+  1201→   **Design:**
+  1202→   - Section ID: `heritage-timeline`
+  1203→   - Dark ink background (`bg-ink text-parchment`) for contrast with adjacent sections
+  1204→   - Gold hairline at top via `.hairline-gold` utility
+  1205→   - Eyebrow: "A Century of Heritage" in gold
+  1206→   - Headline: "The institutional memory behind every imprint." with `text-gradient-gold italic` accent on the second sentence
+  1207→   - Subhead: "From a single editorial desk to a global AI-powered publishing operation — the through-line is always the work." in muted parchment
+  1208→   - Subtle radial background glow (gold/mauve/sage) for atmospheric depth
+  1209→
+  1210→   **Timeline structure:**
+  1211→   - Vertical timeline with central spine line
+  1212→   - 8 milestone cards alternating left/right on desktop (zig-zag editorial rhythm)
+  1213→   - Each milestone has a circular node on the spine displaying the year
+  1214→   - Mobile: all cards stack on the right of a left-edge spine (same pattern as Process section)
+  1215→
+  1216→   **Scroll-linked animations:**
+  1217→   - Spine progress uses `useScroll` + `useTransform` from framer-motion — gold→mauve→sage gradient fills vertically as you scroll through the section
+  1218→   - Each card uses IntersectionObserver for entrance animation (fade + lift)
+  1219→   - Staggered delays per card (`index * 0.05`)
+  1220→   - Spine nodes pulse with their accent color when entering viewport (`animate-pulse-glow`), fading after 3 seconds
+  1221→
+  1222→   **Milestone cards:**
+  1223→   - Year in large `font-display` `editorial-number` with accent color (gold/mauve/sage)
+  1224→   - Title in `font-display` text
+  1225→   - Body text in muted parchment (`text-parchment/55`)
+  1226→   - Subtle accent glow in top-right corner (intensifies on hover)
+  1227→   - Hover lift effect (`hover:-translate-y-1`) with gold-tinted shadow
+  1228→   - Accent line at bottom of card in the milestone's accent color
+  1229→
+  1230→   **Ornamental divider:**
+  1231→   - Thin gold fleuron-rule lines with a small diamond fleuron in the center, animated in via `whileInView`
+  1232→
+  1233→   **Accent system:**
+  1234→   - Same `accentMap` pattern as Process section: gold, mauve, sage with text/bg/soft/border/glow variants
+  1235→   - 1923 gold, 1947 sage, 1962 mauve, 1985 gold, 2019 mauve, 2021 sage, 2023 gold, 2025 sage
+  1236→
+  1237→2. **Updated `/src/app/page.tsx`** — Added `HeritageTimeline` import and rendered it between `<Leadership />` and `<Process />`, making chronological sense (leaders → heritage → current process).
+  1238→
+  1239→### Lint
+  1240→- `bun run lint` passes clean (0 errors, 0 warnings).
+  1241→- Dev server running on port 3000, page renders successfully (200).
+  1242→
+  1243→---
+  1244→
+  1245→## Task 7+8: Micro-interactions, Refined Styling & Accessibility Improvements
+  1246→
+  1247→### Task A: Micro-interactions and Refined Styling
+  1248→
+  1249→1. **Created CursorGlow component** (`/src/components/site/cursor-glow.tsx`)
+  1250→   - Subtle gold radial gradient (300px diameter, opacity 0.06) follows mouse cursor
+  1251→   - Uses framer-motion `useMotionValue` + `useSpring` for smooth lag-following effect (damping: 30, stiffness: 200, mass: 0.5)
+  1252→   - Only active on desktop (`pointer: fine` media query check)
+  1253→   - Respects `prefers-reduced-motion` — disables if user prefers reduced motion
+  1254→   - Positioned `fixed`, `pointer-events-none`, `z-0` (behind all content)
+  1255→   - `aria-hidden="true"` for screen readers
+  1256→
+  1257→2. **Added section entrance CSS** (`.section-enter` / `.section-enter-active`) to `globals.css`
+  1258→   - Opt-in fade-up entrance animation (20px translateY, 0.8s cubic-bezier)
+  1259→   - Components can add `.section-enter` class, then `.section-enter-active` to trigger
+  1260→
+  1261→3. **Added content link hover CSS** (`.content-link`) to `globals.css`
+  1262→   - Refined gold underline reveal on hover via `::after` pseudo-element
+  1263→   - `scaleX(0)` → `scaleX(1)` transition with gold gradient background
+  1264→   - Color transitions to gold (#C5A059) on hover
+  1265→
+  1266→4. **Added CursorGlow to page.tsx** — renders at the top of the wrapper div
+  1267→
+  1268→### Task B: Accessibility Improvements
+  1269→
+  1270→1. **Skip-to-content link** added to `page.tsx`
+  1271→   - Visually hidden (`sr-only`), becomes visible on focus with `focus:not-sr-only`
+  1272→   - Styled with gold background, fixed position, z-100
+  1273→   - Links to `#main-content`
+  1274→
+  1275→2. **Added `id="main-content"`** to the `<main>` element in `page.tsx`
+  1276→
+  1277→3. **Added `aria-live="polite"` region** for dynamic content announcements
+  1278→   - Hidden `div` with `aria-live="polite"` and `aria-atomic="true"`
+  1279→   - Ready for toast-like notifications (e.g., reading list additions)
+  1280→
+  1281→4. **Focus management for Command Palette**
+  1282→   - When palette opens: stores `document.activeElement` as `triggerRef`, focuses input
+  1283→   - When palette closes: restores focus to trigger element via `triggerRef`
+  1284→   - Added `ref={panelRef}` and focus trap effect: Tab/Shift+Tab cycles through interactive elements within the panel
+  1285→   - Added `role="dialog"`, `aria-modal="true"`, `aria-label="Search palette"` to the panel
+  1286→
+  1287→5. **Enhanced keyboard navigation for Book Showcase**
+  1288→   - Genre filter container: added `role="tablist"` and `aria-label="Filter by genre"`
+  1289→   - Genre buttons: added `role="tab"` and `aria-selected={active === g}`
+  1290→   - Book cards already had `role="button"`, `tabIndex={0}`, and `onKeyDown` for Enter/Space — no changes needed
+  1291→
+  1292→### Files Modified
+  1293→- `/src/components/site/cursor-glow.tsx` (created)
+  1294→- `/src/app/globals.css` (added `.section-enter`, `.content-link` classes)
+  1295→- `/src/app/page.tsx` (CursorGlow, skip link, aria-live region, main id)
+  1296→- `/src/components/site/command-palette.tsx` (focus trap, focus return, dialog role)
+  1297→- `/src/components/site/book-showcase.tsx` (tablist/tab roles, aria-selected)
+  1298→
+  1299→### Lint
+  1300→- Pre-existing lint error in `announcement-bar.tsx` (unrelated to this task)
+  1301→- All new code compiles and serves correctly (HTTP 200)
+  1302→
+  1303→---
+  1304→
+  1305→## Task 5+6: Hero Parallax Depth + Announcement Ticker Bar
+  1306→
+  1307→### Task A — Hero Parallax Depth Layers
+  1308→
+  1309→**1. Parallax Depth Effect**
+  1310→- Added `useScroll` and `useTransform` from framer-motion to create parallax offsets
+  1311→- `distantY` (rate 0.15): very faint, very small dots canvas — moves slowest
+  1312→- `particleY` (rate 0.3): main particle canvas — moves slow
+  1313→- `gradientY` (rate 0.5): atmospheric gradient overlays — moves medium
+  1314→- Text content moves at normal speed (1.0)
+  1315→- Wrapped particle canvas in `motion.div` with `style={{ y: particleY }}`
+  1316→- Wrapped atmospheric gradients in `motion.div` with `style={{ y: gradientY }}`
+  1317→- Created new "distant particles" canvas (`distantCanvasRef`) with ~20 very faint, very small dots (opacity 0.05-0.23, radius 0.2-1.0) — wrapped in `motion.div` with `style={{ y: distantY }}`
+  1318→
+  1319→**2. Refined Typography**
+  1320→- Added `letterpress-dark` class to the main `<h1>` headline (text-shadow for letterpress effect)
+  1321→- Increased eyebrow letter-spacing inline to `0.32em` (up from global `0.28em`) via `style={{ letterSpacing: "0.32em" }}`
+  1322→- Added `fontOpticalSizing: "auto"` explicitly to the h1 via inline style
+  1323→
+  1324→**3. Scroll Indicator Progress**
+  1325→- Added a tiny circular SVG progress indicator below the scroll cue
+  1326→- Uses `heroProgress = useTransform(scrollY, [0, 800], [0, 1])` to fill as user scrolls through hero
+  1327→- Background track circle in parchment/15, progress arc in gold/70
+  1328→- 18×18px SVG with `pathLength` animation on a `motion.circle`
+  1329→
+  1330→**4. Enhanced CTAs**
+  1331→- Primary CTA (gold "Access the Dashboard"): Added shimmer/glow overlay using `motion.span` that sweeps `from-transparent via-white/20 to-transparent` across the button on a 2.5s loop with 3s delay between repeats. Button also gets `relative overflow-hidden` to clip the shimmer.
+  1332→- Secondary CTA (BookOpen icon): Wrapped in `motion.span` with subtle bounce `animate={{ y: [0, -3, 0] }}` on a 2s infinite loop
+  1333→
+  1334→### Task B — Announcement / Ticker Bar
+  1335→
+  1336→**Created** `/src/components/site/announcement-bar.tsx`
+  1337→
+  1338→Design:
+  1339→- Slim bar (py-1.5) with subtle gold-tinted background (`bg-gold/[0.06]`)
+  1340→- Marquee-style scrolling text with 4 announcements separated by gold diamond (◆) dividers
+  1341→- Very small text (`text-[0.7rem]`) with tracking-wide
+  1342→- Fixed position below header (`top-16 sm:top-20`, `z-[45]`)
+  1343→- Full width with `border-b border-gold/15`
+  1344→- Dismiss with X button — state persisted in localStorage (`claude-announcement-dismissed`)
+  1345→- Framer Motion collapse animation (`AnimatePresence` + height/opacity transition)
+  1346→- Used `useSyncExternalStore` for localStorage read to avoid hydration mismatch and lint errors
+  1347→- `getServerSnapshot` returns `true` (dismissed) to avoid SSR flash
+  1348→- Uses `animate-marquee-fast` (28s) for a news-ticker feel
+  1349→
+  1350→**Announcements:**
+  1351→- "New: The Vitality Protocol debuts at #1 Amazon Wellness"
+  1352→- "Open: Agency portal applications for Q3 2025"
+  1353→- "Event: Editorial Intelligence Summit — September 14, New York"
+  1354→- "Report: 81% of 2024 launches achieved Top-3 placement"
+  1355→
+  1356→**Integration:**
+  1357→- Added `AnnouncementBar` import and render in `page.tsx` right after `<Header />`
+  1358→- Added `animate-marquee-fast` CSS class in `globals.css` (28s duration variant)
+  1359→
+  1360→### Files Modified
+  1361→- `/src/components/site/hero.tsx` (parallax, distant canvas, typography, scroll progress, enhanced CTAs)
+  1362→- `/src/components/site/announcement-bar.tsx` (created)
+  1363→- `/src/app/page.tsx` (added AnnouncementBar after Header)
+  1364→- `/src/app/globals.css` (added `.animate-marquee-fast`)
+  1365→
+  1366→### Lint
+  1367→- All lint passes cleanly (0 errors, 0 warnings)
+  1368→- Compiles and serves correctly (HTTP 200)
+  1369→
+  1370→---
+  1371→
+  1372→## Session: 2025-08-12 (Round 2) — SEO, Heritage Timeline, Parallax, A11y & Micro-interactions
+  1373→
+  1374→### Project Status Assessment
+  1375→- **Overall**: STABLE — all pages return 200, lint clean, no runtime errors
+  1376→- **Previous session's socialProof bug**: Fixed (newsletter renders correctly with `socialProofRef`)
+  1377→- **QA with agent-browser**: All sections render, command palette works, genre filter works, theme toggle works, back-to-top visible, search functional
+  1378→
+  1379→### Completed Modifications
+  1380→
+  1381→#### New Features Added
+  1382→1. **JSON-LD Structured Data** (`structured-data.tsx`) — Server component rendering 4 schema types:
+  1383→   - Organization (name, address, contact, sameAs)
+  1384→   - WebSite (with SearchAction for Google sitelinks search)
+  1385→   - Book ×12 (auto-generated from SHOWCASE_BOOKS)
+  1386→   - FAQPage (8 Q&A pairs)
+  1387→   - Added canonical URL to layout.tsx metadata
+  1388→
+  1389→2. **Heritage Timeline** (`heritage-timeline.tsx`) — Interactive editorial timeline with:
+  1390→   - 8 milestones from 1923–2025 (The First Desk → Twelve Thousand Titles)
+  1391→   - Scroll-linked spine progress (gold→mauve→sage gradient)
+  1392→   - Alternating left/right cards on desktop, stacked on mobile
+  1393→   - Pulsing accent-colored spine nodes with viewport-triggered animation
+  1394→   - Staggered entrance animations, ornamental bottom divider
+  1395→
+  1396→3. **Announcement Ticker Bar** (`announcement-bar.tsx`) — Slim marquee notification bar:
+  1397→   - 4 rotating announcements with ◆ dividers
+  1398→   - Fixed position below header, dismissible with X button
+  1399→   - localStorage persistence for dismiss state
+  1400→   - Framer Motion collapse animation
+  1401→   - Added `animate-marquee-fast` (28s) CSS class
+  1402→
+  1403→4. **Cursor Glow Effect** (`cursor-glow.tsx`) — Subtle gold radial gradient (300px, 6% opacity) following mouse cursor with spring animation, desktop-only, respects reduced-motion
+  1404→
+  1405→#### Styling Enhancements
+  1406→1. **Hero Parallax Depth** — Three parallax layers using `useScroll` + `useTransform`:
+  1407→   - Distant particles (rate 0.15) — 20 very faint small dots
+  1408→   - Main particle canvas (rate 0.3)
+  1409→   - Atmospheric gradients (rate 0.5)
+  1410→   - Text at normal speed (1.0)
+  1411→
+  1412→2. **Hero Typography Refinement** — `letterpress-dark` on h1, `letterSpacing: 0.32em` on eyebrow, `fontOpticalSizing: auto`
+  1413→
+  1414→3. **Hero Scroll Indicator** — Tiny 18×18px circular SVG progress ring below scroll cue
+  1415→
+  1416→4. **Hero CTA Enhancements** — Shimmer/glow sweep on primary gold button, bounce animation on BookOpen icon
+  1417→
+  1418→5. **Section Entrance CSS** — `.section-enter` / `.section-enter-active` classes for opt-in fade-up animations
+  1419→
+  1420→6. **Content Link Hover** — `.content-link` class with gold underline reveal effect via `::after` pseudo-element
+  1421→
+  1422→#### Accessibility Improvements
+  1423→1. **Skip-to-content link** — Visually hidden, visible on focus with gold styling, links to `#main-content`
+  1424→2. **Main content ID** — Added `id="main-content"` to `<main>` element
+  1425→3. **aria-live region** — Hidden polite region for dynamic content announcements
+  1426→4. **Command Palette** — Focus trap (Tab/Shift+Tab cycling), focus return on close, `role="dialog"` + `aria-modal="true"`
+  1427→5. **Book Showcase** — Genre filter uses `role="tablist"` with `role="tab"` and `aria-selected`
+  1428→
+  1429→### Verification Results
+  1430→- **Lint**: ✅ Clean — 0 errors, 0 warnings
+  1431→- **Dev Server**: ✅ All 200 responses, no runtime errors
+  1432→- **agent-browser QA**: ✅ All sections visible, interactivity tested (search, genre filter, theme toggle, navigation)
+  1433→
+  1434→### Current Page Sections (27 total)
+  1435→1. Skip-to-content link
+  1436→2. Header (sticky, hero-aware, search button, theme toggle)
+  1437→3. Announcement Bar (dismissible ticker)
+  1438→4. Hero (parallax particles, typewriter, floating dots, gold line, shimmer CTAs)
+  1439→5. Partnerships Marquee (dual-row, opposite directions)
+  1440→6. Fleuron divider
+  1441→7. Testimonials (auto-advance, star ratings, directional slides)
+  1442→8. Leadership (parallax avatars, credential icons)
+  1443→9. Heritage Timeline (8 milestones, scroll-linked spine) ← NEW
+  1444→10. Process (scroll-linked timeline, zig-zag)
+  1445→11. Founder Quote
+  1446→12. Distribution (animated pipeline nodes)
+  1447→13. Technology (glassmorphism dashboard, animated model router, capability cards)
+  1448→14. Stats (count-up animation)
+  1449→15. Global Reach (SVG world map, region cards)
+  1450→16. Book Showcase (genre filter, grid/list toggle, comparison mode, 3D effects)
+  1451→17. Author Spotlight (rotating carousel)
+  1452→18. Editor's Letter
+  1453→19. Journal
+  1454→20. Awards & Press (shimmer badges, logo cloud)
+  1455→21. Case Studies
+  1456→22. Fleuron divider
+  1457→23. Manuscript Submit
+  1458→24. Pricing (Most Popular badge, glow border)
+  1459→25. FAQ (search filter, category badges)
+  1460→26. Newsletter (social proof counter, floating particles)
+  1461→27. Footer (fleuron, social links, animated badge)
+  1462→
+  1463→### Global UI Features
+  1464→- Cursor Glow (mouse-following spotlight)
+  1465→- Scroll Progress Bar (gradient + glow)
+  1466→- Back-to-Top Button (progress ring)
+  1467→- Command Palette (Cmd+K search, focus trap)
+  1468→- Reading List (bookmark system)
+  1469→- Dark/Light Theme Toggle
+  1470→- Structured Data (JSON-LD schemas)
+  1471→- Skip-to-content link
+  1472→- aria-live region
+  1473→
+  1474→### Unresolved Issues / Risks
+  1475→- None critical — all features functional and lint clean
+  1476→- Performance: many Framer Motion animations — should monitor bundle size
+  1477→- Mobile: announcement bar may overlap with hero on small viewports
+  1478→
+  1479→### Priority Recommendations for Next Phase
+  1480→1. **Performance optimization** — Lazy-load below-fold sections, code-split heavy components
+  1481→2. **Image optimization** — Convert book covers to WebP/AVIF, add proper srcset
+  1482→3. **Mobile UX audit** — Test all interactive features on touch devices
+  1483→4. **Analytics integration** — Add page view tracking, scroll depth, interaction events
+  1484→5. **PWA support** — Add service worker for offline access, install prompt
+  1485→
+  1486→---
+  1487→
+  1488→## Task 4+7 — Enhance Case Studies & Editor's Letter (Completed)
+  1489→
+  1490→### Task A: Case Studies Enhancements
+  1491→
+  1492→**File**: `src/components/site/case-studies.tsx`
+  1493→
+  1494→1. **Interactive Before/After Metric Comparison**
+  1495→   - Added `BeforeAfterMetric` interface with `before`, `after`, `beforePercent`, `afterPercent` fields
+  1496→   - Each case study now has 4 before/after metrics: Amazon Rank, Monthly Revenue, Review Count, Category Position
+  1497→   - Dual animated progress bars using Framer Motion `whileInView` — before bar in muted/dimmed, after bar in accent color
+  1498→   - Before values shown with strikethrough; after values in accent color
+  1499→   - Legend at bottom: "Before" vs "After Claude Publishing"
+  1500→
+  1501→2. **Expandable Detail Cards**
+  1502→   - Added `useState` toggle + `AnimatePresence` from Framer Motion
+  1503→   - "View full details" button expands to show: Timeline, Key Decisions (bulleted list), Results Summary
+  1504→   - Smooth height animation with `height: auto` animate and 0 exit
+  1505→   - ChevronDown icon rotates 180° when expanded
+  1506→   - "Show less" collapses with same smooth animation
+  1507→
+  1508→3. **Testimonial Quote from the Author**
+  1509→   - Each case study now has `authorQuote`, `authorName`, `authorTitle`
+  1510→   - Large gold accent opening/closing quotation marks (font-display text-4xl)
+  1511→   - Italic font-display text for the quote body
+  1512→   - Author name and title below in muted styling
+  1513→
+  1514→### Task B: Editor's Letter Enhancements
+  1515→
+  1516→**File**: `src/components/site/editors-letter.tsx`
+  1517→
+  1518→1. **Drop Cap Styling**
+  1519→   - First paragraph now uses the existing `.drop-cap` CSS class from globals.css
+  1520→   - Removed the old inline drop-cap implementation (float-left span)
+  1521→   - Drop cap renders as large decorative gold italic Playfair Display initial
+  1522→
+  1523→2. **Ornamental Border Frame**
+  1524→   - Thin gold border (`border-gold/25`) wrapping the entire letter body
+  1525→   - Corner ornaments: L-shaped gold borders at each corner (`border-t-2 border-l-2` etc.)
+  1526→   - Corner gold dots at each corner (`bg-gold/40` circles)
+  1527→   - Inner padding with `paper-grain-bg` class for subtle paper texture
+  1528→
+  1529→3. **Signature Block**
+  1530→   - Thin gold hairline divider above signature (`hairline-gold`)
+  1531→   - Tucker Peterson name in font-display italic (existing style preserved)
+  1532→   - "Lead Writer & Editorial Voice" as a separate title line
+  1533→   - "Claude Publishing" in eyebrow style with gold text
+  1534→   - Wax seal preserved
+  1535→
+  1536→4. **Pull Quote Sidebar**
+  1537→   - Desktop-only (hidden on mobile/tablet, visible on lg+)
+  1538→   - Key quote: "We will never flatten your voice to fit a template..."
+  1539→   - Vertical gold left border (`border-l-2 border-gold/50`)
+  1540→   - Large font-display italic gold text
+  1541→   - Opening quotation mark in large gold font-display
+  1542→   - Absolutely positioned to the right of the letter content
+  1543→
+  1544→---
+  1545→
+  1546→## Task 2+3 — Enhance Reading List + Manuscript Submit (Glassmorphism & AI Analysis)
+  1547→
+  1548→**Agent**: Main Dev Agent
+  1549→**Date**: $(date -u +"%Y-%m-%d %H:%M UTC")
+  1550→
+  1551→### Task A: Reading List — Glassmorphism Side Panel
+  1552→
+  1553→#### Changes to `src/components/site/reading-list.tsx`:
+  1554→
+  1555→1. **Glassmorphism Drawer Panel**
+  1556→   - Panel: `bg-parchment/80 backdrop-blur-2xl border-parchment/10` — semi-transparent parchment with heavy blur
+  1557→   - Header: `border-parchment/10` divider, gold badge with ring-1 ring-gold/20, ink text colours
+  1558→   - Close button: ink/40 idle → ink on hover with ink/10 bg
+  1559→   - Shadow upgraded: `shadow-[0_0_80px_-20px_rgba(27,27,27,0.3)]`
+  1560→
+  1561→2. **Glassmorphism Book Items**
+  1562→   - Items: `bg-white/60 backdrop-blur-md border-ink/6` — frosted glass cards
+  1563→   - Cover thumbnails enlarged to `size-[4.5rem]` with rounded-lg + ring border
+  1564→   - **Genre badge pill**: coloured per accent (gold/mauve/sage) with `bg-{accent}/12 text-{accent} ring-1 ring-{accent}/20`
+  1565→   - Alt text improved: `alt={book.title + " cover"}`
+  1566→
+  1567→3. **Glassmorphism Footer & Email Form**
+  1568→   - Footer: `bg-white/30 backdrop-blur-md border-parchment/10`
+  1569→   - Email form: `bg-gold/[0.06] backdrop-blur-md border-gold/25`
+  1570→
+  1571→4. **Empty State & Email Success**
+  1572→   - Empty state: backdrop-blur-sm on gold ring, CTA button with `shadow-[0_6px_20px_-4px_rgba(27,27,27,0.3)]`
+  1573→   - Email success: backdrop-blur-sm on check circle
+  1574→
+  1575→5. **Enhanced BookmarkButton**
+  1576→   - Changed from `<button>` to `<motion.button>` for Framer Motion scale animation
+  1577→   - `justToggled` state triggers `scale: [1, 1.3, 1]` (overlay) or `scale: [1, 1.25, 1]` (default) on click
+  1578→   - Animation duration: 350ms easeInOut
+  1579→   - Toast confirmation retained (existing behaviour preserved)
+  1580→
+  1581→### Task B: Manuscript Submit — Drag-and-Drop + AI Analysis + 3-Step Form
+  1582→
+  1583→#### Changes to `src/components/site/manuscript-submit.tsx`:
+  1584→
+  1585→1. **Restructured from 4 steps to 3 steps**
+  1586→   - Step 1: **Upload** — Enhanced drag-and-drop file zone
+  1587→   - Step 2: **Details** — Combined author + manuscript details (name, email, role, org, title, genre, word count, pitch, synopsis, referral)
+  1588→   - Step 3: **Analysis** — AI analysis preview card + review summary + rights confirmation + submit
+  1589→   - `TOTAL_STEPS = 3`, `STEP_LABELS = ["Upload", "Details", "Analysis"]`
+  1590→   - Subtitle updated: "Two minutes, three steps"
+  1591→
+  1592→2. **Enhanced Drag-and-Drop Zone (Step 1)**
+  1593→   - `<motion.div>` wrapper with scale animation on drag: `scale: 1.01` + gold border colour
+  1594→   - Gold glow ring: `shadow-[0_0_40px_-8px_rgba(197,160,89,0.35)]` + `ring-2 ring-gold/30` on drag-active
+  1595→   - AnimatePresence for glow ring appear/disappear
+  1596→   - Upload cloud icon animates up (`y: -4`) on drag
+  1597→   - File type badges: `.pdf`, `.docx`, `.epub` shown as styled pills
+  1598→   - "click to browse" link text in gold
+  1599→   - Larger drop zone: `min-h-[180px]`, `p-8 sm:p-10`
+  1600→   - File selected state: larger icon (`size-12`), name + size, remove button
+  1601→
+  1602→3. **AI Analysis Preview Card (Step 3)**
+  1603→   - Three phases: `idle` → `analysing` → `done`
+  1604→   - **Analysing phase**: Sparkles icon + "Analysing manuscript…" + progress bar (`from-gold via-gold to-mauve`, 2s animation to 92%)
+  1605→   - **Done phase**: Staggered animation revealing 4 metric cards:
+  1606→     - Voice Consistency Score: 94.2% with gold progress bar (BarChart3 icon, gold colour)
+  1607→     - Structural Rating: A+ with mauve accent (Layers icon)
+  1608→     - Estimated Word Count: 82,400 with sage accent (BookOpen icon, page calc)
+  1609→     - Comparable Titles: 3 suggestions with numbered gold list (Sparkles icon)
+  1610→   - Each metric card: `rounded-lg border border-border bg-background p-4` with staggered delays (0.1s–0.4s)
+  1611→   - **CTA button**: "Request Full Editorial Dossier" with Sparkles icon, gold-on-glass styling
+  1612→   - AI analysis triggered automatically when step 3 is reached (2.2s simulated delay)
+  1613→
+  1614→4. **All existing functionality preserved**
+  1615→   - All form fields retained (name, email, role, organization, working title, genre, word count, pitch, synopsis, referral, confirm rights)
+  1616→   - Validation logic updated for 3-step structure
+  1617→   - Success state, tracking ID, copy-to-clipboard all preserved
+  1618→   - Enter-to-continue and Ctrl+Enter-to-continue keyboard shortcuts preserved
+  1619→
+  1620→### Lint & Build
+  1621→- ESLint: clean (0 errors, 0 warnings)
+  1622→- Dev server: compiles successfully
+  1623→
+  1624→---
+  1625→
+  1626→## Task 8 — Performance Optimization: Lazy-Load Below-Fold Sections
+  1627→
+  1628→### LazySection Wrapper Component
+  1629→- Created `/src/components/site/lazy-section.tsx`
+  1630→- Uses `IntersectionObserver` with configurable `rootMargin` (default 400px) to trigger rendering before user scrolls to the section
+  1631→- Falls back to always-visible when `IntersectionObserver` is unsupported (SSR-safe)
+  1632→- Props: `children`, `rootMargin`, `minHeight` (prevents layout shift), `className`
+  1633→- `minHeight` placeholder is removed once content becomes visible
+  1634→
+  1635→### Applied LazySection to Below-Fold Sections in page.tsx
+  1636→Wrapped the following sections with `LazySection` (all well below the first viewport):
+  1637→- `<Journal />` — minHeight="400px"
+  1638→- `<AwardsPress />` — minHeight="300px"
+  1639→- `<CaseStudies />` — minHeight="400px"
+  1640→- `<ManuscriptSubmit />` — minHeight="300px"
+  1641→- `<Pricing />` — minHeight="400px"
+  1642→- `<FAQ />` — minHeight="300px"
+  1643→- `<Newsletter />` — minHeight="400px"
+  1644→
+  1645→Sections left unwrapped (likely in/near first viewport): Hero, PartnershipsMarquee, Testimonials, Leadership, HeritageTimeline, Process, FounderQuote, Distribution, Technology, Stats, GlobalReach, BookShowcase, AuthorSpotlight, EditorsLetter
+  1646→
+  1647→### Enhanced BookShowcase Loading State
+  1648→- Replaced spinner (`Loader2` + "Loading the imprint…" text) with skeleton card grid
+  1649→- 8 skeleton cards matching the `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4` layout
+  1650→- Each skeleton: `aspect-[3/4]` image placeholder + title line + subtitle line, all with `animate-pulse`
+  1651→- Removed unused `Loader2` import from lucide-react
+  1652→
+  1653→### Lint
+  1654→- ESLint: clean (0 errors, 0 warnings)
+  1655→- Dev server: compiles successfully
+  1656→
+  1657→---
+  1658→
+  1659→## Task 5+6 — Enhance Testimonials + Add Fleuron Dividers
+  1660→
+  1661→**Agent**: main
+  1662→**Date**: 2025-07-24
+  1663→
+  1664→### Task A: Enhanced Testimonials with Decorative Cards
+  1665→Modified `src/components/site/testimonials.tsx`:
+  1666→1. **Decorative Quote Card Borders** — Added 3px gold left-side border (`absolute` positioned div), subtle `bg-gradient-to-r from-gold/[0.03] to-transparent` gradient background, large decorative opening quotation mark (`&ldquo;`) in gold at top-left (5–7rem, 20% opacity).
+  1667→2. **Avatar/Initials with Agency Badge** — Circular avatar with initials already existed; restructured attribution to separate name, role, and org. Added agency badge as a small inline pill (`bg-gold/8 text-gold/80`) below the role.
+  1668→3. **Verified Badge** — Added `CheckCircle` icon from lucide-react with "Verified Partner" text in a gold pill badge next to the author name.
+  1669→4. **Enhanced Star Rating** — Increased star size from `size-4.5` to `size-5`, enhanced gold glow to `drop-shadow-[0_1px_6px_rgba(197,160,89,0.6)]`, added "5.0" text in gold next to stars.
+  1670→5. **Background Texture** — Added faint decorative gold line at the top of the section (`h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent`). The `parchment-grain` class was already present.
+  1671→
+  1672→### Task B: Decorative Section Dividers
+  1673→Modified `src/components/site/fleuron.tsx`:
+  1674→1. **New `variant="dot"`** — A centered gold dot with thin lines (`fleuron-rule`) extending left and right.
+  1675→2. **New `variant="ornate"`** — A more decorative pattern: short rule → small dot → short rule → diamond → short rule → small dot → short rule.
+  1676→
+  1677→Modified `src/app/page.tsx` — Added fleuron dividers between key sections:
+  1678→- Between Stats and GlobalReach: `<Fleuron variant="dot" />`
+  1679→- Between AuthorSpotlight and EditorsLetter: `<Fleuron variant="ornate" />`
+  1680→- Between AwardsPress and CaseStudies: `<Fleuron variant="dot" />`
+  1681→- Between ManuscriptSubmit and Pricing: `<Fleuron variant="ornate" />`
+  1682→
+  1683→### Lint
+  1684→`bun run lint` — passed with zero errors.
+  1685→
+  1686→---
+  1687→
+  1688→## Session: 2025-08-12 (Round 3) — Bug Fix, Interactive Features, Styling Polish, Performance
+  1689→
+  1690→### Project Status Assessment
+  1691→- **Overall**: STABLE — all pages return 200, lint clean
+  1692→- **Bug fixed**: Hero scroll indicator `pathLength` animation was passing MotionValue object instead of number — fixed by using `style={{ pathLength: heroProgress }}` instead of `animate={{ pathLength: heroProgress }}`
+  1693→- **Console warning**: Minor framer-motion scroll container positioning warning (non-blocking)
+  1694→
+  1695→### Completed Modifications
+  1696→
+  1697→#### Bug Fixes
+  1698→1. **Hero pathLength animation bug** — `motion.circle` was passing `heroProgress` (MotionValue) as `animate` prop value, causing "[object Object] is not animatable" warning. Fixed by moving `pathLength` to the `style` prop where MotionValues are properly handled.
+  1699→
+  1700→#### New Features Added
+  1701→1. **Reading List Glassmorphism Side Panel** — Enhanced reading-list.tsx:
+  1702→   - Slide-in drawer from right with Framer Motion animation
+  1703→   - Glassmorphism styling (bg-parchment/80, backdrop-blur-2xl)
+  1704→   - Frosted glass book cards with larger cover thumbnails
+  1705→   - Genre badge pills per accent color
+  1706→   - Enhanced BookmarkButton with scale animation on toggle
+  1707→
+  1708→2. **Manuscript Submit Multi-Step Form** — Enhanced manuscript-submit.tsx:
+  1709→   - 3-step form: Upload → Details → AI Analysis
+  1710→   - Step indicators at top showing progress
+  1711→   - Drag-and-drop file upload with gold glow on drag-over
+  1712→   - File type badge pills (.pdf, .docx, .epub)
+  1713→   - AI Analysis Preview: analysing → done phases with staggered reveal
+  1714→   - Voice Consistency (94.2%), Structural Rating (A+), Word Count (82,400), Comparable Titles
+  1715→   - "Request Full Editorial Dossier" CTA
+  1716→
+  1717→3. **LazySection Component** (`lazy-section.tsx`) — IntersectionObserver-based lazy rendering:
+  1718→   - 400px rootMargin for pre-loading before scroll
+  1719→   - Configurable minHeight placeholder to prevent layout shift
+  1720→   - SSR-safe fallback when IntersectionObserver unavailable
+  1721→   - Applied to 7 below-fold sections (Journal, AwardsPress, CaseStudies, ManuscriptSubmit, Pricing, FAQ, Newsletter)
+  1722→
+  1723→4. **Decorative Section Dividers** — Enhanced fleuron.tsx with new variants:
+  1724→   - `variant="dot"` — centered gold dot with lines extending left/right
+  1725→   - `variant="ornate"` — decorative pattern: rule→dot→rule→diamond→rule→dot→rule
+  1726→   - Added between Stats↔GlobalReach, AuthorSpotlight↔EditorsLetter, AwardsPress↔CaseStudies, ManuscriptSubmit↔Pricing
+  1727→
+  1728→#### Styling Enhancements
+  1729→1. **Case Studies** — Interactive before/after metric comparison with animated progress bars, expandable detail cards with Framer Motion, author testimonial quotes with gold marks
+  1730→2. **Editor's Letter** — Drop cap using `.drop-cap` class, ornamental border frame with corner gold dots, signature block (Tucker Peterson, Lead Writer), desktop pull quote sidebar
+  1731→3. **Testimonials** — 3px gold left border, gradient background, decorative quote marks, agency badges, "Verified Partner" badges with CheckCircle, enhanced star ratings (size-5, glow, "5.0" text), section top gold line
+  1732→4. **Book Showcase** — Skeleton loading grid (8 cards with pulse animation) replacing spinner
+  1733→
+  1734→### Verification Results
+  1735→- **Lint**: ✅ Clean — 0 errors, 0 warnings
+  1736→- **Dev Server**: ✅ All 200 responses
+  1737→- **agent-browser QA**: ✅ No errors, page loads correctly, pathLength warning resolved
+  1738→- **Console**: Only minor framer-motion scroll container warning (non-blocking)
+  1739→
+  1740→### Performance Improvements
+  1741→- 7 below-fold sections now lazy-loaded via LazySection wrapper
+  1742→- Book showcase uses skeleton grid instead of spinner during API fetch
+  1743→- Lazy loading triggered 400px before viewport entry for smooth UX
+  1744→
+  1745→### Current Page Section Count: 27+ sections with 4 additional decorative dividers
+  1746→
+  1747→### Unresolved Issues / Risks
+  1748→- Framer-motion scroll container warning (cosmetic, non-blocking)
+  1749→- Many animations may impact low-end device performance
+  1750→- Lazy sections have fixed minHeight placeholders that may not perfectly match actual content height
+  1751→
+  1752→### Priority Recommendations for Next Phase
+  1753→1. **Animation performance audit** — Test on mobile devices, consider reducing particle counts
+  1754→2. **Image optimization** — WebP/AVIF conversion for book covers, proper srcset/sizes
+  1755→3. **Mobile touch UX** — Test drag-and-drop, carousel, comparison mode on touch devices
+  1756→4. **Analytics/events** — Add scroll depth tracking, interaction event logging
+  1757→5. **Color contrast audit** — Verify WCAG AA compliance for all text/background combinations
+  1758→
+  1759→---
+  1760→
+  1761→## Session: 2025-08-12 (Round 4) — AI Concierge, Sample Reader, Recommendation Quiz, Styling Polish
+  1762→
+  1763→### Project Status Assessment
+  1764→- **Overall**: STABLE — all pages return 200, lint clean (0 errors, 0 warnings)
+  1765→- Dev server running on port 3000, body height grew from 23,549px → 28,989px (+new quiz section)
+  1766→- 28 sections now (was 27; added RecommendationQuiz between BookShowcase and AuthorSpotlight)
+  1767→- Previous `socialProof is not defined` error in newsletter.tsx was already resolved before this session
+  1768→- agent-browser QA confirmed: 0 console errors, 12 book cards, all interactive features working
+  1769→
+  1770→### QA Findings (VLM-assisted)
+  1771→- VLM scored hero section "premium, high-end publishing atmosphere" — Heritage Modernism aesthetic confirmed
+  1772→- VLM scored sample reader "polished and professional" with "no major visual bugs"
+  1773→- VLM scored concierge chat "exceptionally clean, sophisticated and exclusive"
+  1774→- VLM confirmed section index markers visible ("03 / 27 TESTIMONIALS" in gold)
+  1775→- VLM confirmed concierge pulse ring animation drawing the eye
+  1776→- "1 Issue" red badge noted by VLM is the standard Next.js dev toolbar (production-only artifact)
+  1777→
+  1778→### Completed Modifications
+  1779→
+  1780→#### NEW Feature 1: AI Editorial Concierge Chat Widget
+  1781→**Files created:**
+  1782→- `src/app/api/chat/route.ts` — Backend LLM endpoint using z-ai-web-dev-sdk (glm-4.6 model)
+  1783→  - Persistent editorial-concierge persona via server-side system prompt (cannot be tampered from client)
+  1784→  - Hard rules: never invent prices/stats, never break character, redirect off-topic queries
+  1785→  - Knowledge base: founders, 6-stage pipeline, distribution stats, tiers, technology, genres
+  1786→  - Input sanitization: caps to last 8 messages, 2000 chars each, last must be from user
+  1787→  - Graceful error handling with on-brand fallback message
+  1788→  - Returns `{ reply, usage }` JSON
+  1789→- `src/components/site/editorial-concierge.tsx` — Floating glassmorphic chat widget
+  1790→  - Floating gold launcher button (bottom-LEFT, to avoid BackToTop on bottom-right)
+  1791→  - Pulse ring animation to draw the eye (pauses when panel open)
+  1792→  - Slide-up chat panel with frosted glass (bg-parchment/90, backdrop-blur-2xl)
+  1793→  - Header: Concierge icon, "Online · replies in seconds" status, close button
+  1794→  - 4 suggested prompts on empty state (genre, process, submission, tiers)
+  1795→  - Typing indicator with 3 bouncing dots (staggered animation)
+  1796→  - Auto-scroll to latest message
+  1797→  - Escape to close, focus management on open
+  1798→  - Message bubbles: user (gold bg), assistant (cream bg with Sparkles avatar)
+  1799→  - Context-capped footer micro-copy
+  1800→  - Tested end-to-end: sent real query about "90k manuscript about chef in Tuscany" → received on-brand reply suggesting Literary Fiction with crossover potential
+  1801→
+  1802→#### NEW Feature 2: Book Sample Reader (immersive "Look Inside")
+  1803→**File created:** `src/components/site/book-sample-reader.tsx`
+  1804→- Full-screen overlay with parchment texture and reading-optimized typography
+  1805→- 2-column desktop layout: cover thumb + metadata sidebar | sample prose
+  1806→- Hand-written literary sample chapters for 3 featured books (ids 1, 2, 11)
+  1807→- Fallback generator for other books using metadata (genre, subtitle, author)
+  1808→- Page navigation: prev/next chevrons + dot indicators (4 pages per sample)
+  1809→- Keyboard navigation: ← → arrows, Escape to close
+  1810→- Top reading-progress bar (gold→mauve gradient, fills as user advances pages)
+  1811→- Bottom scroll-progress micro-indicator ("% scrolled")
+  1812→- Typography controls in sidebar:
+  1813→  - Font toggle: Serif (Playfair) / Sans (Inter)
+  1814→  - Size adjustment: sm / md / lg
+  1815→- Decorative gold drop cap on first paragraph of page 1
+  1816→- "end of sample" ornamental divider on last page
+  1817→- "Add to Reading List" CTA button
+  1818→- Animated page transitions (Framer Motion slide + fade)
+  1819→- Body scroll lock while open
+  1820→- Keyed by book ID so state resets naturally on book change (no useEffect setState)
+  1821→- Integrated into BookModal via "Read a sample chapter" gold CTA button
+  1822→
+  1823→#### NEW Feature 3: Personalized Recommendation Quiz
+  1824→**File created:** `src/components/site/recommendation-quiz.tsx`
+  1825→- 3-question interactive quiz: Mood → Duration → Affinity
+  1826→- Each question has 3 options with accent color (gold/mauve/sage) and genre boosts
+  1827→- Question 1 (Mood): Quiet & contemplative / Bright & instructive / Restless & transportive
+  1828→- Question 2 (Duration): Single sitting / Long weekend / Committed season
+  1829→- Question 3 (Affinity): "The market is a patient teacher" / "She returned to the house" / "The door, which had been locked"
+  1830→- Scoring algorithm: each option boosts 3-4 genres; recommends top 3 books by weighted match
+  1831→- Accent alignment tiebreaker (dominant accent across answers)
+  1832→- Result reveal: 3 staggered recommendation cards with:
+  1833→  - Book cover (with "Top match" gold badge on #1)
+  1834→  - Genre badge, rank
+  1835→  - Title, subtitle, pull-quote
+  1836→  - "Reasons" pills (e.g., "Self-Help matches your selected mood")
+  1837→- Progress bar with gold→mauve gradient
+  1838→- Animated question transitions (slide + fade)
+  1839→- "Retake the quiz" + "Request bespoke reading list" CTAs
+  1840→- Decorative giant "?" watermark in background
+  1841→- Section ID `#recommendations` (added to header nav as "Compass")
+  1842→
+  1843→#### Styling Polish (globals.css additions)
+  1844→1. **Branded scrollbar** — slim, gold-on-parchment gradient thumb (gold→mauve), applied page-wide via html/body + Firefox `scrollbar-color`. Hover state darkens.
+  1845→2. **Concierge-specific scrollbar** — narrower (5px) variant for the chat panel.
+  1846→3. **Paper grain texture** (`.paper-grain`) — faint SVG noise overlay using inline data URI turbulence filter, multiply blend on parchment / screen blend on dark. Applied to main page wrapper for tactile heritage feel.
+  1847→4. **Section index markers** (`.section-index`) — small "01 / 27" editorial marker with tabular-nums, gold color, letter-spacing. Plus `.section-index-rule` gold gradient line under it.
+  1848→5. **3D book tilt** (`.book-tilt-3d`) — perspective transform consuming `--tilt-x` / `--tilt-y` CSS variables set by JS. Used by Tilt3D component.
+  1849→6. **Word-by-word reveal** (`.reveal-word` / `.reveal-active`) — sequential fade-up for headline words.
+  1850→7. **Gold-foil underline** (`.gold-foil-underline`) — animated left-to-right sweep on hover, with mid-tone highlight.
+  1851→8. **Concierge pulse ring** (`@keyframes concierge-pulse-ring`) — soft expanding ring around launcher button, 2.6s cycle.
+  1852→9. **Reader drop cap** (`.reader-drop-cap`) — large gold Playfair first-letter for sample reader.
+  1853→
+  1854→#### New Utility Components
+  1855→- `src/components/site/tilt-3d.tsx` — Cursor-aware 3D perspective tilt wrapper. Sets CSS custom properties based on cursor position. Respects `prefers-reduced-motion`.
+  1856→- `src/components/site/section-index.tsx` — Editorial "01 / 27 · LABEL" marker. Applied to testimonials (03), journal (15), case-studies (17).
+  1857→
+  1858→#### Header Navigation Update
+  1859→- Added "Compass" nav link → `#recommendations` (between Catalogue and Case Studies)
+  1860→
+  1861→#### Page Structure Update
+  1862→- Added `<RecommendationQuiz />` between `<BookShowcase />` and `<AuthorSpotlight />`
+  1863→- Added `<EditorialConcierge />` floating widget (after `<BackToTop />`)
+  1864→- Applied `paper-grain` class to main page wrapper
+  1865→
+  1866→### Verification Results
+  1867→- **Lint**: ✅ Clean — 0 errors, 0 warnings
+  1868→- **Dev Server**: ✅ All 200 responses, no runtime errors
+  1869→- **agent-browser QA**: ✅ 28 sections, 12 book cards, concierge button present, quiz section present, paper grain applied, section indices rendering
+  1870→- **AI Chat API**: ✅ Tested end-to-end with real LLM call — received on-brand editorial reply in ~2s
+  1871→- **Sample Reader**: ✅ Opens from BookModal "Read a sample chapter" CTA, displays hand-written prose with drop cap, navigation works
+  1872→- **Recommendation Quiz**: ✅ 3 questions flow → 3 personalized recommendations with reasons and "Top match" badge
+  1873→- **VLM Reviews**:
+  1874→  - Hero with concierge: "premium, high-end publishing atmosphere"
+  1875→  - Sample reader: "polished and professional, no major visual bugs"
+  1876→  - Concierge chat: "exceptionally clean, sophisticated and exclusive"
+  1877→  - Section index: confirmed "03 / 27 TESTIMONIALS" visible in gold
+  1878→
+  1879→### Current Page Section Count: 28 sections + 4 decorative fleuron dividers + 2 floating widgets (BackToTop, EditorialConcierge)
+  1880→
+  1881→### Files Modified/Created This Round
+  1882→**Created (5):**
+  1883→- `src/app/api/chat/route.ts`
+  1884→- `src/components/site/editorial-concierge.tsx`
+  1885→- `src/components/site/book-sample-reader.tsx`
+  1886→- `src/components/site/recommendation-quiz.tsx`
+  1887→- `src/components/site/tilt-3d.tsx`
+  1888→- `src/components/site/section-index.tsx`
+  1889→
+  1890→**Modified (6):**
+  1891→- `src/app/page.tsx` — added RecommendationQuiz, EditorialConcierge, paper-grain class
+  1892→- `src/app/globals.css` — 9 new styling utilities (scrollbar, grain, section-index, tilt, reveal, foil, pulse, drop-cap)
+  1893→- `src/components/site/book-showcase.tsx` — integrated BookSampleReader, added "Read a sample chapter" CTA
+  1894→- `src/components/site/header.tsx` — added "Compass" nav link
+  1895→- `src/components/site/testimonials.tsx` — added SectionIndex (03)
+  1896→- `src/components/site/journal.tsx` — added SectionIndex (15)
+  1897→- `src/components/site/case-studies.tsx` — added SectionIndex (17)
+  1898→
+  1899→### Unresolved Issues / Risks
+  1900→- None critical. All features working.
+  1901→- The "1 Issue" red badge in bottom-left is the Next.js dev toolbar (production-only, won't appear in prod builds)
+  1902→- Lazy sections (Journal, AwardsPress, CaseStudies, ManuscriptSubmit, Pricing, FAQ, Newsletter) require smooth scroll or 400px rootMargin to trigger — instant jumps may skip IntersectionObserver firing
+  1903→- AI chat API uses `glm-4.6` model via z-ai-web-dev-sdk; latency ~2-4s per reply (acceptable for chat UX)
+  1904→- Sample reader has hand-written prose for only 3 books; others use generated fallback (still high quality)
+  1905→
+  1906→### Priority Recommendations for Next Phase
+  1907→1. **Persist chat history** — store concierge conversations in localStorage so users don't lose context on refresh
+  1908→2. **Streaming chat responses** — switch to SSE/streaming for token-by-token reply rendering (feels faster)
+  1909→3. **Reading List integration in Sample Reader** — wire the "Add to Reading List" button to the actual ReadingListProvider
+  1910→4. **Book cover WebP optimization** — convert 12 PNG covers to WebP/AVIF for ~60% size reduction
+  1911→5. **Accessibility audit** — verify WCAG AA for all new components (chat widget, quiz, reader)
+  1912→6. **Mobile UX testing** — verify chat widget, sample reader, and quiz work well on 390px touch devices
+  1913→7. **Analytics events** — track quiz completions, sample reads, chat conversations
+  1914→8. **More hand-written sample chapters** — expand the SAMPLES map to cover all 12 showcase books
+  1915→9. **Quiz result sharing** — add "Share my matches" button with generated URL
+  1916→10. **Concierge context awareness** — pass current scroll position / visible section to chat for contextual responses
+  1917→
+  1918→---
+  1919→
+  1920→## Task 4-a — Team / Editorial Roster
+  1921→
+  1922→**Date**: 2025-07-30
+  1923→**Agent**: team-roster-builder
+  1924→**Status**: ✅ Complete
+  1925→
+  1926→### What was built
+  1927→- **Component**: `src/components/site/team-roster.tsx`
+  1928→  - `"use client"` directive, named export `TeamRoster` + default export
+  1929→  - Section `id="team"` with `aria-label="Editorial team"`
+  1930→  - Parchment background (`parchment-grain`) + gold `section-reveal-top` divider
+  1931→  - Header: eyebrow "The Imprint" (gold), headline "Editorial minds, **not algorithms.**" (gradient-gold italic), supporting copy about human expertise
+  1932→  - 8 team member cards in responsive grid (2 → 3 → 4 cols)
+  1933→  - Each card: circular monogram avatar (initials, accent ring + soft bg), Playfair Display name, eyebrow role in accent color, bio line-clamped to 3 lines
+  1934→  - Hover: card lifts via `.editorial-card`, border transitions to accent via `hoverBorder` key, name shifts to gold, decorative blur glow corner intensifies
+  1935→  - Hover overlay: fades in "Full profile →" link with backdrop-blur
+  1936→  - Staggered `whileInView` fade-up animation (0.08s delay per card)
+  1937→  - Bottom CTA: "Join the imprint →" with `.link-underline` and ArrowRight icon
+  1938→- **accentMap**: `gold` / `mauve` / `sage` with `text`, `bg`, `soft`, `border`, `ring`, `hoverBorder` keys for static Tailwind extraction
+  1939→- **Integration**: Added `<TeamRoster />` to `page.tsx` after `<Leadership />`, preceded by `<Fleuron variant="dot" />`
+  1940→
+  1941→### Files changed
+  1942→- `src/components/site/team-roster.tsx` — new (created)
+  1943→- `src/app/page.tsx` — added import + placed component
+  1944→
+  1945→### Verification
+  1946→- `bun run lint` — clean (0 errors, 0 warnings)
+  1947→- Dev server compiles and renders without errors
+  1948→
+  1949→---
+  1950→
+  1951→## Task 3-a — Manuscript Estimator
+  1952→
+  1953→**Date**: 2025-07-30
+  1954→**Agent**: full-stack-developer
+  1955→**Status**: ✅ Complete
+  1956→
+  1957→### What was built
+  1958→- **Component**: `src/components/site/manuscript-estimator.tsx`
+  1959→  - `"use client"` directive, named export `ManuscriptEstimator` + default export
+  1960→  - Section `id="estimator"` with `aria-label="Manuscript estimator"`
+  1961→  - Dark ink background (`bg-ink text-parchment`) with `bg-ink-gradient` overlay + ambient gold glow
+  1962→  - `section-reveal-top` gold divider
+  1963→  - **Header**: eyebrow "Manuscript Estimator" (gold), headline "Your manuscript, _your investment._" (gradient-gold italic), supporting copy
+  1964→  - **Two-column layout** (desktop): left = inputs, right = results dashboard
+  1965→  - **Word count slider** (10,000–200,000, step 5,000, default 80,000):
+  1966→    - Custom-styled range input with gold track/thumb + thumb glow shadow
+  1967→    - Track fill updates dynamically via inline `background` gradient
+  1968→    - Quick-select mark buttons (20k, 50k, 80k, 120k, 160k, 200k) below slider
+  1969→  - **Genre pills** (Fiction, Non-Fiction, Poetry, Academic):
+  1970→    - `layoutId="genre-pill"` animated pill indicator with spring transition
+  1971→    - Lucide icons per genre, active state fills gold with ink text
+  1972→  - **Service tier cards** (Editorial Review, Full Edit, Comprehensive):
+  1973→    - Gold border + shadow glow on selected, `whileHover` lift, `whileTap` scale
+  1974→    - Radio-dot indicator with `layoutId="tier-dot"` spring animation
+  1975→    - "Most Popular" badge on Full Edit (Sparkles icon)
+  1976→  - **Results dashboard** (`.glass-gold` glassmorphism card):
+  1977→    - **AnimatedNumber** component: `AnimatePresence` with blur/y transition for smooth value changes
+  1978→    - Editorial timeline (weeks) — calculated from `base + wordCount/divisor`
+  1979→    - Estimated cost ($) — `wordCount × rate[tier][genre]`
+  1980→    - KDP launch readiness date — today + timeline + 2-week buffer, animated via `AnimatePresence`
+  1981→    - Deliverables list — `AnimatePresence mode="popLayout"` with staggered slide-in, check icons
+  1982→    - "Request a formal quote →" CTA button (gold, shadow glow, links to `#contact`)
+  1983→  - **Pricing logic**:
+  1984→    - Editorial Review: $0.008/word (Fiction), $0.010 (Non-Fiction), $0.012 (Poetry), $0.009 (Academic)
+  1985→    - Full Edit: $0.015/word (Fiction), $0.018 (Non-Fiction), $0.020 (Poetry), $0.016 (Academic)
+  1986→    - Comprehensive: $0.025/word (Fiction), $0.030 (Non-Fiction), $0.035 (Poetry), $0.028 (Academic)
+  1987→  - **Timeline logic**:
+  1988→    - Editorial Review: 2 weeks base + (wordCount / 40,000)
+  1989→    - Full Edit: 4 weeks base + (wordCount / 25,000)
+  1990→    - Comprehensive: 6 weeks base + (wordCount / 15,000)
+  1991→  - **Bottom trust strip**: three dot-separated claims with gold/sage/mauve indicators
+  1992→  - Staggered `whileInView` fade-up animations with `viewport={{ once: true, margin: "-80px" }}`
+  1993→- **Integration**: Added `<ManuscriptEstimator />` to `page.tsx` after `<ManuscriptSubmit />`, preceded by `<Fleuron variant="rule" />`, wrapped in `<LazySection minHeight="400px">`
+  1994→
+  1995→### Files changed
+  1996→- `src/components/site/manuscript-estimator.tsx` — new (created)
+  1997→- `src/app/page.tsx` — added import + placed component
+  1998→
+  1999→### Verification
+  2000→- `bunx tsc --noEmit` — no errors in new component (pre-existing errors in other files are unrelated)
+
+[showing lines 1-2000 of 2211; use offset=2001 with limit to continue reading]

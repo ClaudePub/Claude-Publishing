@@ -38,13 +38,20 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Persist theme to localStorage + apply .dark class
+  useEffect(() => {
+    const stored = localStorage.getItem("cp-theme");
+    if (stored === "dark") setDark(true);
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("cp-theme", dark ? "dark" : "light");
   }, [dark]);
 
-  // When header is transparent and NOT scrolled (over hero),
-  // use light text; when scrolled with backdrop-blur, use
-  // theme-aware foreground.
+  // Hero is now light (parchment). When the header is transparent and
+  // NOT scrolled, we still want dark ink text against the parchment hero.
+  // Once scrolled, the header gets a backdrop-blur and uses theme tokens.
   const overHero = !scrolled;
 
   return (
@@ -63,7 +70,7 @@ export function Header() {
           aria-label="Claude Publishing — home"
         >
           <ClaudeLogo
-            variant={overHero ? "light" : dark ? "light" : "dark"}
+            variant={dark ? "light" : "dark"}
             size={34}
           />
         </a>
@@ -76,7 +83,7 @@ export function Header() {
               href={l.href}
               className={cn(
                 "relative px-3.5 py-2 text-sm font-medium transition-colors group",
-                overHero
+                dark
                   ? "text-parchment/70 hover:text-parchment"
                   : "text-foreground/75 hover:text-foreground"
               )}
@@ -93,8 +100,8 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
-          <SearchButton overHero={overHero} />
-          <ReadingListHeaderButton overHero={overHero} />
+          <SearchButton overHero={dark} />
+          <ReadingListHeaderButton overHero={dark} />
 
           <Button
             variant="ghost"
@@ -103,7 +110,7 @@ export function Header() {
             onClick={() => setDark((d) => !d)}
             className={cn(
               "hidden sm:inline-flex hover:bg-secondary/60",
-              overHero
+              dark
                 ? "text-parchment/70 hover:text-parchment"
                 : "text-foreground/70 hover:text-foreground"
             )}
@@ -115,12 +122,12 @@ export function Header() {
             asChild
             className={cn(
               "hidden sm:inline-flex rounded-full px-5 font-medium tracking-wide",
-              overHero
+              dark
                 ? "bg-gold text-ink hover:bg-gold/90"
                 : "bg-ink text-parchment hover:bg-ink/90"
             )}
           >
-            <a href="#dashboard">
+            <a href="/dashboard">
               Access the Dashboard
               <span className="ml-1 text-gold">→</span>
             </a>
@@ -131,7 +138,7 @@ export function Header() {
             size="icon"
             className={cn(
               "lg:hidden",
-              overHero ? "text-parchment" : "text-foreground"
+              dark ? "text-parchment" : "text-foreground"
             )}
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}

@@ -53,11 +53,22 @@ export function StructuredData() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Claude Publishing",
+    alternateName: "Claude Kendall & Co. (founded 1923)",
     description:
-      "An elite digital publishing house distributing exclusively through Amazon KDP. A century-old editorial ethos, executed with proprietary AI.",
+      "An elite digital publishing house — the modern continuation of Claude Kendall & Co. (est. 1923). Distributing exclusively through Amazon KDP across 41 countries, powered by proprietary AI editorial technology.",
     url: "https://claudepublishing.com",
     logo: "https://claudepublishing.com/logo.svg",
-    foundingDate: "2019",
+    foundingDate: "1923",
+    founder: {
+      "@type": "Person",
+      name: "Claude Kendall",
+    },
+    dissolutionDate: "2010",
+    successor: {
+      "@type": "Organization",
+      name: "Claude Publishing",
+      foundingDate: "2021",
+    },
     numberOfEmployees: {
       "@type": "QuantitativeValue",
       minValue: 50,
@@ -97,7 +108,7 @@ export function StructuredData() {
     },
   };
 
-  // ── Book Schemas (one per showcase title) ────────────────────────────
+  // ── Book Schemas (one per showcase title, with ISBN) ─────────────────
   const books = SHOWCASE_BOOKS.map((book) => ({
     "@context": "https://schema.org",
     "@type": "Book",
@@ -107,13 +118,16 @@ export function StructuredData() {
       name: book.author,
     },
     genre: book.genre,
-    description: book.pull,
+    description: book.synopsis,
     publisher: {
       "@type": "Organization",
       name: "Claude Publishing",
     },
     bookFormat: "EBook",
     inLanguage: "en",
+    isbn: book.isbn,
+    datePublished: book.released,
+    award: book.rank,
   }));
 
   // ── FAQPage Schema ──────────────────────────────────────────────────
@@ -128,6 +142,32 @@ export function StructuredData() {
         text: item.a,
       },
     })),
+  };
+
+  // ── BreadcrumbList Schema ───────────────────────────────────────────
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://claudepublishing.com/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Catalogue",
+        item: "https://claudepublishing.com/#catalogue",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Dashboard",
+        item: "https://claudepublishing.com/dashboard",
+      },
+    ],
   };
 
   return (
@@ -147,6 +187,10 @@ export function StructuredData() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
     </>
   );
